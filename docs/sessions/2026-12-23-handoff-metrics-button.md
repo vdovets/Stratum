@@ -19,12 +19,13 @@ guards: логик 3, навигатор 3, методист 3
 - `infra/dsh-session-handoff/index.js` 0.2.6: фильтр source.kind (user/без source), `compactions`/turns/steps, `compacted` — firm `verdict=time` (`reason=compacted`), `requestsTime` учитывает compacted; state/summary новые поля; `client.js`: причина compacted, счётчик сжатий, проверка workspace до POST.
 - `infra/spiral-home` 0.22.0: HandoffTab показывает «контекст уже сжимался (N)»/сжатия; проверка `startSessionPrompt` до POST /make; manifest/openapi/version/tests обновлены.
 - Тесты: handoff 15/15, Spiral Home 130/130; реальная сессия: messages 16 (было 83 с инъекциями), compactions 2, verdict time/reason compacted, lastUser — фактическая просьба владельца.
+- Live: DSH перезагружен владельцем; verify ok 18:44:24Z (spiral 0.22.0/state 0.22.0); тест кнопки: handoff-карточка создана, новая сессия 4624cfb4 запущена с промтом и остановилась на approval/asked (чтение профиля) — см. docs/history/2026-12-23-handoff-metrics-button.md.
 ## Сомнения
 Механизм остаётся рекомендательным (не блокирует сессию и не запускает переход сам) — это осознанно: авто-handoff опасен; теперь после сжатия DSH сигнал «пора переносить» остаётся. Ручной тест кнопки — после live-выкладки, по нажатию владельца.
 ## Проверки
 - `node --test infra/dsh-session-handoff/test/*.test.mjs` (15/15), `infra/spiral-home/test/*.test.mjs` (130/130); `pr-ready --scope=own`, `check-secrets.sh`, `links-check.mjs`, `inventory --check`, `change-record --check`, `sessions-index --check`, `check-session-card --all`.
 ## Публикация
-нет
+7fc1d487
 ## Дифф
 infra/{dsh-session-handoff/{index.js,client.js,package.json,README.md,CHANGELOG.md,api/{manifest.json,openapi.json},test/session-handoff.test.mjs},spiral-home/{client.js,index.js,package.json,README.md,CHANGELOG.md,api/{manifest.json,openapi.json},test/*}}; docs/{portal/plugins.md,sessions/2026-12-23-handoff-metrics-button.md}.
 ## Долги

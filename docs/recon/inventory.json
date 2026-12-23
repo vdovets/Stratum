@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T09:28:50.478Z",
-  "commit": "18d34aac",
+  "generatedAt": "2026-12-23T18:55:01.220Z",
+  "commit": "f8c7da2a",
   "totals": {
-    "files": 2659,
-    "bytes": 24725251,
+    "files": 2662,
+    "bytes": 24737285,
     "byType": {
-      "docs": 1247,
+      "docs": 1250,
       "other": 36,
       "config": 307,
       "code": 535,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9150059,
+      "docs": 9161601,
       "other": 226715,
-      "config": 905610,
+      "config": 906102,
       "code": 6101443,
       "tests": 1891008,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "e30e3522b2bdc74647ffd8a072db1e3c3b930a5ff0612b884e9f5fc960e93598"
+    "hash": "c72da00e9bc09553280c2d30d3a779060bb7cb87f857aa551b02b1e61cbbd24c"
   },
   "modules": [
     {
@@ -2295,6 +2295,12 @@
       "sha256": "97683643f979cbd90e657c9c0ddb316d81f5176bcdf9873439267fa44af4253b"
     },
     {
+      "path": "docs/history/2026-12-23-handoff-metrics-button.md",
+      "type": "docs",
+      "bytes": 3412,
+      "sha256": "6866807d7d6da33d40feb957b580fdf519cd646d77e93649216023e8e4d59a83"
+    },
+    {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
       "type": "docs",
       "bytes": 5356,
@@ -3383,8 +3389,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 144126,
-      "sha256": "969f7097e0fd9c24b49e35728d69dda958df23447bd42fb0cbefb000796709d6"
+      "bytes": 145103,
+      "sha256": "00a12935c42e8e2764cb386277327ddc97cb78b5cb97815c85b220810a0472ce"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3545,8 +3551,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 105530,
-      "sha256": "3408483ebbc0e4dba49b96a84329bbdfdd1cfc2f7a5e7352210d01d23a3cf943"
+      "bytes": 106022,
+      "sha256": "4eae2d0ad0fda9abb085a5c00054127accce8f284a5c8e96556858e7092bca0b"
     },
     {
       "path": "docs/program/README.md",
@@ -6759,10 +6765,16 @@
       "sha256": "05972a57a998edec2f0b3445156cac16d403098089456d9c387aed78fb8f4c24"
     },
     {
+      "path": "docs/sessions/2026-12-23-handoff-close.md",
+      "type": "docs",
+      "bytes": 3451,
+      "sha256": "a7f4f378a877f0c4d03014621fbf0e946e94be8b318e893def76d5336b9153ac"
+    },
+    {
       "path": "docs/sessions/2026-12-23-handoff-metrics-button.md",
       "type": "docs",
-      "bytes": 4509,
-      "sha256": "7208e54ee4af3be14bd86193ee66d41380997e42d940108de7ac801b0e5f25f9"
+      "bytes": 4891,
+      "sha256": "eb85365f03daf03337380b11b4974e124fadab9f8ddcab2cf1661e792698ea3a"
     },
     {
       "path": "docs/sessions/2026-12-23-journal-release-12.md",
@@ -6811,6 +6823,12 @@
       "type": "docs",
       "bytes": 4872,
       "sha256": "c735286acd87d04dceb2bc2ba7a9977aacd304db562e1ad6e7f6d74fe1c240e1"
+    },
+    {
+      "path": "docs/sessions/2026-12-23-prodolzhit-rabotu-po-faylu-api-v1-close.md",
+      "type": "docs",
+      "bytes": 3320,
+      "sha256": "e403efd35744ad771550d8f2221981e5a622e2652df4686b6a54fd9d0ec80a62"
     },
     {
       "path": "docs/sessions/2026-12-23-recon-inventory-refresh.md",
