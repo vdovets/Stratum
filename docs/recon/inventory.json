@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T07:34:23.956Z",
-  "commit": "f1c5c23f",
+  "generatedAt": "2026-12-23T07:41:25.052Z",
+  "commit": "ad7fdc0b",
   "totals": {
-    "files": 2634,
-    "bytes": 24606956,
+    "files": 2635,
+    "bytes": 24609342,
     "byType": {
-      "docs": 1224,
+      "docs": 1225,
       "other": 36,
       "config": 305,
       "code": 535,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9044937,
+      "docs": 9047323,
       "other": 226715,
       "config": 901394,
       "code": 6100229,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "cb7fe099843ad0f8583385325660600cc835040a8bf33e69ab548afa38c84fd2"
+    "hash": "3d11f2b189bda8967e2c494f75bba27287b1b01521f8a00bc5c1fd8dc6c412b0"
   },
   "modules": [
     {
@@ -261,7 +261,7 @@
       "status": "🕓 0.7.0: здоровье таблиц и телеметрия всех слоёв, «Требует внимания», спарклайны `memory-health`; тесты 35; PR feat/spiral-ui-memory-1217; в профиле 0.6.0 до рестарта DSH",
       "files": 64,
       "bytes": 691485,
-      "hash": "6b0955b108f9f89eaddfc1d8873b79a5c7b0d77563c5bfb6a1ed216097472ed4",
+      "hash": "d2836e8c2cecb82795eacfe533534f4e37447105861d8f2112700f140180fca4",
       "source": "package"
     },
     {
@@ -6687,6 +6687,12 @@
       "sha256": "6aabc885e9b66400829889167dea8e3f9262002458caba6b442a4d85fbf45c6c"
     },
     {
+      "path": "docs/sessions/2026-12-23-finance-p3-manifest-fix.md",
+      "type": "docs",
+      "bytes": 2386,
+      "sha256": "101ec5ba6a034c72c84df48c1766fcae2ef45365b075d68dda53cb8ae6904578"
+    },
+    {
       "path": "docs/sessions/2026-12-23-finance-p3-ui.md",
       "type": "docs",
       "bytes": 3861,
@@ -10614,13 +10620,13 @@
       "path": "infra/spiral-home/api/manifest.json",
       "type": "config",
       "bytes": 542,
-      "sha256": "c672889689d95576003cd0ab538a768deaee8c58a918d1b45ca65fa0440900b0"
+      "sha256": "b36db9783b14190ecdcefa702e6a3834b6d82df98ba65706fbeead14c4c885ca"
     },
     {
       "path": "infra/spiral-home/api/openapi.json",
       "type": "config",
       "bytes": 5399,
-      "sha256": "d2c5fd8a963ce5dce7419d5c8847d4af0d01b065b0841ba7ce79f5319f8f23ff"
+      "sha256": "349139c6847e0923f671587ba9d383184ea80ca3a1de53697ed52bbc60c94551"
     },
     {
       "path": "infra/spiral-home/audit.mjs",
