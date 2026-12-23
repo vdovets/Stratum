@@ -99,7 +99,7 @@ test('makeHandoff: local AI success replaces what-done line and stays <=40 lines
 test('handoff AI defaults: version 0.2.5, 12s timeout and 80 tokens', async () => {
   const { root } = setup()
   writeFileSync(join(root, 'var', 'token-tweaks.json'), JSON.stringify({ localAiEnabled: true, localAiHandoff: true }))
-  assert.equal(VERSION, '0.2.5')
+  assert.equal(VERSION, '0.2.6')
   assert.equal(HANDOFF_AI_TIMEOUT_MS, 12000)
   assert.equal(HANDOFF_AI_NUM_PREDICT, 80)
   let body
@@ -231,4 +231,53 @@ test('makeHandoff: inbox target remains legacy path with absolute prompt', async
   assert.match(r.path, /^inbox\/handoff-.*\.md$/)
   assert.match(r.prompt, /Прочитай\s+\/\S*inbox\/handoff-/)
   assert.ok(r.lines <= 40)
+})
+
+test('summarizeSession: filters injected messages and treats compaction as handoff trigger', () => {
+  const { sessions } = setup()
+  const dir = join(sessions, '--workspace--', 'session-compact123')
+  mkdirSync(dir, { recursive: true })
+  const msg = (text, kind) => ({ type: 'user/message', ...(kind ? { source: { kind } } : {}), data: { content: [{ type: 'text', text }] } })
+  const events = [
+    msg('инструкции агента', 'agent-instructions'),
+    msg('контекст времени', 'time-context'),
+    msg('Первая просьба', 'user'),
+    { type: 'turn/start' },
+    { type: 'request/header', data: {} },
+    { type: 'request/context', data: { contextWindow: 1048576 } },
+    { type: 'assistant/message', data: { usage: { inputTokens: 1000, cacheReadTokens: 5000, cacheWriteTokens: 0, outputTokens: 100 }, message: { content: [{ type: 'text', text: 'Ответ 1' }] } } },
+    msg('сводка сжатия', 'compact-checkpoint'),
+    { type: 'turn/start' },
+    { type: 'request/header', data: {} },
+    msg('Вторая просьба', 'user'),
+    { type: 'assistant/message', data: { usage: { inputTokens: 500, cacheReadTokens: 1000, cacheWriteTokens: 0, outputTokens: 100 }, message: { content: [{ type: 'text', text: 'Ответ 2' }] } } },
+  ]
+  writeFileSync(join(dir, 'session.v4.jsonl.zstd'), zlib.zstdCompressSync(Buffer.from(events.map((x) => JSON.stringify(x)).join('\n') + '\n')))
+  const s = summarizeSession(join(dir, 'session.v4.jsonl.zstd'))
+  assert.deepEqual(s.users, ['Первая просьба', 'Вторая просьба'])
+  assert.equal(s.messages, 2)
+  assert.match(s.title, /Первая просьба/)
+  assert.equal(s.turns, 2)
+  assert.equal(s.steps, 2)
+  assert.equal(s.compactions, 1)
+  assert.equal(s.compacted, true)
+  assert.equal(s.reminder, true)
+  assert.equal(s.verdict, 'time')
+  assert.equal(s.reason, 'compacted')
+  assert.equal(s.pressure, 1500)
+})
+
+test('sessionBudget: compaction stays a firm trigger even after context drops', () => {
+  const compacted = sessionBudget({ usage: { inputTokens: 500 }, contextWindow: 1000000, requests: 27, compactions: 2 })
+  assert.equal(compacted.compacted, true)
+  assert.equal(compacted.compactions, 2)
+  assert.equal(compacted.verdict, 'time')
+  assert.equal(compacted.reason, 'compacted')
+  assert.equal(compacted.reminder, true)
+  const fresh = sessionBudget({ usage: { inputTokens: 500 }, contextWindow: 1000000, requests: 27, compactions: 0 })
+  assert.equal(fresh.verdict, 'ok')
+  assert.equal(fresh.reminder, false)
+  const oneCompaction = sessionBudget({ usage: { inputTokens: 500 }, contextWindow: 1000000, requests: 1, compactions: 1 })
+  assert.equal(oneCompaction.verdict, 'time')
+  assert.equal(oneCompaction.reason, 'compacted')
 })

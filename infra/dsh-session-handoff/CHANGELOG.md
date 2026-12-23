@@ -1,3 +1,6 @@
+## 0.2.6 — 2026-12-23
+- Метрики сессии: считаются только реальные пользовательские сообщения (без agent-instructions/runtime-context/skill-catalog/time-context/no-ai-window/goal/compact-checkpoint), добавлены turns/steps/compactions; компакция контекста — firm-триггер `time` (`reason=compacted`), поэтому после авто-сжатия DSH «пора переносить» не пропадает; `requests>=25` сохраняется и после сжатия; клиент проверяет uiWorkspace до POST /make.
+
 # @stratum/session-handoff
 
 ## 0.2.5 — 2026-12-21

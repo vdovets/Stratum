@@ -62,6 +62,13 @@ test('home links to the six portal sections and stays GET-only except selfdev/up
   }
 })
 
+test('handoff tab: compaction reason and safe button order', () => {
+  const client = read('client.js')
+  assert.ok(client.includes('контекст уже сжимался'))
+  assert.ok(client.includes('сжатий'))
+  assert.ok(client.indexOf("if (!actions.startSessionPrompt)") < client.indexOf("postJson('/api/stratum-session-handoff/make'"))
+})
+
 test('client module is syntactically valid', () => {
   const result = spawnSync(process.execPath, ['--check', join(ROOT, 'client.js')], { encoding: 'utf8' })
   assert.equal(result.status, 0, result.stderr)
