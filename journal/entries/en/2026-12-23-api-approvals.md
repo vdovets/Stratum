@@ -6,11 +6,11 @@ tags: infrastructure, api, security
 summary: On 23 December API v1 closed its last debt: a write through the common entry point is approved by the owner from the CLI, a web card or a Telegram reply. An approval is one-shot and lives 15 minutes; if Telegram is unavailable, the request keeps waiting. Live verification and tests passed.
 ---
 
-On the morning of 23 December API v1 already accepted writes, but they could only be approved by one command from the terminal. By midday approval arrived in Telegram and in the web panel: the same mechanism now takes the owner's decision from three sides, and pending requests are visible in the interface.
+On the morning of 23 December API v1 already accepted writes, but they could only be approved by one command from the terminal. Soon approval arrived in Telegram and in the web panel: the same mechanism now takes the owner's decision from three sides, and pending requests are visible in the interface.
 
 ## The last debt closed
 
-In the night release API v1 shipped with a single allowed write path — a proposal to the reglament — and an honest caveat that approval was still file-based and CLI-only. On the afternoon of 23 December three Spiral Home updates and a new Dispatcher release removed that caveat.
+In the night release API v1 shipped with a single allowed write path — a proposal to the reglament — and an honest caveat that approval was still file-based and CLI-only. On 23 December Spiral Home 0.19.0 and 0.20.0 removed that caveat; a Dispatcher update, 0.2.4, shipped the same day.
 
 Spiral Home 0.19.0 taught API v1 to send an approval request to the Telegram bridge, into the "Alerts" topic. The `allowed-once` or `rejected` answer is applied to the same one-shot store as the CLI; if the bridge is unavailable, returns an error or times out, the request stays pending — the system fails closed instead of letting it through. A CLI decision still takes priority.
 

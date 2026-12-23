@@ -4,9 +4,9 @@ branch: journal/2026-12-22-00
 worktree: .worktrees/journal-2026-12-22-00
 pr: —
 date: 2026-12-22
-last-touched: 2026-12-22
-status: ждёт ревью
-state: active
+last-touched: 2026-12-23
+status: влито
+state: archived
 guards: pending
 приёмка: 0 вопросов — регламентный выпуск по расписанию
 долгов заведено: 0 / в очередь: 0
