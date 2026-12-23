@@ -2,7 +2,7 @@
 topic: Закрытие остатка долгов API v1 (Диспетчерская 0.2.4, Spiral Home 0.19.0 live)
 branch: docs/api-v1-debts-closure-59
 worktree: .worktrees/api-v1-debts-closure-59
-pr: —
+pr: #1223
 status: handoff
 state: waiting
 last-touched: 2026-12-23
