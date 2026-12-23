@@ -2,7 +2,7 @@
 topic: API v1 approval — Telegram-уведомление и решение (Spiral Home 0.19.0)
 branch: feat/api-approval-telegram-58
 worktree: .worktrees/api-approval-telegram-58
-pr: —
+pr: #1222
 status: в работе
 state: active
 last-touched: 2026-12-23
