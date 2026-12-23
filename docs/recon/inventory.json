@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T06:10:45.969Z",
-  "commit": "656e9dab",
+  "generatedAt": "2026-12-23T06:14:36.543Z",
+  "commit": "ad0ae3ff",
   "totals": {
-    "files": 2620,
-    "bytes": 24497472,
+    "files": 2621,
+    "bytes": 24499712,
     "byType": {
-      "docs": 1211,
+      "docs": 1212,
       "other": 36,
       "config": 304,
       "code": 535,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8988427,
+      "docs": 8990667,
       "other": 226715,
       "config": 884109,
       "code": 6081814,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "62334fcbe1f567fb117091287d156044d4518e07418ea3fb417e0342102bab69"
+    "hash": "97c03d8b19c8b3ea651beaeecf4519e5ffbb63774869c09fc35ad3d2e610a773"
   },
   "modules": [
     {
@@ -6643,6 +6643,12 @@
       "type": "docs",
       "bytes": 4872,
       "sha256": "c735286acd87d04dceb2bc2ba7a9977aacd304db562e1ad6e7f6d74fe1c240e1"
+    },
+    {
+      "path": "docs/sessions/2026-12-23-recon-inventory-refresh.md",
+      "type": "docs",
+      "bytes": 2240,
+      "sha256": "e119c8cc3ed99c65fd0d266d8e7a9b8a0a064db292e8a244c21d8190ae04c8e0"
     },
     {
       "path": "docs/sessions/active.md",
