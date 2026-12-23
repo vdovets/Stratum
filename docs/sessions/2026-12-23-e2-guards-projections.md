@@ -3,8 +3,8 @@ topic: E2.4.3 — автопроверка проекций change record
 branch: feat/e2-guards-projections-63
 worktree: .worktrees/e2-guards-projections-63
 pr: #1227
-status: в работе
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-23
 date: 2026-12-23
 guards: логик 3, навигатор 3, методист 3
@@ -24,7 +24,7 @@ E2.4.3 остаётся `doing`: 10 реальных отметок владел
 ## Проверки
 - `node --test scripts/change-record.test.mjs` — 5/5; `node scripts/change-record.mjs --check`; `node scripts/check-session-card.mjs --all`, `pr-ready`, `check-secrets.sh`, `links-check.mjs` — чисто.
 ## Публикация
-нет
+88c77dcf
 ## Дифф
 scripts/{change-record.mjs,change-record.test.mjs,pr-ready.mjs}; docs/{changes/2026-12-14-e2-guards.json,experiments/e2-guards.md,architecture-map.md,portal/plugins.md,program/plan.json,scripts/registry.json,sessions/2026-12-14-e2-guards.md,sessions/2026-12-22-dispatcher-risk-hardening.md,sessions/2026-12-23-e2-guards-projections.md,sessions/active.md}.
 ## Долги
