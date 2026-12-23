@@ -3,8 +3,8 @@ topic: Переход — фильтр инъекций, сжатие как т�
 branch: fix/handoff-metrics-button-76
 worktree: .worktrees/handoff-metrics-button-76
 pr: #1240
-status: в работе
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-23
 date: 2026-12-23
 guards: логик 3, навигатор 3, методист 3
