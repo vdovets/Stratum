@@ -2,7 +2,7 @@
 topic: Закрытие карточки E2.4.3 (замер 10 сессий)
 branch: docs/e2-guards-marks-close-70
 worktree: .worktrees/e2-guards-marks-close-70
-pr: —
+pr: #1234
 status: handoff
 state: waiting
 last-touched: 2026-12-23
