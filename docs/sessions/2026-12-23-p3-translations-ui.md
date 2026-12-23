@@ -2,7 +2,7 @@
 topic: P3 — экран переводов в «Памяти» и словарная сегментация CJK (Spiral Home 0.18.0)
 branch: feat/p3-translations-ui-57
 worktree: .worktrees/p3-translations-ui-57
-pr: —
+pr: #1221
 status: в работе
 state: active
 last-touched: 2026-12-23
