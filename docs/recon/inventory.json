@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T07:34:23.956Z",
-  "commit": "f1c5c23f",
+  "generatedAt": "2026-12-23T07:42:42.683Z",
+  "commit": "ad7fdc0b",
   "totals": {
-    "files": 2634,
-    "bytes": 24606956,
+    "files": 2635,
+    "bytes": 24609968,
     "byType": {
-      "docs": 1224,
+      "docs": 1225,
       "other": 36,
       "config": 305,
       "code": 535,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9044937,
+      "docs": 9047949,
       "other": 226715,
       "config": 901394,
       "code": 6100229,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "cb7fe099843ad0f8583385325660600cc835040a8bf33e69ab548afa38c84fd2"
+    "hash": "62cd3d9813df2dc3007bf1b2ed53c6e7cd0e3fcae05a7d05ce6fbfb7253ebc07"
   },
   "modules": [
     {
@@ -261,7 +261,7 @@
       "status": "🕓 0.7.0: здоровье таблиц и телеметрия всех слоёв, «Требует внимания», спарклайны `memory-health`; тесты 35; PR feat/spiral-ui-memory-1217; в профиле 0.6.0 до рестарта DSH",
       "files": 64,
       "bytes": 691485,
-      "hash": "6b0955b108f9f89eaddfc1d8873b79a5c7b0d77563c5bfb6a1ed216097472ed4",
+      "hash": "d2836e8c2cecb82795eacfe533534f4e37447105861d8f2112700f140180fca4",
       "source": "package"
     },
     {
@@ -3341,8 +3341,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 140036,
-      "sha256": "bfe500bc45a6742b7d39b46757bf7a2c67694d10c729694425f42bcb83be5098"
+      "bytes": 140660,
+      "sha256": "3399a938fc585bc8ef9f3afc3b7a4179363015c5227b0edc42f46d475478a5bf"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -6685,6 +6685,12 @@
       "type": "docs",
       "bytes": 3904,
       "sha256": "6aabc885e9b66400829889167dea8e3f9262002458caba6b442a4d85fbf45c6c"
+    },
+    {
+      "path": "docs/sessions/2026-12-23-finance-p3-manifest-fix.md",
+      "type": "docs",
+      "bytes": 2388,
+      "sha256": "e7aadc832d9b7c588d57e24f757a37cf1d1710ec6c935263a8c251f2c522a4a7"
     },
     {
       "path": "docs/sessions/2026-12-23-finance-p3-ui.md",
@@ -10614,13 +10620,13 @@
       "path": "infra/spiral-home/api/manifest.json",
       "type": "config",
       "bytes": 542,
-      "sha256": "c672889689d95576003cd0ab538a768deaee8c58a918d1b45ca65fa0440900b0"
+      "sha256": "b36db9783b14190ecdcefa702e6a3834b6d82df98ba65706fbeead14c4c885ca"
     },
     {
       "path": "infra/spiral-home/api/openapi.json",
       "type": "config",
       "bytes": 5399,
-      "sha256": "d2c5fd8a963ce5dce7419d5c8847d4af0d01b065b0841ba7ce79f5319f8f23ff"
+      "sha256": "349139c6847e0923f671587ba9d383184ea80ca3a1de53697ed52bbc60c94551"
     },
     {
       "path": "infra/spiral-home/audit.mjs",
