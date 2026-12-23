@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T07:56:45.779Z",
+  "generatedAt": "2026-12-23T07:57:22.969Z",
   "commit": "0f65490b",
   "totals": {
     "files": 2640,
-    "bytes": 24628317,
+    "bytes": 24628319,
     "byType": {
       "docs": 1230,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9064913,
+      "docs": 9064915,
       "other": 226715,
       "config": 902161,
       "code": 6100229,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "59668396e4fe514f58de3698a9d48713a6ee97b68418e73aae67cb223fef27b5"
+    "hash": "dba9457567f21562f18032c1a1f131f36f0cd8d8ee22bd2de5ad2d891408f5f4"
   },
   "modules": [
     {
@@ -6725,8 +6725,8 @@
     {
       "path": "docs/sessions/2026-12-23-notes-confirm-close.md",
       "type": "docs",
-      "bytes": 2615,
-      "sha256": "92c849b91dce93c2a35b30eae8bc423bc963b80a9fbd24d5dd13ff5484bf8b1e"
+      "bytes": 2617,
+      "sha256": "e1ecbe13782d702677f1864e2b410c11edd0350c53614e5fd68f2bf17468f6c7"
     },
     {
       "path": "docs/sessions/2026-12-23-notes-locks-close.md",

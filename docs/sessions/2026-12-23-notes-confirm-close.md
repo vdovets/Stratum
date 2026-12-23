@@ -2,7 +2,7 @@
 topic: Закрытие карточки notes-confirm-handshake
 branch: docs/notes-confirm-close-75
 worktree: .worktrees/notes-confirm-close-75
-pr: —
+pr: #1239
 status: handoff
 state: waiting
 last-touched: 2026-12-23
