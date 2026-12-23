@@ -2,7 +2,7 @@
 topic: P3 — закрытие S-2026-12-0090 (гейт R-27) и S-2026-12-0091 (portal-sync шина событий)
 branch: fix/p3-debts-process-67
 worktree: .worktrees/p3-debts-process-67
-pr: —
+pr: #1231
 status: в работе
 state: active
 last-touched: 2026-12-23
