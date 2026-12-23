@@ -1,0 +1,21 @@
+{
+  "schemaVersion": "spiral-map/1",
+  "name": "spiral-map",
+  "version": "0.1.0",
+  "generatedAt": "2026-12-23T00:00:00Z",
+  "sourceCommit": "0000000",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "bytes": 0
+    }
+  ],
+  "digest": "0000000000000000000000000000000000000000000000000000000000000000",
+  "excluded": [
+    "secrets",
+    "approval-grants",
+    "absolute-host-paths",
+    "install-hooks"
+  ]
+}
