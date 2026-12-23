@@ -3,7 +3,7 @@ topic: Диспетчерская 0.2.4 — optimistic version rename/move (expe
 branch: feat/dispatcher-optimistic-rename-56
 worktree: .worktrees/dispatcher-optimistic-rename-56
 pr: #1220
-status: влито
+status: выложено
 state: archived
 last-touched: 2026-12-23
 date: 2026-12-23

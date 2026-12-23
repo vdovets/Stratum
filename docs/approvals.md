@@ -143,7 +143,7 @@ node --test projects/tgbridge/test/approvals.test.js # 4: карточка в т
 гонка: Telegram первый / веб первый / мост без темы / вкладки нет / prepend.
 
 
-## API v1 approval через Telegram (23.12.2026, Spiral Home 0.19.0)
+## API v1 approval через Telegram (23.12.2026, Spiral Home 0.19.0, live, verify ok ts 06:07:57Z)
 - `POST /api/stratum/v1/spiral-home/approval/request` создаёт pending и в фоне отправляет запрос в `http://tgbridge:8098/approval` (`toolName: api-v1-approval`, причина с action); карточка «Разрешить/Отклонить» приходит в тему «Алерты».
 - Ответ `allowed-once`/`rejected` применяется к `api-approvals.json` (`decidedBy: owner-telegram`); `unavailable`/ошибка/таймаут оставляют pending; CLI `api-approval.mjs --allow|--reject` остаётся доступным и приоритетным.
 - Остаётся: веб-карточка DSH для HTTP-записи.

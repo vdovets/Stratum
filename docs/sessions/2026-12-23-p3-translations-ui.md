@@ -3,7 +3,7 @@ topic: P3 — экран переводов в «Памяти» и словар�
 branch: feat/p3-translations-ui-57
 worktree: .worktrees/p3-translations-ui-57
 pr: #1221
-status: влито
+status: выложено
 state: archived
 last-touched: 2026-12-23
 date: 2026-12-23

@@ -3,8 +3,8 @@ topic: API v1 approval — Telegram-уведомление и решение (Sp
 branch: feat/api-approval-telegram-58
 worktree: .worktrees/api-approval-telegram-58
 pr: #1222
-status: в работе
-state: active
+status: выложено
+state: archived
 last-touched: 2026-12-23
 date: 2026-12-23
 guards: логик 3, навигатор 3, методист 3
@@ -27,7 +27,7 @@ guards: логик 3, навигатор 3, методист 3
 ## Проверки
 - `node --test infra/spiral-home/test/*.test.mjs` — 121/121; `node --test scripts/verify-stratum-live.test.mjs` — 3/3; `node --check` новых/изменённых модулей; `node scripts/pr-ready.mjs --scope=own`, `check-secrets.sh` — чисто.
 ## Публикация
-нет
+19f26a17
 ## Дифф
 infra/spiral-home/{api-approval-notify.mjs,api-approval.mjs,api-write.mjs,index.js,package.json,api/manifest.json,api/openapi.json,CHANGELOG.md,test/api-approval.test.mjs,test/finance.test.mjs,test/memory.test.mjs,test/noai.test.mjs,test/state.test.mjs}; docs/{portal/plugins.md,program/plan.json,approvals.md,sessions/2026-12-23-api-approval-telegram.md}.
 ## Долги
