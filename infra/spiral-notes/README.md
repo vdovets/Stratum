@@ -11,3 +11,5 @@ E6.9: a note can be turned into a memory candidate by an explicit button; the
 candidate starts in quarantine (`stratum-notes-candidates:v1`), only a manual
 owner action promotes it, and export produces Markdown with redaction and
 HTML/Markdown escaping. Nothing becomes a rule automatically.
+
+0.3.0: concurrent tabs are serialized with `navigator.locks` (tag `stratum-notes:<key>`) around read-modify-write for notes and candidates; fallback is an in-tab promise queue. No network access added.

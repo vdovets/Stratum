@@ -39,6 +39,7 @@ test('client is local-only and stores note fields', () => {
   for (const field of ['quote', 'comment', 'tag', 'anchor', 'sessionId', 'createdAt', 'readNotes', 'isNote', 'CANDIDATES_KEY', 'quarantine', 'promoteCandidate', 'exportCandidates', 'data-chat-flow-key', 'data-chat-flow-kind', 'assistant-step']) {
     assert.ok(client.includes(field), field)
   }
+  for (const marker of ['navigator.locks', 'withStoreLock', 'mutateNotes', 'mutateCandidates', 'lockTails']) assert.ok(client.includes(marker), marker)
   assert.match(client, /aria-expanded/)
   assert.match(client, /Escape/)
   assert.match(client, /crypto\.randomUUID/)
@@ -145,5 +146,38 @@ test('client factory registers header action', async () => {
     assert.equal(calls[0].meta.name, 'conversation.session.header.actions')
     assert.equal(calls[0].meta.id, 'stratum-spiral-notes')
     assert.equal(typeof calls[0].component, 'function')
+  } finally { globalThis.window = previous }
+})
+
+
+test('notes: конкурентные сохранения из вкладок не теряют заметки (navigator.locks)', async () => {
+  const store = new Map()
+  const locks = new Map()
+  const previous = globalThis.window
+  let loaded
+  globalThis.window = {
+    __ModuleLoader__: { load: (m) => { loaded = m } },
+    localStorage: { getItem: (k) => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) },
+    navigator: { locks: { request: async (name, _opts, fn) => { const prev = locks.get(name) || Promise.resolve(); const next = prev.catch(() => {}).then(fn); locks.set(name, next); try { return await next } finally { if (locks.get(name) === next) locks.delete(name) } } } },
+  }
+  try {
+    await import(new URL('../client.js', import.meta.url).href + `?t=${++importSeq}-${Date.now()}-locks`)
+    const plugin = loaded.factory(() => STUB)
+    const t = plugin.__test
+    const note = (id) => ({ id, sessionId: 's1', quote: 'q', comment: 'c', tag: '', anchor: '', createdAt: '2026-12-23T00:00:00.000Z' })
+    await Promise.all([
+      t.mutateNotes('s1', (notes) => [note('a'), ...notes]),
+      t.mutateNotes('s1', (notes) => [note('b'), ...notes]),
+    ])
+    assert.deepEqual(t.readNotes('s1').notes.map((n) => n.id).sort(), ['a', 'b'])
+    await Promise.all([
+      t.mutateNotes('s1', (notes) => notes.filter((n) => n.id !== 'a')),
+      t.mutateNotes('s1', (notes) => [note('c'), ...notes]),
+    ])
+    assert.deepEqual(t.readNotes('s1').notes.map((n) => n.id).sort(), ['b', 'c'])
+    assert.equal(locks.size, 0)
+    const bad = await t.mutateNotes('s1', () => [note('dup'), note('dup')])
+    assert.match(bad.error, /Дубли заметок/)
+    assert.deepEqual(t.readNotes('s1').notes.map((n) => n.id).sort(), ['b', 'c'])
   } finally { globalThis.window = previous }
 })
