@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T06:24:55.381Z",
+  "generatedAt": "2026-12-23T06:25:49.619Z",
   "commit": "630b35b5",
   "totals": {
     "files": 2622,
-    "bytes": 24516281,
+    "bytes": 24516285,
     "byType": {
       "docs": 1213,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8997167,
+      "docs": 8997171,
       "other": 226715,
       "config": 884544,
       "code": 6087159,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "aa8887f1c52b2aa532209f5ba4730e520d186c3cce7e0178b49f1f7fab2d6809"
+    "hash": "a8e15f838833afdc7265c07a5355fa28c416f3c9c109542d05dc61f0029c5090"
   },
   "modules": [
     {
@@ -6629,8 +6629,8 @@
     {
       "path": "docs/sessions/2026-12-23-api-approval-web.md",
       "type": "docs",
-      "bytes": 3740,
-      "sha256": "8fd9c0d82a86d2666b0c011ffb8027a5cde7b3884cf740209f7e13863ec9cf6e"
+      "bytes": 3742,
+      "sha256": "dc319264e5132839de9b3e1bc9f68bf154d8bcca6eb01c02a4912a5178b29b70"
     },
     {
       "path": "docs/sessions/2026-12-23-api-v1-debts-closure.md",
@@ -6659,8 +6659,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2243,
-      "sha256": "b8cce69c20abb428ba3c8e907cd71ed56d5e6adb2995a5151ea20ebf3059af0e"
+      "bytes": 2245,
+      "sha256": "74c69cc24499dc3cd61dd20aa00209339e38fb996dc52555d7a98e55742c3471"
     },
     {
       "path": "docs/share-sheet-ios.md",

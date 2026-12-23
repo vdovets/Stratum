@@ -2,7 +2,7 @@
 topic: Веб-карточка API v1 approval в Spiral UI (Spiral Home 0.20.0)
 branch: feat/api-approval-web-61
 worktree: .worktrees/api-approval-web-61
-pr: —
+pr: #1225
 status: в работе
 state: active
 last-touched: 2026-12-23
