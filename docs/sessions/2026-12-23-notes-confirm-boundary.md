@@ -2,7 +2,7 @@
 topic: notes-confirm-handshake — граница подтверждения кандидатов заметок
 branch: docs/notes-confirm-boundary-74
 worktree: .worktrees/notes-confirm-boundary-74
-pr: —
+pr: #1238
 status: в работе
 state: active
 last-touched: 2026-12-23

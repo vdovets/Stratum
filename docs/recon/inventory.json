@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T07:53:21.620Z",
+  "generatedAt": "2026-12-23T07:53:59.438Z",
   "commit": "691806b4",
   "totals": {
     "files": 2639,
-    "bytes": 24624987,
+    "bytes": 24624991,
     "byType": {
       "docs": 1229,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9061583,
+      "docs": 9061587,
       "other": 226715,
       "config": 902161,
       "code": 6100229,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "6539ed18f96aaaaa6c90cd59e52bfb8a706e34e74c9ed6a1edb68b675b353b9a"
+    "hash": "0bef90dcbcb280ec6351df1dd7bed64c63a0059ae152587f16919ec2eae154bd"
   },
   "modules": [
     {
@@ -6719,8 +6719,8 @@
     {
       "path": "docs/sessions/2026-12-23-notes-confirm-boundary.md",
       "type": "docs",
-      "bytes": 3731,
-      "sha256": "62aa61484b541b8eedeb2e7acf43a69c7c5f7ad9c4fd730624b63509f5ee9c3b"
+      "bytes": 3733,
+      "sha256": "14d3d5027ec7422f0d26c182e25815374176bb043b2fe09d4c98a8f6a5eac728"
     },
     {
       "path": "docs/sessions/2026-12-23-notes-locks-close.md",
@@ -6761,8 +6761,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2287,
-      "sha256": "0c91e5b42bf786d6a53c27147d11c2f1c08d4ab45305802200015f13625f6375"
+      "bytes": 2289,
+      "sha256": "4025770ee7e248f1e8cbafb18e67b679defe5ab533e3622706447188214cb2fb"
     },
     {
       "path": "docs/share-sheet-ios.md",
