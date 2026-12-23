@@ -553,10 +553,15 @@ E6.22: консольные проверки четырёх обёрток пе�
 - UI: предпросмотр удаления и отчёт блокеров, limит выбора 100, удаление неархивных отключено, каталог порциями по 120 с кнопкой «Показать ещё»; очередь обновляется каждые 60с и показывает «обновлено»/«устарел».
 - Проверка: тесты Spiral+Диспетчерская 119/119; live verify ok ts 07:10:36Z (state 0.12.2, plugin 0.1.3, dispatcher works 5, catalog 1205, old 405); откат — плагин 0.1.2 из `profile-backups/20261222-dispatcher-risk-0124`.
 
-## E2.4.3: проекции change record (22.12.2026, в PR)
-- `scripts/change-record.mjs` получил `projectRecord` и CLI `--project`: из одной JSON-записи детерминированно получаются фрагменты карточки/плана/карты/портала.
-- Добавлена каноническая запись `docs/changes/2026-12-22-dispatcher-risk-hardening.json` (P2-защита, PR #1185, `c780dc69`); тесты change-record зелёные.
-- E2.4.3 остаётся `doing`: 10 реальных сессий с отметками пользы/ложных тревог и автопроверка проекций ещё открыты.
+## E2.4.3: change record и его проекции (22.12.2026–23.12.2026)
+- `scripts/change-record.mjs`: `projectRecord`/`--project`, `--check` и `--sync`; одна JSON-запись даёт проекции в карточку (`docs/sessions/<id>.md`), план (`plan.json` → `changes`), архитектурную карту (`docs/architecture-map.md`) и портал (`docs/portal/plugins.md`); `--check` сверяет дрейф и включён в `scripts/pr-ready.mjs`.
+- Канонические записи: `docs/changes/2026-12-14-e2-guards.json` (doing: остались 10 реальных отметок пользы) и `docs/changes/2026-12-22-dispatcher-risk-hardening.json` (done, PR #1185, `c780dc69`); проекции синхронизированы, тесты change-record зелёные.
+- E2.4.3 остаётся `doing`: 10 реальных сессий с отметками владельца/стражей «полезно / ложная / вмешалось / цена» — без наблюдений не выдумываем.
+
+<!-- change-records:start -->
+- 2026-12-14 — E2.4.3: guards/control вторым модулем; проекции change record синхронизированы; остались 10 реальных отметок пользы (PR #1187) · `22a059b3`
+- 2026-12-22 — Диспетчерская 0.1.3: P2-защита удаления, батчей, каталога и свежести очереди; live verify ok (PR #1185) · `c780dc69`
+<!-- change-records:end -->
 
 ## Stratum API v1 — этап 1 (22.12.2026, live, verify ok ts 13:14:09Z pub 401)
 - `@stratum/spiral-home` 0.13.0: `infra/spiral-home/api-v1.mjs` — чтение манифестов `infra/*/api/manifest.json`, агрегатор OpenAPI `/api/stratum/v1/openapi.json`, каталог `/api/stratum/v1/plugins`, `/api/stratum/v1/health` и read-only фасад `/spiral-home/state`, `/spiral-home/i18n`, `/dispatcher/queue` с `x-stratum-api-version: 1`.

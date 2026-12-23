@@ -38,6 +38,7 @@ export const STEPS = [
   { name: 'структура документов', script: 'scripts/check-docs-structure.mjs', args: ['--quiet'], scope: 'repo' },
   { name: 'журнал инцидентов', script: 'scripts/spiral-journal-check.mjs', args: ['--check'], scope: 'repo' },
   { name: 'норма корпуса', script: 'scripts/norma.mjs', args: ['--check'], scope: 'repo' },
+  { name: 'проекции change record', script: 'scripts/change-record.mjs', args: ['--check'], scope: 'own' },
   { name: 'правило «сначала софт»', script: 'scripts/software-first-check.mjs', args: [], scope: 'own' },
   { name: 'скилы (фронтматтер)', script: 'scripts/skills-check.mjs', args: [], scope: 'own' },
   { name: 'скелет (правила/скилы/плагины)', script: 'scripts/skeleton-guard.mjs', args: [], scope: 'own' },
