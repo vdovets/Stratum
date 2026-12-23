@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T08:09:28.756Z",
+  "generatedAt": "2026-12-23T08:10:14.351Z",
   "commit": "9ff19758",
   "totals": {
     "files": 2641,
-    "bytes": 24640715,
+    "bytes": 24640719,
     "byType": {
       "docs": 1231,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9072961,
+      "docs": 9072965,
       "other": 226715,
       "config": 902161,
       "code": 6101443,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "d37092d8731d9ea6188ed93ebc0c10252a2d7ac4b4932f0abb365b8be08a440b"
+    "hash": "b6f07507fa68906107a3766b2ff78cbad56a51a1fa12bf88ab06fe526dff1199"
   },
   "modules": [
     {
@@ -6719,8 +6719,8 @@
     {
       "path": "docs/sessions/2026-12-23-handoff-metrics-button.md",
       "type": "docs",
-      "bytes": 4510,
-      "sha256": "7cc643de18ca587030578a6d56c3dfd69d92defc3bb3b363481d58cdbcc681c8"
+      "bytes": 4512,
+      "sha256": "3bb2c8813d0d642c9d1d04f534f585bc951bcdafd14737fdc39f71cb711864c2"
     },
     {
       "path": "docs/sessions/2026-12-23-notes-confirm-boundary.md",
@@ -6773,8 +6773,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2300,
-      "sha256": "5b41d237cfb0b4d9e5c5a3ce40c5ec99bedc5f9b15d8af91d1176b6bafb0b922"
+      "bytes": 2302,
+      "sha256": "37217f6e31ba69a81534b56badc75f9a32c99e01c821db01e9493967145ebfc4"
     },
     {
       "path": "docs/share-sheet-ios.md",

@@ -2,7 +2,7 @@
 topic: Переход — фильтр инъекций, сжатие как триггер, безопасная кнопка
 branch: fix/handoff-metrics-button-76
 worktree: .worktrees/handoff-metrics-button-76
-pr: —
+pr: #1240
 status: в работе
 state: active
 last-touched: 2026-12-23
