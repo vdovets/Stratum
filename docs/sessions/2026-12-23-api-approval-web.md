@@ -3,8 +3,8 @@ topic: Веб-карточка API v1 approval в Spiral UI (Spiral Home 0.20.0)
 branch: feat/api-approval-web-61
 worktree: .worktrees/api-approval-web-61
 pr: #1225
-status: в работе
-state: active
+status: выложено
+state: archived
 last-touched: 2026-12-23
 date: 2026-12-23
 guards: логик 3, навигатор 3, методист 3
@@ -26,7 +26,7 @@ guards: логик 3, навигатор 3, методист 3
 ## Проверки
 - `node --test infra/spiral-home/test/*.test.mjs` — 125/125; `node --check index.js client.js api-write.mjs api-approval.mjs`; `node scripts/pr-ready.mjs --scope=own`, `check-secrets.sh`, `links-check.mjs`, `check-session-card.mjs --all` — чисто.
 ## Публикация
-нет
+3d317ca9
 ## Дифф
 infra/spiral-home/{api-approval.mjs,api-write.mjs,index.js,client.js,package.json,api/manifest.json,api/openapi.json,CHANGELOG.md,test/*}; docs/{approvals.md,portal/plugins.md,program/plan.json,sessions/2026-12-23-api-approval-web.md,sessions/active.md}.
 ## Долги

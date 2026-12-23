@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T06:25:49.619Z",
-  "commit": "630b35b5",
+  "generatedAt": "2026-12-23T06:29:29.871Z",
+  "commit": "3d317ca9",
   "totals": {
-    "files": 2622,
-    "bytes": 24516285,
+    "files": 2624,
+    "bytes": 24523835,
     "byType": {
-      "docs": 1213,
+      "docs": 1215,
       "other": 36,
       "config": 304,
       "code": 535,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 8997171,
+      "docs": 9004077,
       "other": 226715,
-      "config": 884544,
+      "config": 885188,
       "code": 6087159,
       "tests": 1875425,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "a8e15f838833afdc7265c07a5355fa28c416f3c9c109542d05dc61f0029c5090"
+    "hash": "c6adaaa135bdeb1eeaa0cfdbc3596f787b2ffdc45ec7ab57a4ce0ffc90b5a97f"
   },
   "modules": [
     {
@@ -767,8 +767,8 @@
     {
       "path": "docs/approvals.md",
       "type": "docs",
-      "bytes": 10125,
-      "sha256": "d634e8277ae505ecd32e014f764f8c58df11ca456b35424833d7d8437cbb9d69"
+      "bytes": 10178,
+      "sha256": "92d897abc197f6c8f62a2ccaa6fa4c3b9c90602fe923ca4a0c190dc264fedb88"
     },
     {
       "path": "docs/architecture-map.md",
@@ -2241,10 +2241,16 @@
       "sha256": "19e278dbadff09a8cb3576bf693cf3e9e5dceb58711a55056d89ea39a388dbd7"
     },
     {
+      "path": "docs/history/2026-12-23-api-approval-web.md",
+      "type": "docs",
+      "bytes": 2895,
+      "sha256": "425dda44fd9254b923a2a4e6d0f8254861df17bd72d4942107e17c48faa04f81"
+    },
+    {
       "path": "docs/history/2026-12-23-api-v1-debts.md",
       "type": "docs",
-      "bytes": 4199,
-      "sha256": "a797d0e3bd5137eb5bcd56dd7c0e12209986dd461ae7858c4b6ef0495c0028f1"
+      "bytes": 4227,
+      "sha256": "83c261ab5fdc80ab6f547b1efaf27bf4118245a6d1803170c34f1e72915e775f"
     },
     {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
@@ -3329,8 +3335,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 136471,
-      "sha256": "496e939bc4e10ef744dd5abf17c647baea6cab340466a392031fd16d15fc97fe"
+      "bytes": 136506,
+      "sha256": "bbabca80a948b328d824603fda3f6d2a54fe3e06cfd34294c788c95877c7644b"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3491,8 +3497,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 100820,
-      "sha256": "b8e67a7f1690450bd1e440ced74a961bcd9a0417066854605cbf310b4b97993b"
+      "bytes": 101464,
+      "sha256": "e8bfb55811560e54c3ab66a6b42aedcfbc9e9f3d7e60d437a280d9bb62d7e637"
     },
     {
       "path": "docs/program/README.md",
@@ -6629,14 +6635,20 @@
     {
       "path": "docs/sessions/2026-12-23-api-approval-web.md",
       "type": "docs",
-      "bytes": 3742,
-      "sha256": "dc319264e5132839de9b3e1bc9f68bf154d8bcca6eb01c02a4912a5178b29b70"
+      "bytes": 3747,
+      "sha256": "541af3864a47c30e241de0a8947b523fa92a730fdd0217bde379b7f1448f5782"
     },
     {
       "path": "docs/sessions/2026-12-23-api-v1-debts-closure.md",
       "type": "docs",
       "bytes": 4341,
       "sha256": "222563c0285537d2bf37dbc49d0af3fb3e134cfac45f544cc8d4c95c6678be00"
+    },
+    {
+      "path": "docs/sessions/2026-12-23-api-v1-web-closure.md",
+      "type": "docs",
+      "bytes": 4071,
+      "sha256": "0fde97975d156d7bb555bdc8ca774f8a2eb8c7a70894d4bbd427ef6a63ceb928"
     },
     {
       "path": "docs/sessions/2026-12-23-dispatcher-optimistic-rename.md",
@@ -6659,8 +6671,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2245,
-      "sha256": "74c69cc24499dc3cd61dd20aa00209339e38fb996dc52555d7a98e55742c3471"
+      "bytes": 2064,
+      "sha256": "6095be6be6e330303655bcd7ab031701af846f8b618f5e6cd6a833bdd36f7e44"
     },
     {
       "path": "docs/share-sheet-ios.md",
