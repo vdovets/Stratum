@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T08:19:44.306Z",
+  "generatedAt": "2026-12-23T08:20:24.213Z",
   "commit": "c68a360e",
   "totals": {
     "files": 2648,
-    "bytes": 24657810,
+    "bytes": 24657812,
     "byType": {
       "docs": 1236,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9086522,
+      "docs": 9086524,
       "other": 226715,
       "config": 904865,
       "code": 6101443,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "0459761300ab4bce7e696f1e85cacbcaebea795983f7595d7dc9dbe767f1ccb1"
+    "hash": "62057c520a11fe83bb80f1ca29f4e401237df54a79a50e4a7da2481e8301ad79"
   },
   "modules": [
     {
@@ -6731,8 +6731,8 @@
     {
       "path": "docs/sessions/2026-12-23-e4-map-prep.md",
       "type": "docs",
-      "bytes": 2902,
-      "sha256": "ecd3d77b50588263df3b46cb37c21ee1f0e3cc488606bee8fcac4f4a04ba09ea"
+      "bytes": 2904,
+      "sha256": "5e606997e8f736a1a13291937639152441b7a29d9f10b45d907b5c9ee707665a"
     },
     {
       "path": "docs/sessions/2026-12-23-e4-map-start.md",
