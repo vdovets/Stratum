@@ -2,7 +2,7 @@
 topic: Фикс версии manifest/openapi Spiral Home 0.21.0 для live verify
 branch: docs/finance-p3-manifest-fix-72
 worktree: .worktrees/finance-p3-manifest-fix-72
-pr: —
+pr: #1236
 status: handoff
 state: waiting
 last-touched: 2026-12-23
