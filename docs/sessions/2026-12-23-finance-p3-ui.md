@@ -3,8 +3,8 @@ topic: P3 finance — честный «—», кнопка снимка, пар�
 branch: fix/finance-p3-ui-71
 worktree: .worktrees/finance-p3-ui-71
 pr: #1235
-status: в работе
-state: active
+status: выложено
+state: archived
 last-touched: 2026-12-23
 date: 2026-12-23
 guards: логик 3, навигатор 3, методист 3
@@ -24,7 +24,7 @@ guards: логик 3, навигатор 3, методист 3
 ## Проверки
 - `node --test infra/spiral-home/test/*.test.mjs infra/spiral-finance/test/*.test.mjs` — 140/140; `pr-ready --scope=own`, `check-secrets.sh`, `links-check.mjs`, `inventory --check`, `change-record --check`, `sessions-index --check`, `check-session-card --all`.
 ## Публикация
-нет
+ad7fdc0b
 ## Дифф
 infra/{spiral-home/{client.js,index.js,package.json,CHANGELOG.md,README.md,test/*},spiral-finance/{core.mjs,test/finance.test.mjs}}; docs/{finance-plugin.md,portal/plugins.md,sessions/2026-12-23-finance-p3-ui.md}.
 ## Долги
