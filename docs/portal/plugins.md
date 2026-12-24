@@ -709,3 +709,6 @@ E6.22: консольные проверки четырёх обёрток пе�
 
 - `@stratum/spiral-notes` 0.4.0: голос → черновик заметки (E6.10), локально: MediaRecorder → `/api/stratum-notes/transcribe` → `STT_URL` (по умолчанию `http://stt:9000/asr?language=ru&output=json`); host не читает заметки/кандидатов, граница подтверждения не меняется (`docs/notes-confirm-boundary.md`); тесты `infra/spiral-notes/test/notes.test.mjs`.
 - `@stratum/spiral-notes` 0.4.0: выкладка/рестарт не выполнялись — плагин не установлен в live-профиле; откат — ветка/снятие плагина.
+- DSH 0.3 фаза 0 (24.12): снимок `0.3.0-rc.4`, карта кода, инвентарь модификаций «зачем → тест → откат» и черновик образа/compose `infra/dsh-next/` — в `docs/dsh-next/`; прод, DNS, Portainer и профиль не тронуты.
+- DSH 0.3 фаза 0: каталог `infra/dsh-next/` приписан к области плагинов в `scripts/portal-sync.mjs`; тест `portal-sync.test.mjs` — 21/21.
+- DSH 0.3 фаза 0: фаза 1 (сборка образа, отдельный стек, DNS/NPM/Portainer, cutover) — после отдельного «да» владельца.
