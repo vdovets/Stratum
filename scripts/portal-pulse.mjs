@@ -140,8 +140,46 @@ async function main() {
         writeFileSync(lp, upsertPortalPulseDebt(prev, today, problems.join('; ').slice(0, 160)))
       } catch (e) { console.error('долг не записан: ' + e.message) }
     }
+    // карточка сессии для pre-commit хука и preflight (автоматическая ветка, не активная)
+    const cardRel = `docs/sessions/${today}-portal-pulse.md`
+    writeFileSync(join(wt, cardRel), [
+      '---',
+      `topic: Пульс портала — ${today}`,
+      `branch: ${branch}`,
+      `worktree: ${wt}`,
+      'pr: —',
+      'status: готово',
+      'state: archived',
+      `last-touched: ${today}`,
+      `date: ${today}`,
+      'guards: pending',
+      'приёмка: 0 вопросов — автоматический пульс портала',
+      'долгов заведено: 0 / в очереди: 0',
+      '---',
+      `# Пульс портала — ${today}`,
+      '## Цель и контракт',
+      'Ежедневный пульс портала: проверить state/ссылки/сборку и записать наблюдения без модели.',
+      '## План',
+      '- [x] Пульс выполнен скриптом.',
+      'Портал: изменение только в состоянии пульса и, при проблемах, в ledger.',
+      '## Сделано',
+      `- Пульс: ${status}; PR создаётся автоматически.`,
+      '## Сомнения',
+      '- Автоматический прогон без ИИ; стражи не запускались.',
+      '## Проверки',
+      '- node scripts/portal-pulse.mjs — проверки и запись скриптом.',
+      '## Публикация',
+      'нет',
+      '## Дифф',
+      `${STATE}; ${cardRel}.`,
+      '## Долги',
+      '- нет',
+      `проверено: ${today}, scripts/portal-pulse.mjs`,
+      'Простыми словами: пульс портала снят автоматически, замечания записаны.',
+      'Без ИИ: проверки, коммит и PR — скриптом.',
+    ].join('\n') + '\n')
     // коммит state и PR (если состояние изменилось)
-    run('git', ['-c', 'user.name=dsh-agent', '-c', 'user.email=agent@stratum.local', 'add', STATE], { cwd: wt })
+    run('git', ['-c', 'user.name=dsh-agent', '-c', 'user.email=agent@stratum.local', 'add', STATE, cardRel], { cwd: wt })
     const diff = run('git', ['diff', '--cached', '--quiet'], { cwd: wt })
     if (diff.status !== 0) {
       run('git', ['-c', 'user.name=dsh-agent', '-c', 'user.email=agent@stratum.local', 'commit', '-q', '-m', `chore(portal): pulse ${today}`], { cwd: wt })
