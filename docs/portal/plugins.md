@@ -537,6 +537,7 @@ E6.22: консольные проверки четырёх обёрток пе�
 - Live 22.12 00:06:26Z (рестарт verify ok, pub 401): Spiral UI 0.12.0 (`/state` 200), `@stratum/spiral-dispatcher` 0.1.0, `dsh-manage-session` удалён из профиля web; `POST /spiral-dispatcher/api/session-catalog` → 200 ok true, items 1203, favorites-list/health-status → 200; `/dispatcher` → 200 ok true, works 5; старый `/manage-session/api/session-catalog` → 405.
 - 0.2.5 (24.12): `session-catalog` принимает серверные `query` (в т.ч. `workspace:`), `domain/workspace/favoritesOnly/offset/limit` (1..500), возвращает `total/offset/limit`; без параметров — прежний полный ответ; UI передаёт `query/domain/favoritesOnly`.
 - 0.2.6 (в PR, не выложено): список каталога — одна серверная страница (limit 500), «Показать ещё» догружает следующую (offset = загружено); `content-visibility` — ленивая отрисовка, не виртуализация.
+- 0.2.6 (в PR): тесты Диспетчерской 15/15, контракт манифестов 1/1; откат — вернуть 0.2.5 из бэкапа установки и рестарт DSH с guard.
 - 0.2.5: клиент читает каталог страницами по 500 (`loadCatalogPaged`), строки — `content-visibility:auto` (ленивая отрисовка) поверх порций 120 и SSE-заголовков.
 - 0.2.5: тесты 15/15; live — после мержа/«да» (сейчас live 0.2.4).
 - Новый плагин `@stratum/spiral-dispatcher` 0.1.0 — форк `dsh-manage-session` 2.1.4 (MIT, LICENSE/NOTICE): весь функционал консоли сессий сохранён и перенесён в отдельную панель **«Диспетчерская»**; `dsh-manage-session` удалён из профиля web после live, данные (избранное/корзина/tombstones, namespace `manage-session`) совместимы.
