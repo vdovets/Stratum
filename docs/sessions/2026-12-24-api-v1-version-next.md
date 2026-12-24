@@ -22,13 +22,13 @@ guards: pending
 ## Сделано
 - `infra/dsh-session-folders/index.js`: state/action отдают `version` = VERSION (0.1.2), `storeVersion` = STORE_VERSION (1); VERSION экспортирован; package.json, api/manifest.json, api/openapi.json → 0.1.2; CHANGELOG.
 - Контракт-тесты: `infra/dsh-session-folders/test/contract.test.mjs` (3) и `scripts/api-manifest-versions.test.mjs` — VERSION/package/manifest/openapi совпадают у всех 7; в `dsh-spiral-dispatcher/api/openapi.json` добавлены `openapi`/`info` (0.2.5).
-- `scripts/program.mjs`: nextLine — doing → plan.next → первый открытый пункт; `scripts/program-next.test.mjs` 5 тестов; вывод `E4.1 · Отдельный репозиторий · doing`.
+- `scripts/program.mjs`: nextLine — doing → plan.next → первый открытый пункт (doing в закрытом этапе пропускается); `scripts/program-next.test.mjs` 6 тестов; вывод `E4.1 · Отдельный репозиторий · doing`.
 - `docs/program/plan.json`, `docs/e4-map.md`: репозиторий vdovets/spiral-map создан и пуст (GitHub API 200), блокер — доступ на запись; `docs/spiral-ui-plan.md` F/I → done.
 ## Сомнения
 - 0.1.2 меняет `version:1` на `version:0.1.2` у `/api/stratum-folders/state`; клиент плагина `version` не читает; live не менялся.
 - `inbox/duty/ledger.md` (вне git) — 106 открытых строк: 76 P2, 23 P3, 3 P1, 4 без приоритета; дубли portal-pulse; чистка — отдельным заходом.
 ## Проверки
-- Тесты: session-folders 17/17, program-next 5/5, program-check и контракт манифестов — всего 27/27; `program.mjs check` чисто; `pr-ready --scope=own`, `portal-sync --check`, `check-session-card`, `check-secrets.sh`.
+- Тесты: session-folders 17/17, program-next 6/6, program-check и контракт манифестов — всего 28/28; `program.mjs check` чисто; `pr-ready --scope=own`, `portal-sync --check`, `check-session-card`, `check-secrets.sh`.
 ## Публикация
 нет
 ## Дифф
