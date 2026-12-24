@@ -2,8 +2,8 @@
 topic: analytics-refresh — карточка сессии до коммита (фикс регламентного скрипта)
 branch: fix/analytics-refresh-card-82
 worktree: .worktrees/analytics-refresh-card-82
-pr: —
-status: в работе
+pr: #1249
+status: ждёт ревью
 state: active
 last-touched: 2026-12-24
 date: 2026-12-24

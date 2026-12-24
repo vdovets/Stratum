@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T07:06:55.575Z",
-  "commit": "5e75e855",
+  "generatedAt": "2026-12-24T07:07:34.962Z",
+  "commit": "647cf1df",
   "totals": {
     "files": 2671,
-    "bytes": 24792244,
+    "bytes": 24792256,
     "byType": {
       "docs": 1259,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9204534,
+      "docs": 9204546,
       "other": 226715,
       "config": 908206,
       "code": 6104260,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "2c5f3cf5839bb545c06b03581fdb26c98e01622470cf6ab04962476a6d0f0871"
+    "hash": "a4f2fda690a22e91a6ca84943da8378c9928df2ed9c65f950eb36da743d665ab"
   },
   "modules": [
     {
@@ -6851,8 +6851,8 @@
     {
       "path": "docs/sessions/2026-12-24-analytics-refresh-card.md",
       "type": "docs",
-      "bytes": 2466,
-      "sha256": "0d0e4a036e18de8af67e3ee18c3f0b509da239ae4c739d0e0ad13ed32f0a5a54"
+      "bytes": 2472,
+      "sha256": "6716a4d5501daf6fc5b3bde241cf6459c4c45a9540f6d746c6227e08ccd07fab"
     },
     {
       "path": "docs/sessions/2026-12-24-handoff-next-step-close.md",
@@ -6869,8 +6869,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2072,
-      "sha256": "62bb1f929111868ef6eb433860c53d13e0bc1dc5e8fdf26472d753ab40ef40cc"
+      "bytes": 2078,
+      "sha256": "e203ce16e7a66ca826da37109aa03a563c83e751fba08c2fae2dab2aba68ba4d"
     },
     {
       "path": "docs/share-sheet-ios.md",
