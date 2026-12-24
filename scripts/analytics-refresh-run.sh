@@ -57,9 +57,10 @@ branch: $BRANCH
 worktree: $WT
 date: $TODAY
 guards: pending
-state: active
+state: archived
 last-touched: $TODAY
-status: в работе
+status: готово
+state: archived
 долгов заведено: 0 / в очереди: 0
 ---
 # Снимок аналитики и карт портала — $TODAY

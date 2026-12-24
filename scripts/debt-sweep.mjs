@@ -118,7 +118,44 @@ function main() {
   const backlogPath = join(wt, BACKLOG)
   const merged = mergeBacklog(readFileSync(backlogPath, 'utf8'), fresh.map((it) => backlogRow(it, today)))
   writeFileSync(backlogPath, merged.text)
-  git(['add', BACKLOG], wt)
+  const cardRel = `docs/sessions/${today}-debt-sweep.md`
+  writeFileSync(join(wt, cardRel), [
+    '---',
+    `topic: Свод долгов регламента — ${today}`,
+    `branch: ${branch}`,
+    `worktree: ${wt}`,
+    'pr: —',
+    'status: готово',
+    'state: archived',
+    `last-touched: ${today}`,
+    `date: ${today}`,
+    'guards: pending',
+    'приёмка: 0 вопросов — автоматический свод долгов',
+    'долгов заведено: 0 / в очереди: 0',
+    '---',
+    `# Свод долгов регламента — ${today}`,
+    '## Цель и контракт',
+    `Перенести новые строки из inbox/duty/ledger.md в раздел «Из регламента» docs/backlog.md; очередь не правится (append-only).`,
+    '## План',
+    '- [x] Свод собран скриптом.',
+    'Портал: изменение только в docs/backlog.md; портал не затронут.',
+    '## Сделано',
+    `- Перенесено ${fresh.length} строк(и); PR создаётся автоматически.`,
+    '## Сомнения',
+    '- Автоматический свод без ИИ; стражи не запускались.',
+    '## Проверки',
+    '- node scripts/debt-sweep.mjs — свод и коммит скриптом.',
+    '## Публикация',
+    'нет',
+    '## Дифф',
+    `docs/backlog.md; ${cardRel}.`,
+    '## Долги',
+    '- нет',
+    `проверено: ${today}, scripts/debt-sweep.mjs`,
+    'Простыми словами: долги регламента сведены в бэклог автоматически.',
+    'Без ИИ: свод, коммит и PR — скриптом.',
+  ].join('\n') + '\n')
+  git(['add', BACKLOG, cardRel], wt)
   git(['commit', '-q', '-m', `docs(backlog): регламент ${today}`], wt)
   git(['push', '-q', '-u', 'origin', branch], wt)
   const pr = run('node', [join(ROOT, 'scripts', 'gh-pr.mjs'), '--auto', '--title', `docs(backlog): свод регламента ${today}`, '--body', `Автоматическая сводка долгов регламента (systemd-таймер debt-sweep): перенесено ${fresh.length} строк(и) из inbox/duty/ledger.md в раздел «Из регламента» docs/backlog.md; очередь не правилась (append-only), перенесённое помнит debt-sweep-state.json.`], wt)
