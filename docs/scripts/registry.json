@@ -302,6 +302,13 @@
       ]
     },
     {
+      "path": "scripts/analytics-refresh-run.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/analytics.mjs",
       "kind": "node",
       "group": "скрипт",
