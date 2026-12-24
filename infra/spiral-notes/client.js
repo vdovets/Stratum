@@ -198,9 +198,40 @@ window.__ModuleLoader__.load({
       const [candError, setCandError] = useState('')
       const [error, setError] = useState('')
       const [storeError, setStoreError] = useState('')
+      const [recording, setRecording] = useState(false)
+      const [transcribing, setTranscribing] = useState(false)
+      const [voiceError, setVoiceError] = useState('')
       const rootRef = useRef(null)
       const panelRef = useRef(null)
       const triggerRef = useRef(null)
+      const recorderRef = useRef(null)
+      const chunksRef = useRef([])
+      const streamRef = useRef(null)
+      const stopStream = () => { try { streamRef.current?.getTracks?.().forEach((track) => track.stop()) } catch {} streamRef.current = null }
+      const transcribeBlob = async (blob) => {
+        setTranscribing(true); setVoiceError('')
+        try {
+          const fd = new FormData(); fd.append('audio', blob, 'note.webm')
+          const res = await fetch('/api/stratum-notes/transcribe', { method: 'POST', body: fd, credentials: 'same-origin' })
+          const data = await res.json().catch(() => ({}))
+          if (!res.ok || data.ok !== true || typeof data.text !== 'string') throw new Error(data.error || ('HTTP ' + res.status))
+          const text = data.text.trim()
+          setComment((prev) => prev ? prev + '\n' + text : text)
+        } catch (e) { setVoiceError('Не удалось распознать: ' + String(e?.message || e)) }
+        finally { setTranscribing(false) }
+      }
+      const toggleVoice = async () => {
+        setVoiceError('')
+        if (recording) { try { recorderRef.current?.stop() } catch {} setRecording(false); return }
+        try {
+          if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder !== 'function') throw new Error('браузер не умеет запись')
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); streamRef.current = stream
+          const recorder = new MediaRecorder(stream); recorderRef.current = recorder; chunksRef.current = []
+          recorder.ondataavailable = (e) => { if (e.data && e.data.size) chunksRef.current.push(e.data) }
+          recorder.onstop = () => { stopStream(); const blob = new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/webm' }); chunksRef.current = []; if (blob.size > 0) transcribeBlob(blob); else setVoiceError('Пустая запись.') }
+          recorder.start(); setRecording(true)
+        } catch (e) { stopStream(); setVoiceError('Микрофон недоступен: ' + String(e?.message || e)) }
+      }
       const loadCandidates = () => {
         const r = readCandidates()
         setCandidates(r.candidates)
@@ -223,6 +254,8 @@ window.__ModuleLoader__.load({
         setCandidates([])
         setExportText('')
         setCandError('')
+        try { recorderRef.current?.stop?.() } catch {}
+        stopStream(); setRecording(false); setVoiceError('')
       }, [sessionId])
       useEffect(() => {
         if (open) load()
@@ -342,10 +375,11 @@ window.__ModuleLoader__.load({
           selected ? h('blockquote', { style: S.quote }, redact(selected)) : h('div', { style: S.small }, 'Выдели текст в сообщении и нажми «Заметки» ещё раз — цитата подхватится.'),
           h('textarea', { style: S.input, rows: 2, placeholder: 'Комментарий', 'aria-label': 'Комментарий', value: comment, onChange: (e) => setComment(e.target.value) }),
           h('input', { style: S.input, placeholder: 'тег', 'aria-label': 'Тег', value: tag, onChange: (e) => setTag(e.target.value) }),
-          h('div', { style: S.row }, h('button', { type: 'button', style: S.input, onClick: save }, 'Сохранить'), h('button', { type: 'button', style: S.input, onClick: () => { setSelected(''); setComment(''); setTag(''); setError('') } }, 'Очистить')),
+          h('div', { style: S.row }, h('button', { type: 'button', style: S.input, onClick: save }, 'Сохранить'), h('button', { type: 'button', style: S.input, onClick: () => { setSelected(''); setComment(''); setTag(''); setError('') } }, 'Очистить'), h('button', { type: 'button', style: S.input, onClick: toggleVoice, disabled: transcribing, title: 'Голос → черновик заметки (локальный STT)' }, transcribing ? 'Распознаю…' : recording ? '■ Стоп' : 'Голос')),
           storeError || error ? h('div', { style: S.small, role: 'alert' }, storeError || error) : null,
+          voiceError ? h('div', { style: S.small, role: 'alert' }, voiceError) : null,
           storeError ? h('button', { type: 'button', style: S.input, onClick: resetStore }, 'Сбросить повреждённые заметки') : null,
-          h('div', { style: S.small }, 'Часть шаблонов секретов редактируется перед сохранением; наружу ничего не уходит.'),
+          h('div', { style: S.small }, 'Часть шаблонов секретов редактируется перед сохранением; заметки и цитаты — только в этом браузере. Голос по кнопке «Голос» распознаёт локальный STT этого сервера; наружу аудио не уходит.'),
           notes.length ? notes.map((n) => h('div', { key: n.id, style: S.note },
             n.quote ? h('div', { style: S.quote }, n.quote) : null,
             n.comment ? h('div', {}, n.comment) : null,

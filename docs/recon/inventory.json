@@ -1,28 +1,28 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T18:48:27.624Z",
-  "commit": "7504b44e",
+  "generatedAt": "2026-12-24T19:08:00.462Z",
+  "commit": "57fd60ff",
   "totals": {
-    "files": 2708,
-    "bytes": 24960949,
+    "files": 2711,
+    "bytes": 24989541,
     "byType": {
-      "docs": 1285,
+      "docs": 1286,
       "other": 37,
       "config": 312,
-      "code": 536,
-      "tests": 333,
+      "code": 537,
+      "tests": 334,
       "assets": 98,
       "data": 2,
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9328893,
+      "docs": 9340182,
       "other": 227610,
-      "config": 914665,
-      "code": 6120771,
-      "tests": 1913589,
+      "config": 915509,
+      "code": 6132196,
+      "tests": 1918184,
       "assets": 5820420,
-      "data": 177237,
+      "data": 177676,
       "shell": 457764
     },
     "modules": 41,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "c7c6d723f53b6f3da4c63d0c58b3b51e5d4e01597453ae921d6cb79c1262d2a5"
+    "hash": "77d0127e5881b51d0b5bbd7d117f1ad623a40fa3c7d8954ec2ef2bf0d2db18ff"
   },
   "modules": [
     {
@@ -279,13 +279,13 @@
     {
       "id": "PL-20",
       "name": "@stratum/spiral-notes",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "path": "infra/spiral-notes",
       "description": "Notes from selected text in DSH sessions, stored locally per session",
       "status": "🕓 16.12: второе мнение P2/P3 (кроме threat model в доках), 6 тестов; ревьюер после прогона",
       "files": 8,
-      "bytes": 39160,
-      "hash": "02292407b2accbdda72054d0cbfc36b9328c9f82cd87f2dbc1c0496ad7f323e8",
+      "bytes": 48277,
+      "hash": "f5fe42824ca9eb426e7326356710dcbee1447962ea4bf274908345de6b008bc6",
       "source": "package"
     },
     {
@@ -1205,8 +1205,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 138816,
-      "sha256": "dc1ffd73ab7c88afc23f71f8242eaef1c22315da75c79663816bbcecdf092fb1"
+      "bytes": 138904,
+      "sha256": "6cd2b58e9be68eb316484773c5aa5d7b26af48ffa583a9108b5260ed28994302"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -2879,8 +2879,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 193807,
-      "sha256": "3a9f381d937e8708a278e6772d49f269e605f96ce77382664c5632cce9cf4273"
+      "bytes": 193845,
+      "sha256": "deb54d445464f37c58883de09bbd5d2cbbde7d3076640a085051166cc799aa03"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -3017,8 +3017,8 @@
     {
       "path": "docs/notes-confirm-boundary.md",
       "type": "docs",
-      "bytes": 3357,
-      "sha256": "42289588b4c9f786a724281f0224597d9445013335655d72936070f0770bc884"
+      "bytes": 5321,
+      "sha256": "8d2c99d160f12c7a2ba9fa010660f34cb00de957c5c3e7a3df81e00a01cf1c3b"
     },
     {
       "path": "docs/npm-upstream-keepalive.md",
@@ -3197,8 +3197,8 @@
     {
       "path": "docs/portal/bot-features.md",
       "type": "docs",
-      "bytes": 20661,
-      "sha256": "0cb88e80f35dc4290849f3fee6357d5c85cfa89c62b63fa4426c0671b498b5ff"
+      "bytes": 21808,
+      "sha256": "8b68e18b0c35d25bd2c09f029ff8b12f3d31d2ca635113e2bbe3543ceeb39bfe"
     },
     {
       "path": "docs/portal/bot-flow.svg",
@@ -3239,8 +3239,8 @@
     {
       "path": "docs/portal/claims.json",
       "type": "config",
-      "bytes": 357,
-      "sha256": "752449d3939487ab823f17624820bae779d0a0f5c690a3b68bf209fedcbd2b0f"
+      "bytes": 1186,
+      "sha256": "7c1b19f664b075e72b0b5ca3b85044c963b7f5e26c32ec13d41f7337b879bc1d"
     },
     {
       "path": "docs/portal/code_page.py",
@@ -3449,8 +3449,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 154134,
-      "sha256": "319b8774c2d5ba5b67e0edbacd91f2e921cc2faedef3487f55fc29366a770e0b"
+      "bytes": 155209,
+      "sha256": "636efaa272bb99151f08286a4816ca9532198bbfbc03fc5c7c62c79f48d0b1bb"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3605,14 +3605,14 @@
     {
       "path": "docs/program/log.jsonl",
       "type": "data",
-      "bytes": 18926,
-      "sha256": "aa25ba07aeaa06c5cf32328b00996f8ec24b66d7637f1a5a80c1e8a43907e142"
+      "bytes": 19365,
+      "sha256": "ce64e969bebb28f0d032c91bd14b0799b037ebaf3bfe9014dbcffe5334dbe2e9"
     },
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 106755,
-      "sha256": "2fd56ff884cfec6e2a881007d282326a7f57b1bfc87613aad40458e7252a93ae"
+      "bytes": 106770,
+      "sha256": "4b17d9ee9c68a705f1ab412f7a05c6989331748cca172e8865543fbca24e73e9"
     },
     {
       "path": "docs/program/README.md",
@@ -3906,7 +3906,7 @@
       "path": "docs/recon/matrix.md",
       "type": "docs",
       "bytes": 54138,
-      "sha256": "59aecdea5b740b6e2b2973c26780f018742f6c1977bfd0ff9bb59bf5f5fe744e"
+      "sha256": "3dd528aa902450e7598f3d8bc4dd919a33c89e881b50e433d60f55807287a228"
     },
     {
       "path": "docs/recon/notify.json",
@@ -3948,7 +3948,7 @@
       "path": "docs/recon/registry.md",
       "type": "docs",
       "bytes": 86550,
-      "sha256": "5ce4fa9612021e61d995b431d09f5dfffa1be0d0cacc60ec249907c9f3323b85"
+      "sha256": "d65e3f3d4898e755f9c6fd6d74edb35819a6b3488cc8f8cf8d0bc13ca7ef5048"
     },
     {
       "path": "docs/recon/run-report.md",
@@ -7011,10 +7011,16 @@
       "sha256": "66ea6ce96944a7413a2f9e820fed4b6ebcabc5d4555ef4d7a108461b2dfd1ead"
     },
     {
+      "path": "docs/sessions/2026-12-24-voice-notes-e6-10.md",
+      "type": "docs",
+      "bytes": 4923,
+      "sha256": "8b12412d0bc4a30f0480cd306ae04e59ecc67370deabbca22f43b142478d4991"
+    },
+    {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2037,
-      "sha256": "327e80a294b59facec85592679851434566d13d855cbd2f66a1bb9091933ea2d"
+      "bytes": 2279,
+      "sha256": "5975ddef1232ffd775fe6647fd0a3ac4169f09420693a19e6ed27e09fc725777"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -7211,8 +7217,8 @@
     {
       "path": "docs/telegram-bridge.md",
       "type": "docs",
-      "bytes": 104889,
-      "sha256": "0dc9b1f5c6ccfff090521b9561ee770a40409624f1163cb58936e3c43cccd689"
+      "bytes": 105120,
+      "sha256": "d3036f7fcc1b488013d7b6e5cffa0b012c9666a413889cc2ee13e3d659b20bb4"
     },
     {
       "path": "docs/telegram-tools.md",
@@ -11321,14 +11327,14 @@
     {
       "path": "infra/spiral-notes/CHANGELOG.md",
       "type": "docs",
-      "bytes": 1025,
-      "sha256": "a6c31da9ce4ac7dd5f87e67d74c07eb41dae140481de17f918ece6ec8bd4cec3"
+      "bytes": 1783,
+      "sha256": "b80f80061afb0ee3945ec17b86b0b2c377ab8813c84a964e678485f4939d4a58"
     },
     {
       "path": "infra/spiral-notes/client.js",
       "type": "code",
-      "bytes": 25830,
-      "sha256": "df63217136a109f24214f476656385a70c17f9c6df886cc9c317f5ff00459862"
+      "bytes": 28767,
+      "sha256": "6d7298167c96d6ee935f06e8f88f7241fa2ec904dc68b3ef5f9e5ccc41cce0fd"
     },
     {
       "path": "infra/spiral-notes/cordis.patch.yml",
@@ -11339,8 +11345,8 @@
     {
       "path": "infra/spiral-notes/index.js",
       "type": "code",
-      "bytes": 157,
-      "sha256": "54ce7d840205b0655e14e390533d4f3a3cac00a51168922aa3f1cdf1808e9468"
+      "bytes": 2785,
+      "sha256": "960b3b10b2bdd4f02ead9392e6093d55c6f874c1499bf0ac9f1931da50b60b46"
     },
     {
       "path": "infra/spiral-notes/LICENSE",
@@ -11352,19 +11358,19 @@
       "path": "infra/spiral-notes/package.json",
       "type": "config",
       "bytes": 717,
-      "sha256": "5e64c6add06d61242129abc47114eca530217be92aa9f59fa14bce2da5778b0b"
+      "sha256": "d067689643262a3eac1b44acd803b2f24e97060475aca34f472d2f207e7af468"
     },
     {
       "path": "infra/spiral-notes/README.md",
       "type": "docs",
-      "bytes": 1473,
-      "sha256": "a06317602448ddfe5942b2316e04e8d9f6c14c490af5a2d7eb60017d1fc2612a"
+      "bytes": 2052,
+      "sha256": "f4a44bf8e4084c54e6c288f1bcf304fa752d96210f66b148ca67b4f4d770ca0d"
     },
     {
       "path": "infra/spiral-notes/test/notes.test.mjs",
       "type": "tests",
-      "bytes": 9783,
-      "sha256": "de21bb600bd100b50aabec649ef1d8fa86d993de7721056bfad4b8fc1ceac4d2"
+      "bytes": 11998,
+      "sha256": "06dcb13e4a57665755336ee7a0d47b9cd9bbb1e14a0a36f93a82e76d4f05f040"
     },
     {
       "path": "infra/spiral-site/docker-compose.yml",
@@ -13097,8 +13103,8 @@
     {
       "path": "projects/tgbridge/CHANGELOG.md",
       "type": "docs",
-      "bytes": 75675,
-      "sha256": "4a3274ebfbaafe76611f0209b2f983e15cd9b2c3b9d1ba915c2a20d04b3f1d47"
+      "bytes": 75919,
+      "sha256": "bb7454759a90c4cbad7fdc2e65fe4f780e735e101e16b8022566fc775b05f7f6"
     },
     {
       "path": "projects/tgbridge/CONTEXT.md",
@@ -13140,7 +13146,7 @@
       "path": "projects/tgbridge/package.json",
       "type": "config",
       "bytes": 831,
-      "sha256": "85ad701fb7f4c6940d8758349021ffd2fa3a6b6f3b07437591dc3b3f7b27bb31"
+      "sha256": "396aaf22a6e1c48df178fb37d440563ef3c729141fb48458ef39f2f0d74d1324"
     },
     {
       "path": "projects/tgbridge/README.md",
@@ -13163,8 +13169,8 @@
     {
       "path": "projects/tgbridge/src/commands.js",
       "type": "code",
-      "bytes": 65195,
-      "sha256": "adafe4e674d03b45360518ac7f047c0a376e2b0e102288bc10a8e448a35f4d03"
+      "bytes": 66052,
+      "sha256": "f4e66e115fe2324505869f7786121ed8515f4f5cb0b0b3f39174c75ae4eee9df"
     },
     {
       "path": "projects/tgbridge/src/config.js",
@@ -13267,6 +13273,12 @@
       "type": "code",
       "bytes": 4543,
       "sha256": "14620ce50efa7ab8f54a545ee23facb85317b78813115645f2abe3de1dc4421a"
+    },
+    {
+      "path": "projects/tgbridge/src/features/notes.js",
+      "type": "code",
+      "bytes": 2253,
+      "sha256": "321a49e1e56bd5e33e5d9ed6f03eecdfce92f27b8186315284fb8d14c15d84aa"
     },
     {
       "path": "projects/tgbridge/src/features/notifications.js",
@@ -13421,8 +13433,8 @@
     {
       "path": "projects/tgbridge/src/handlers.js",
       "type": "code",
-      "bytes": 41499,
-      "sha256": "cfc5ead148d9ae1ca322aca8b8898ba366f36689f522f92d46f7c2e0734902a0"
+      "bytes": 43972,
+      "sha256": "bc7f432587ce777f353d651a9a4747ea593b805ca3048cf8509db1371ae79d72"
     },
     {
       "path": "projects/tgbridge/src/lib/areas.js",
@@ -13565,8 +13577,8 @@
     {
       "path": "projects/tgbridge/src/ui.js",
       "type": "code",
-      "bytes": 12765,
-      "sha256": "ffa7d23121e46a47c28feb1a80a8b507674416e13d929ba1499dc03f702e7590"
+      "bytes": 13042,
+      "sha256": "8ad131accf594faada8ea387c123a78f295ff509a6279d71f7fa0dec84cff12f"
     },
     {
       "path": "projects/tgbridge/START-HERE.md",
@@ -13755,6 +13767,12 @@
       "sha256": "cdf6745dc4550e55668a20e46595ff4b29bbe44cd3f8888a1f979772e3cf0f82"
     },
     {
+      "path": "projects/tgbridge/test/notes-command.test.js",
+      "type": "tests",
+      "bytes": 2236,
+      "sha256": "9903a54fe444a7376051ffb9e22d0ce625014ed65e6ca2a5696de8318d50c377"
+    },
+    {
       "path": "projects/tgbridge/test/notifications.test.js",
       "type": "tests",
       "bytes": 21037,
@@ -13799,8 +13817,8 @@
     {
       "path": "projects/tgbridge/test/polygon.test.js",
       "type": "tests",
-      "bytes": 26936,
-      "sha256": "06f1f3a11b1c53a71c1d94b77684f7e143592a30f8f79af00da951e69109bffc"
+      "bytes": 27080,
+      "sha256": "85fe8ef8ede893a3dfa910a238a6936e5dc3b98f2ed9de5aee2beb0f676efd47"
     },
     {
       "path": "projects/tgbridge/test/questions.test.js",
