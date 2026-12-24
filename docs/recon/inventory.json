@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T19:41:18.956Z",
-  "commit": "9f14a4ce",
+  "generatedAt": "2026-12-24T19:47:15.920Z",
+  "commit": "83515048",
   "totals": {
-    "files": 2723,
-    "bytes": 25041420,
+    "files": 2724,
+    "bytes": 25045239,
     "byType": {
-      "docs": 1296,
+      "docs": 1297,
       "other": 37,
       "config": 312,
       "code": 537,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9374619,
+      "docs": 9378103,
       "other": 227610,
-      "config": 915946,
+      "config": 916281,
       "code": 6141184,
       "tests": 1924591,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "4ea9c3b52c992f2b860f9f4d12c693a8f5e4df973ff7d624e308eed7c1efa8e0"
+    "hash": "003fb8d25ff16f7e0ea847e91560210833f48db0362d295862f643ff9f6e0e41"
   },
   "modules": [
     {
@@ -689,8 +689,8 @@
     {
       "path": ".github/workflows/plugins-ci.yml",
       "type": "config",
-      "bytes": 20330,
-      "sha256": "ca139b1f089e451cbbb8a2e7c8b3f5f2ead4eace58bf7056ea914e4d06978f3e"
+      "bytes": 20665,
+      "sha256": "e52a382e85ec2a6fd8cccc3aec483f8af231bd61ce6c6f12e505ba3b68c631b6"
     },
     {
       "path": ".github/workflows/portal-ci.yml",
@@ -6951,6 +6951,12 @@
       "sha256": "1b411de30915b9f9a1147d7f40c7196ed2adf513c8d2885e68b55b8326d24e52"
     },
     {
+      "path": "docs/sessions/2026-12-24-docs-structure-ci.md",
+      "type": "docs",
+      "bytes": 3510,
+      "sha256": "c6afe0687fb17168e5f86dea69e0318499560d5af7762323daeb504735d65b46"
+    },
+    {
       "path": "docs/sessions/2026-12-24-dsh-phase0.md",
       "type": "docs",
       "bytes": 4228,
@@ -7007,8 +7013,8 @@
     {
       "path": "docs/sessions/2026-12-24-plane-report-sub.md",
       "type": "docs",
-      "bytes": 3368,
-      "sha256": "bd5efe217802e4764b2335690911a25cab72c53a3d18fe2a1076bb2ffbea8af2"
+      "bytes": 3369,
+      "sha256": "d6bc53f40e113c604c634c7c3a6afd6e4aa3bde497e10c96f2e331fc57899870"
     },
     {
       "path": "docs/sessions/2026-12-24-portal-pulse-upsert.md",
@@ -7079,8 +7085,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2065,
-      "sha256": "879697cc1fdbd4275acd3f3c4ba279604699c2ad093ff51720a4ec80fcaacafd"
+      "bytes": 2038,
+      "sha256": "4e16629fabfb394000b2ff686f46e0d78c56ec6fedba8af61d6411129c7e413a"
     },
     {
       "path": "docs/share-sheet-ios.md",

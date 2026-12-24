@@ -22,5 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| plane-reconcile reportText: строка вычета совпавших по названию (как в алерте) | `fix/plane-report-subtraction-109` | `.worktrees/plane-report-sub-109` | — | в работе | 2026-12-24 |
+| CI: тесты структуры документов и portal-live-check в plugins-ci | `fix/docs-structure-portal-live-112` | `.worktrees/docs-structure-ci-112` | — | в работе | 2026-12-24 |
 <!-- sessions:end -->
