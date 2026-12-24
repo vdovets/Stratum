@@ -197,6 +197,10 @@ export function reportText(result) {
   out.push(`Активных сессий: ${result.activeCount} (окно ${result.days} дн)`);
   out.push(`Задач в работе: ${result.inWorkCount}`);
   const { sessionsWithoutTask, tasksWithoutSession } = result;
+  const paired = tasksWithoutSession.filter((t) =>
+    sessionsWithoutTask.some((s) => sameTitle(s.title, t.name))).length;
+  const total = sessionsWithoutTask.length + tasksWithoutSession.length - paired + (result.notes || []).length;
+  out.push(`Расхождений: ${total} (сессии без задачи ${sessionsWithoutTask.length} + задачи без сессии ${tasksWithoutSession.length} − совпали по названию ${paired}${(result.notes || []).length ? ` + пространства без пары ${result.notes.length}` : ''})`);
   out.push(`Сессии без задачи: ${sessionsWithoutTask.length}`);
   for (const s of sessionsWithoutTask.slice(0, 12)) out.push(`· «${s.title || 'без имени'}»`);
   out.push(`Задачи «В работе» без сессии: ${tasksWithoutSession.length}`);

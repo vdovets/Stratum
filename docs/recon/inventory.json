@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T19:42:12.879Z",
-  "commit": "d677c8b2",
+  "generatedAt": "2026-12-24T19:43:33.235Z",
+  "commit": "383a51fb",
   "totals": {
-    "files": 2724,
-    "bytes": 25041118,
+    "files": 2725,
+    "bytes": 25045716,
     "byType": {
-      "docs": 1296,
+      "docs": 1297,
       "other": 37,
       "config": 312,
       "code": 537,
@@ -16,11 +16,11 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9374715,
+      "docs": 9378084,
       "other": 227610,
       "config": 916126,
-      "code": 6140613,
-      "tests": 1924584,
+      "code": 6141184,
+      "tests": 1925242,
       "assets": 5820420,
       "data": 177676,
       "shell": 459374
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "46bbe0590e6834d5928d76b85d7ec36615109093b9e146056be25a6dc317283c"
+    "hash": "ec48c6cff865cbae0114234204bce88560122d73466d51c8682de7ecb8eb6bba"
   },
   "modules": [
     {
@@ -7009,6 +7009,12 @@
       "type": "docs",
       "bytes": 3205,
       "sha256": "8188e18932c67963bdd3558922853e36bde85ee4d5f9fe2cae84e2d32b502b70"
+    },
+    {
+      "path": "docs/sessions/2026-12-24-plane-report-sub.md",
+      "type": "docs",
+      "bytes": 3369,
+      "sha256": "d6bc53f40e113c604c634c7c3a6afd6e4aa3bde497e10c96f2e331fc57899870"
     },
     {
       "path": "docs/sessions/2026-12-24-portal-pulse-upsert.md",
@@ -15923,14 +15929,14 @@
     {
       "path": "scripts/plane-reconcile.mjs",
       "type": "code",
-      "bytes": 17535,
-      "sha256": "2c2b070dfdde92fe9082c4c6df5371c52db4baf508eb550087daf5c02d92d96d"
+      "bytes": 18106,
+      "sha256": "7c25d5ce7351f8f598e9c41e0b91584df431e197a95680781736b9e9fb37a761"
     },
     {
       "path": "scripts/plane-reconcile.test.mjs",
       "type": "tests",
-      "bytes": 8437,
-      "sha256": "73895c2a790096a92f5ca733f4403c48f6a88f611af21b89355e353ce13048e5"
+      "bytes": 9095,
+      "sha256": "a7beef2205c126a97c809af599ab466bfb7edc1023b1d7adc45566e140fe373e"
     },
     {
       "path": "scripts/plane-restart-policy.mjs",
