@@ -1702,6 +1702,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/journal-slot-reuse.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Повторный запуск createSlotRowPr: существующая удалённая ветка слота переиспользуется,",
+      "switchIds": []
+    },
+    {
       "path": "scripts/journal-slot-timer-tz.test.mjs",
       "kind": "node",
       "group": "тест",
