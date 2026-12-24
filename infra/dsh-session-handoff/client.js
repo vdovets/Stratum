@@ -63,7 +63,7 @@ window.__ModuleLoader__.load({
           message ? h('div', { style: S.status }, message) : null,
           error ? h('div', { style: S.error }, error) : null,
           h('div', { style: S.status }, 'Handoff — карточка ≤40 строк в docs/sessions/YYYY-MM-DD-<тема>.md (проходит check-session-card); короткий промт «Прочитай файл … и продолжай» вставляется в новую сессию. Метрика — из журнала сессии (usage + contextWindow): DSH не отдаёт /context/token-meter. Модель — только если включена галка localAiHandoff (таймаут 12 с, иначе фолбэк).'),
-          h('div', { style: S.status }, 'Плагин @stratum/session-handoff 0.2.6'),
+          h('div', { style: S.status }, 'Плагин @stratum/session-handoff 0.2.7'),
         ),
       )
     }

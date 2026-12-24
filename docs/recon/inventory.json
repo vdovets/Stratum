@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-23T21:13:38.837Z",
-  "commit": "ddc91bd1",
+  "generatedAt": "2026-12-24T05:44:58.783Z",
+  "commit": "8d877d21",
   "totals": {
-    "files": 2667,
-    "bytes": 24765639,
+    "files": 2668,
+    "bytes": 24780945,
     "byType": {
-      "docs": 1255,
+      "docs": 1256,
       "other": 36,
       "config": 307,
       "code": 535,
@@ -16,11 +16,11 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9188184,
+      "docs": 9195505,
       "other": 226715,
       "config": 907873,
-      "code": 6101443,
-      "tests": 1891008,
+      "code": 6104260,
+      "tests": 1896176,
       "assets": 5820420,
       "data": 174169,
       "shell": 455827
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "1f21b6fbbf751ee7f2bff9c9f71a9aa4cb79aef55d5309018141c9f3a2f963f1"
+    "hash": "27b8779156e0c726d398f7a4c5077f69000575561c1093333d064a4cf8207375"
   },
   "modules": [
     {
@@ -459,13 +459,13 @@
     {
       "id": "PL-35",
       "name": "@stratum/session-handoff",
-      "version": "0.2.6",
+      "version": "0.2.7",
       "path": "infra/dsh-session-handoff",
       "description": "Handoff reminder and one-click reopen of a fresh session with a file prompt",
       "status": "✅ 2026-12-21: E6.16 пакет 0.2.5 + Spiral UI 0.10.6 в live (PR #1153 squash c8b5b60a); staging 20261221-handoff-025, рестарт verify ok;ve-установка после мержа",
       "files": 10,
-      "bytes": 59562,
-      "hash": "9c10cba64644ce5d833acb2c415fb99877acaf1ea426dc219750545e7d41d808",
+      "bytes": 69153,
+      "hash": "f4928b0b687f886d27d85239892c567fd2787254bbec44b4f2fbaaaf3f71b175",
       "source": "package"
     },
     {
@@ -3389,8 +3389,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 145103,
-      "sha256": "00a12935c42e8e2764cb386277327ddc97cb78b5cb97815c85b220810a0472ce"
+      "bytes": 146600,
+      "sha256": "18f9d21d5fa5d64cd4f6f965567f8b06fe5de95073908e45f7a809b72f26f20b"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -6777,10 +6777,16 @@
       "sha256": "eb85365f03daf03337380b11b4974e124fadab9f8ddcab2cf1661e792698ea3a"
     },
     {
+      "path": "docs/sessions/2026-12-23-handoff-next-step.md",
+      "type": "docs",
+      "bytes": 4474,
+      "sha256": "dae0b7a7cc45ce64bbea3be309183d1140f8ed892628187dd340b8f30fea8db6"
+    },
+    {
       "path": "docs/sessions/2026-12-23-journal-release-12.md",
       "type": "docs",
-      "bytes": 4124,
-      "sha256": "6a8cd45cf9ed35a3d24abce70bc56e940e81a68719b06e13badf7535e9ef78da"
+      "bytes": 4117,
+      "sha256": "afe47d5cdd6e99c75d7bfbb40df36012e2d0bb0d9938830e5172785e82cbac00"
     },
     {
       "path": "docs/sessions/2026-12-23-notes-confirm-boundary.md",
@@ -6839,14 +6845,14 @@
     {
       "path": "docs/sessions/2026-12-24-journal-release.md",
       "type": "docs",
-      "bytes": 4126,
-      "sha256": "2cc4262a04e1ce781eaf7a5e14e9b390b3ba324be46cd3d97fcef513e5494fa3"
+      "bytes": 4119,
+      "sha256": "40602fd3a2369fca55d6a440d6031d7c31cc98287dff57d80fb70f951647f020"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2307,
-      "sha256": "0b7d704b99c418f7679cf91e8272d49e1440e156416a954e7bfa23a1a91710ff"
+      "bytes": 2065,
+      "sha256": "04404513ccb251c564bf9579415a0728db66d1bd6ac2a8cdd6ce97fc63f8b131"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -8556,25 +8562,25 @@
       "path": "infra/dsh-session-handoff/api/manifest.json",
       "type": "config",
       "bytes": 363,
-      "sha256": "e69171186a91c61161266d18b8ac80d4e349e8ec6f376b85195eeb06c59140f9"
+      "sha256": "bfdac4c3804cea1517c9ec1b6ca8d0aba93577e429c598e0879c91b43ebfd50e"
     },
     {
       "path": "infra/dsh-session-handoff/api/openapi.json",
       "type": "config",
       "bytes": 489,
-      "sha256": "347f29143a553863724a4574ef3d1ee181c888c6b4e5dba771415092466e74ab"
+      "sha256": "0a740ae8e22c4f81ab86e8f2c32473f52fe6113ca86fe71e98b8ea36d578a62d"
     },
     {
       "path": "infra/dsh-session-handoff/CHANGELOG.md",
       "type": "docs",
-      "bytes": 3862,
-      "sha256": "35aca5f7e3ee398d9fcc60ce281128d7e7ae30dcd5eef57972db945c8204d85a"
+      "bytes": 4704,
+      "sha256": "48413e5e7aebfe8c2a89afceeb3b4d7d3a0d920629c1a42db5f74443ae12981d"
     },
     {
       "path": "infra/dsh-session-handoff/client.js",
       "type": "code",
       "bytes": 11903,
-      "sha256": "a5f9e69a8b48c6c81e709618238b06cacfdca811004cafc69ef4e7cd09622dbc"
+      "sha256": "e7240d6aa6339efef4167ee46a2b896d8cb70b32afe8f0ce01b711dbf0fb4ddc"
     },
     {
       "path": "infra/dsh-session-handoff/cordis.patch.yml",
@@ -8591,26 +8597,26 @@
     {
       "path": "infra/dsh-session-handoff/index.js",
       "type": "code",
-      "bytes": 22407,
-      "sha256": "699dcb987c598253e085e2b3dae96b997806bb66079f5cb4f44dd3ad866fd1fb"
+      "bytes": 25224,
+      "sha256": "288c16f840b2e8d982a175751cef15d20853829d9011703a57500d8a446fdb70"
     },
     {
       "path": "infra/dsh-session-handoff/package.json",
       "type": "config",
       "bytes": 796,
-      "sha256": "810a4f956e576608de63187e648f47305f7a7a103be4c529747deddf58f63682"
+      "sha256": "9204c26bfef64bc605b1723c2c9ea530490a126f03fc95c151ef3d21ac6ed549"
     },
     {
       "path": "infra/dsh-session-handoff/README.md",
       "type": "docs",
-      "bytes": 3026,
-      "sha256": "d48c8ca49f57c88a1244387e3036b460701cd5d61bd90ac4369af539050aff24"
+      "bytes": 3790,
+      "sha256": "2972fdf2999204c8b2c0910db09984bd7957079858ac7c86a73f48f3c1dfb793"
     },
     {
       "path": "infra/dsh-session-handoff/test/session-handoff.test.mjs",
       "type": "tests",
-      "bytes": 16318,
-      "sha256": "2ac9f9a3431bebac77a9c886509adc481a0a33f8ae4a3fb30fc74cabc49b749e"
+      "bytes": 21486,
+      "sha256": "dd93c163d92596311a9a0c90c1ca8af4ab26d0991c9be316856e02e830f21056"
     },
     {
       "path": "infra/dsh-spiral-dispatcher/api/manifest.json",

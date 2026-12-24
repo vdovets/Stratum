@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readFileSync } from 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import zlib from 'node:zlib'
-import { makeHandoff, summarizeSession, apply, VERSION, HANDOFF_AI_TIMEOUT_MS, HANDOFF_AI_NUM_PREDICT, polishHandoff, sessionBudget, FRESH_PROMPT_TOKENS, DEFAULT_CONTEXT_WINDOW, parseHandoffCard, readHandoff, buildSessionHandoff, slugifyTopic } from '../index.js'
+import { makeHandoff, summarizeSession, apply, VERSION, HANDOFF_AI_TIMEOUT_MS, HANDOFF_AI_NUM_PREDICT, polishHandoff, sessionBudget, FRESH_PROMPT_TOKENS, DEFAULT_CONTEXT_WINDOW, parseHandoffCard, readHandoff, buildSessionHandoff, slugifyTopic, deriveNextStep } from '../index.js'
 import { checkCard } from '../../../scripts/check-session-card.mjs'
 
 function setup() {
@@ -96,10 +96,10 @@ test('makeHandoff: local AI success replaces what-done line and stays <=40 lines
   assert.match(readFileSync(join(root, r.path), 'utf8'), /Кратко: твики проверены/)
 })
 
-test('handoff AI defaults: version 0.2.5, 12s timeout and 80 tokens', async () => {
+test('handoff AI defaults: version 0.2.7, 12s timeout and 80 tokens', async () => {
   const { root } = setup()
   writeFileSync(join(root, 'var', 'token-tweaks.json'), JSON.stringify({ localAiEnabled: true, localAiHandoff: true }))
-  assert.equal(VERSION, '0.2.6')
+  assert.equal(VERSION, '0.2.7')
   assert.equal(HANDOFF_AI_TIMEOUT_MS, 12000)
   assert.equal(HANDOFF_AI_NUM_PREDICT, 80)
   let body
@@ -280,4 +280,60 @@ test('sessionBudget: compaction stays a firm trigger even after context drops', 
   const oneCompaction = sessionBudget({ usage: { inputTokens: 500 }, contextWindow: 1000000, requests: 1, compactions: 1 })
   assert.equal(oneCompaction.verdict, 'time')
   assert.equal(oneCompaction.reason, 'compacted')
+})
+
+test('makeHandoff: next step uses current session goal, not the oldest ledger debt', async () => {
+  const { root, sessions } = setup()
+  const r = await makeHandoff({ root, sessionsDir: sessions, sessionId: 'session-abc123', localAi: false })
+  const back = readHandoff({ root, path: r.path })
+  assert.doesNotMatch(back.next, /Долг первый/)
+  assert.match(back.next, /Продолжить по цели сессии: Сделай проверку твиков/)
+  assert.match(back.doubts, /Долг первый/)
+})
+
+test('deriveNextStep: explicit label in assistant reply wins over goal, explicit next wins over all', () => {
+  assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: 'Сделано.\n\n**Следующий шаг:** выложить в live' }), 'выложить в live')
+  assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: '## Дальше\nПроверить кнопку' }), 'Проверить кнопку')
+  assert.equal(deriveNextStep({ lastUser: 'Проверить механизм', lastAssistant: 'Работу остановил по блокировке' }), 'Продолжить по цели сессии: Проверить механизм')
+  assert.equal(deriveNextStep({ lastUser: 'п', lastAssistant: '**Следующий шаг:** X', next: 'Явный шаг' }), 'Явный шаг')
+  assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: 'Осталось два вопроса' }), 'Продолжить по цели сессии: просьба')
+  assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: '- Осталось: проверить лог' }), 'проверить лог')
+  assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: 'TODO: проверить' }), 'проверить')
+  assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: 'Next step: deploy' }), 'deploy')
+  assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: 'Следующий шаг: старый\nтекст\n**Следующий шаг:** финал' }), 'финал')
+  assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: 'Следующий шаг выполнен' }), 'Продолжить по цели сессии: просьба')
+  assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: '**Следующий шаг:**\n**Выложить**' }), 'Выложить')
+  assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: '1. **Следующий шаг:** выложить' }), 'выложить')
+  assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: '✅ **Следующий шаг:** выложить' }), 'выложить')
+  assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: '**Следующий шаг:**\n\n**Не трогать:** X' }), 'Продолжить по цели сессии: просьба')
+  assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: 'Дальше: первое\n\nСледующий шаг: второе' }), 'второе')
+})
+
+test('makeHandoff: reads next label beyond 1200 chars of the last answer', async () => {
+  const { root, sessions } = setup()
+  const dir = join(sessions, '--workspace--', 'session-longnext')
+  mkdirSync(dir, { recursive: true })
+  const long = 'x'.repeat(1400) + '\n**Следующий шаг:** выложить 0.2.7'
+  const events = [
+    { type: 'user/message', data: { content: [{ type: 'text', text: 'Длинная задача' }] } },
+    { type: 'assistant/message', data: { message: { content: [{ type: 'text', text: long }] } } },
+  ]
+  writeFileSync(join(dir, 'session.v4.jsonl.zstd'), zlib.zstdCompressSync(Buffer.from(events.map((x) => JSON.stringify(x)).join('\n') + '\n')))
+  const r = await makeHandoff({ root, sessionsDir: sessions, sessionId: 'session-longnext', localAi: false })
+  assert.equal(r.restored.next, 'выложить 0.2.7')
+})
+
+test('makeHandoff: skips short «продолжай» and keeps the real session goal', async () => {
+  const { root, sessions } = setup()
+  const dir = join(sessions, '--workspace--', 'session-continue')
+  mkdirSync(dir, { recursive: true })
+  const events = [
+    { type: 'user/message', data: { content: [{ type: 'text', text: 'Проверь механизм перехода' }] } },
+    { type: 'assistant/message', data: { message: { content: [{ type: 'text', text: 'Проверил, нужно ещё.' }] } } },
+    { type: 'user/message', data: { content: [{ type: 'text', text: 'продолжай' }] } },
+  ]
+  writeFileSync(join(dir, 'session.v4.jsonl.zstd'), zlib.zstdCompressSync(Buffer.from(events.map((x) => JSON.stringify(x)).join('\n') + '\n')))
+  const r = await makeHandoff({ root, sessionsDir: sessions, sessionId: 'session-continue', localAi: false })
+  assert.equal(r.restored.next, 'Продолжить по цели сессии: Проверь механизм перехода')
+  assert.match(r.restored.goal, /Проверь механизм перехода/)
 })

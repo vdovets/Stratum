@@ -1,7 +1,7 @@
 {
   "name": "session-handoff",
   "package": "@stratum/session-handoff",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "prefix": "/api/stratum/v1/session-handoff",
   "upstream": "/api/stratum-session-handoff",
   "readOnly": true,
