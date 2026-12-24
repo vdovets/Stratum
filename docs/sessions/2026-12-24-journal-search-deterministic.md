@@ -2,9 +2,9 @@
 topic: Журнал — детерминированные проверки поиска J-52/J-53
 branch: fix/journal-search-deterministic-91
 worktree: .worktrees/journal-search-deterministic-91
-pr: —
-status: в работе
-state: active
+pr: #1259
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
@@ -28,7 +28,7 @@ J-52/J-53 флапали из-за фиксированных `waitForTimeout` �
 ## Проверки
 - `node --check scripts/journal-check.mjs`; `node --test scripts/journal-check.test.mjs` 2/2; `portal-sync --check`, `pr-ready --scope=own`, `check-session-card`, `check-secrets.sh`.
 ## Публикация
-нет
+1d3e6d87
 ## Дифф
 scripts/journal-check.mjs; docs/journal-tests.md; карточка.
 ## Долги
