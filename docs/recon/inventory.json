@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T16:56:45.734Z",
-  "commit": "9098bcbb",
+  "generatedAt": "2026-12-24T17:29:26.271Z",
+  "commit": "3d58be9c",
   "totals": {
-    "files": 2690,
-    "bytes": 24888145,
+    "files": 2700,
+    "bytes": 24935520,
     "byType": {
-      "docs": 1273,
-      "other": 36,
-      "config": 309,
+      "docs": 1281,
+      "other": 37,
+      "config": 310,
       "code": 535,
       "tests": 332,
       "assets": 98,
@@ -16,13 +16,13 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9272774,
-      "other": 226715,
-      "config": 911876,
-      "code": 6115309,
+      "docs": 9315631,
+      "other": 227610,
+      "config": 913740,
+      "code": 6115328,
       "tests": 1908263,
       "assets": 5820420,
-      "data": 175024,
+      "data": 176764,
       "shell": 457764
     },
     "modules": 40,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "363366e3b4e084dc79867e99389698341cade09ecebb1979d6e43cb9c26c0321"
+    "hash": "41612832c1071b626ed64cc6d85645b1ffff74c50a1d173827d3939a977da17d"
   },
   "modules": [
     {
@@ -1113,6 +1113,12 @@
       "sha256": "74affaad1224f570ed19462cc3a6568ba05d1779444a20cab153daa4005f94ba"
     },
     {
+      "path": "docs/decisions/2026-12-19-dsh-new-stack.md",
+      "type": "docs",
+      "bytes": 13240,
+      "sha256": "3299569b5fcab2d1e6d72319d5f5af5a401760b9dc57b1d2e6f9d32473a785ce"
+    },
+    {
       "path": "docs/decisions/2026-12-21-handoff-indicator.md",
       "type": "docs",
       "bytes": 10123,
@@ -1159,6 +1165,30 @@
       "type": "docs",
       "bytes": 8768,
       "sha256": "1d1b4efe382a3a0673d6c183659e0254d100ab3ee43153f8b1953ae36019a8b9"
+    },
+    {
+      "path": "docs/dsh-next/code-map.md",
+      "type": "docs",
+      "bytes": 3369,
+      "sha256": "309bef2195c6a2ca91d044d157d6ac3263b9e9db89be1be5a29e13181a91fb02"
+    },
+    {
+      "path": "docs/dsh-next/modifications.md",
+      "type": "docs",
+      "bytes": 5508,
+      "sha256": "b7fd1fb1b2a803d2e1761ed0a96def358c8ff680f8a2ae19ad78d81840b6314e"
+    },
+    {
+      "path": "docs/dsh-next/README.md",
+      "type": "docs",
+      "bytes": 578,
+      "sha256": "83c876f74ecb62cd5e9ff47dfcfadacaae9bde7eddd7fa155a9915d45c281199"
+    },
+    {
+      "path": "docs/dsh-next/snapshot.md",
+      "type": "docs",
+      "bytes": 1811,
+      "sha256": "3db7f16b4b13e186bb4c04a99b7eeda7932a189db39f2d54ebfaaf5bbe8e0f72"
     },
     {
       "path": "docs/dsh-plugins.md",
@@ -1209,10 +1239,16 @@
       "sha256": "1d00a76a8fa5c0bfdb134201fe30f70f86239891afc0c58dbad0fce4cca0aadb"
     },
     {
+      "path": "docs/e3-ai-proxy-spike.md",
+      "type": "docs",
+      "bytes": 4071,
+      "sha256": "70abd39e2fc28a26f9323df23a8bc1d7ebdf83b3f9a4f28484c60e833ff14472"
+    },
+    {
       "path": "docs/e4-map.md",
       "type": "docs",
-      "bytes": 3350,
-      "sha256": "f62a7f8097699a1dea20038cce4ab5c1fce2bb2d04ec0f3c4857ab7124311cc1"
+      "bytes": 3523,
+      "sha256": "400beb5ae41070467fe7e77d55e8426da23809b01d6df687b9c70557aff426f1"
     },
     {
       "path": "docs/e4-map/example-manifest.json",
@@ -2777,8 +2813,8 @@
     {
       "path": "docs/incidents.md",
       "type": "docs",
-      "bytes": 75490,
-      "sha256": "3ee7029e01cc58344e4163e22a89d61a9febc2f8967d3a4f6820b43173d68fc0"
+      "bytes": 76766,
+      "sha256": "ed2a5baebe9788f8c37ff2b21d230da6c70bc711017f6847ee75753fd7a86a28"
     },
     {
       "path": "docs/ingress.md",
@@ -2831,8 +2867,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 189474,
-      "sha256": "12b1ec4827e7dade9235301b33a079b1696906956bed2480a84e17233f0b46f3"
+      "bytes": 193807,
+      "sha256": "3a9f381d937e8708a278e6772d49f269e605f96ce77382664c5632cce9cf4273"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -3143,8 +3179,8 @@
     {
       "path": "docs/portal/analytics.json",
       "type": "config",
-      "bytes": 4597,
-      "sha256": "cc1e6078fbcca5b7de0d04fbb0db492be6b09a25619885c7e9bd399ac2ab04b3"
+      "bytes": 5069,
+      "sha256": "fe123bd657ca781c9ea2d96fad5046568d9fb1570ea43d878fc69fd400cebf9e"
     },
     {
       "path": "docs/portal/bot-features.md",
@@ -3401,8 +3437,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 152243,
-      "sha256": "1e7038f7ff841403a412b853f1720d9bd18c81e8311ce2e01f07ce989e725430"
+      "bytes": 152918,
+      "sha256": "26b2602d2ee43109862afa82344fae4980d8f0284cd32650e092ee4ed5673c01"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3557,14 +3593,14 @@
     {
       "path": "docs/program/log.jsonl",
       "type": "data",
-      "bytes": 16713,
-      "sha256": "bc205ac206fbe12d66a762940b3fdf58d982714232906c47cadd651c1be56ca2"
+      "bytes": 18453,
+      "sha256": "dd409ddfb3644cf88cc91dfbf75dd2de8ea15cae01fbcbe663bf4734e5aef6e4"
     },
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 106593,
-      "sha256": "40fa4bb997186e81cc68f3cbd9bc7b821f35acccd25fe742c9c31ad33dafd0cb"
+      "bytes": 106674,
+      "sha256": "6f53c97204e3f2fdb91443477fbd11a9153ddd0f2e7c753fc453bc74426718c8"
     },
     {
       "path": "docs/program/README.md",
@@ -6869,14 +6905,20 @@
     {
       "path": "docs/sessions/2026-12-24-dispatcher-catalog-paging.md",
       "type": "docs",
-      "bytes": 4322,
-      "sha256": "efb6d5b6efbee7905489cac5f8ef6856f035beb865710e17dbc5d8c6e67cb21c"
+      "bytes": 4323,
+      "sha256": "bf23c1ab17d1fbb2c29fcf9c6dcc4d569532c5d64e5b90f260378c32907b9085"
     },
     {
       "path": "docs/sessions/2026-12-24-dispatcher-catalog.md",
       "type": "docs",
       "bytes": 3334,
       "sha256": "1b411de30915b9f9a1147d7f40c7196ed2adf513c8d2885e68b55b8326d24e52"
+    },
+    {
+      "path": "docs/sessions/2026-12-24-dsh-phase0.md",
+      "type": "docs",
+      "bytes": 4227,
+      "sha256": "23da9ac9f5e5a278c15b093b026703c44f6e1d323dc6c15c735e76b01fa26be3"
     },
     {
       "path": "docs/sessions/2026-12-24-folders-dispatcher-close.md",
@@ -6905,8 +6947,8 @@
     {
       "path": "docs/sessions/2026-12-24-journal-search-deterministic.md",
       "type": "docs",
-      "bytes": 3520,
-      "sha256": "ad8f6674b7bc0bdc7e7418d6375440c45ec528ed06592370e0f4772a94b71c5f"
+      "bytes": 3521,
+      "sha256": "694c9d2bc8b216ec9d97b7899532347c3d5c0642667e93051e1e6cd680263140"
     },
     {
       "path": "docs/sessions/2026-12-24-portal-pulse-upsert.md",
@@ -6939,10 +6981,16 @@
       "sha256": "eb75fd7d5ecc6262490831421c4e4898ccdde83fe688e94b3b6771e58401eec3"
     },
     {
+      "path": "docs/sessions/2026-12-24-token-incident-e4.md",
+      "type": "docs",
+      "bytes": 3667,
+      "sha256": "d0fe9e8b22b8dd9247fb2f67a0c1e2aee269c317bdddd28680d2e15def1d4c8a"
+    },
+    {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2298,
-      "sha256": "90aee2bb14b2aa405bd9d756df73ed90912a3c65e461bfc65a46af3c2076c4fd"
+      "bytes": 2225,
+      "sha256": "79d31b9731cbc984c6b3df2dcd88791d9de7621e799856ffb61e6c652b6b3970"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -8071,6 +8119,18 @@
       "type": "tests",
       "bytes": 4284,
       "sha256": "68d5c64cc2819fb0a1141997e45229f362509d9950932a40d44f67b7f4b1ab36"
+    },
+    {
+      "path": "infra/dsh-next/docker-compose.yml",
+      "type": "config",
+      "bytes": 1538,
+      "sha256": "ab251b212ed0c3b11352959494d0f04c4cd9f8bc92fd08c5998b8ae4d249cbd9"
+    },
+    {
+      "path": "infra/dsh-next/Dockerfile",
+      "type": "other",
+      "bytes": 895,
+      "sha256": "7f27444b79560e7e72b0e6c96dc07f2cf214bd30c8ad6b958e069c51be6112ca"
     },
     {
       "path": "infra/dsh-no-ai-window/CHANGELOG.md",
@@ -12407,8 +12467,8 @@
     {
       "path": "journal/incidents.json",
       "type": "config",
-      "bytes": 616,
-      "sha256": "43a8688f52a4f23350d5eb815b39df8ffa2164bce15baec1b73447ec85c9bf2f"
+      "bytes": 389,
+      "sha256": "5eb17dea3f4dc2aa41a35f84e2d56302598f448f6de754a9a4ea63ffd8b11bda"
     },
     {
       "path": "journal/kuma.py",
@@ -15881,8 +15941,8 @@
     {
       "path": "scripts/portal-sync.mjs",
       "type": "code",
-      "bytes": 18072,
-      "sha256": "18d492faa54aa5c9f656d998ac728c5a4cbd811462fa50f657e41220e47952b8"
+      "bytes": 18091,
+      "sha256": "facd240611e5e274b0803d79bf5312ed5f960ad93daf08a3888602c877a840c4"
     },
     {
       "path": "scripts/portal-sync.test.mjs",

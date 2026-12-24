@@ -2,9 +2,9 @@
 topic: Диспетчерская 0.2.6 — каталог по страницам (limit 500) и честная отрисовка
 branch: fix/dispatcher-catalog-paging-89
 worktree: .worktrees/dispatcher-catalog-paging-89
-pr: —
-status: в работе
-state: active
+pr: #1258
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
@@ -30,7 +30,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `node --test infra/dsh-spiral-dispatcher/test/*.test.mjs` 15/15; `scripts/api-manifest-versions.test.mjs` 1/1; `node --check lib/client.js`; `portal-sync --check`, `pr-ready --scope=own`, `check-session-card`, `check-secrets.sh`.
 ## Публикация
-нет
+4662739e
 ## Дифф
 infra/dsh-spiral-dispatcher/{lib/client.js,CHANGELOG.md,package.json,api/manifest.json,api/openapi.json}; docs/{portal/plugins.md,dsh-plugins.md}; карточка.
 ## Долги

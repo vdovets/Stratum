@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-24T15:13:01.466Z",
+  "updated": "2026-12-24T17:04:29.573Z",
   "owner": "владелец",
   "current": "E6.23",
   "next": "E4",
@@ -538,11 +538,13 @@
         {
           "id": "E3.1",
           "title": "Проверка перехвата",
-          "status": "todo",
+          "status": "done",
           "gate": "DSH позволяет перехватывать/подменять вызовы без форка — да/нет.",
           "summary": "Решение по E3.",
           "why": "Не обещать невозможное.",
-          "evidence": [],
+          "evidence": [
+            "docs/e3-ai-proxy-spike.md"
+          ],
           "check": "результат спайка",
           "flow": [
             "вопрос",
@@ -551,7 +553,7 @@
             "решение"
           ],
           "owner": "agent",
-          "updated": "2026-12-14"
+          "updated": "2026-12-24T17:04:26.130Z"
         },
         {
           "id": "E3.2",
@@ -584,13 +586,12 @@
         {
           "id": "E4.1",
           "title": "Отдельный репозиторий",
-          "status": "doing",
+          "status": "blocked",
           "gate": "Репозиторий spiral-map, релизы, ссылка с портала.",
           "summary": "Портал только ссылается. 24.12: репозиторий vdovets/spiral-map существует и пуст; остался первый коммит/релиз — нужен токен с contents:write на spiral-map или пуш владельцем; формат и шаги — docs/e4-map.md.",
           "why": "Не смешивать карту с ядром.",
           "evidence": [
-            "docs/e4-map.md",
-            "https://github.com/vdovets/spiral-map"
+            "docs/e4-map.md"
           ],
           "check": "релиз и ссылка",
           "flow": [
@@ -600,7 +601,7 @@
             "скачивание"
           ],
           "owner": "agent",
-          "updated": "2026-12-24T15:13:01.465Z"
+          "updated": "2026-12-24T17:04:29.572Z"
         },
         {
           "id": "E4.2",
@@ -878,11 +879,13 @@
         {
           "id": "E6.10",
           "title": "Голосовые заметки (при STT)",
-          "status": "blocked",
+          "status": "todo",
           "gate": "Если появится STT: голос → черновик заметки → подтверждение владельцем; локально; тесты.",
           "summary": "Заблокировано: STT (whisper) есть только в telegram-bridge, у Spiral UI/браузера STT и сети нет; вернуться после STT для веба.",
           "why": "Руки заняты, мысль важно поймать.",
-          "evidence": [],
+          "evidence": [
+            "docs/dsh-next/modifications.md"
+          ],
           "check": "после STT",
           "flow": [
             "STT",
@@ -890,7 +893,7 @@
             "подтверждение"
           ],
           "owner": "agent",
-          "updated": "2026-12-15"
+          "updated": "2026-12-24T16:31:05.391Z"
         },
         {
           "id": "E6.11",
