@@ -22,5 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| analytics collectUptime и tasks_page: кэш host-status и в основном дереве | `fix/analytics-uptime-main-111` | `.worktrees/analytics-uptime-main-111` | — | в работе | 2026-12-24 |
+| автоматические PR регламента: обход preflight с причиной (нет DSH-сессии) и свежая ветка слота | `fix/reglament-preflight-branch-115` | `.worktrees/reglament-preflight-branch-115` | — | в работе | 2026-12-24 |
 <!-- sessions:end -->

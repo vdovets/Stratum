@@ -2809,6 +2809,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/reglament-preflight-bypass.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/reglament-propose.mjs",
       "kind": "node",
       "group": "скрипт",

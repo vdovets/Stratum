@@ -158,7 +158,8 @@ function main() {
   git(['add', BACKLOG, cardRel], wt)
   git(['commit', '-q', '-m', `docs(backlog): регламент ${today}`], wt)
   git(['push', '-q', '-u', 'origin', branch], wt)
-  const pr = run('node', [join(ROOT, 'scripts', 'gh-pr.mjs'), '--auto', '--title', `docs(backlog): свод регламента ${today}`, '--body', `Автоматическая сводка долгов регламента (systemd-таймер debt-sweep): перенесено ${fresh.length} строк(и) из inbox/duty/ledger.md в раздел «Из регламента» docs/backlog.md; очередь не правилась (append-only), перенесённое помнит debt-sweep-state.json.`], wt)
+  const reason = 'регламент debt-sweep без модели: автоматическая ветка, DSH-сессии нет'
+  const pr = run('node', [join(ROOT, 'scripts', 'gh-pr.mjs'), '--auto', '--title', `docs(backlog): свод регламента ${today}`, '--allow-no-guards=' + reason, '--allow-no-preflight=' + reason, '--body', `Автоматическая сводка долгов регламента (systemd-таймер debt-sweep): перенесено ${fresh.length} строк(и) из inbox/duty/ledger.md в раздел «Из регламента» docs/backlog.md; очередь не правилась (append-only), перенесённое помнит debt-sweep-state.json. Обход guards: ${reason}.\npreflight-bypass: ${reason}`], wt)
   const prLine = String(pr).split('\n').find((l) => l.includes('PR #')) || pr.trim().split('\n').slice(-1)[0]
   console.log(`свод: перенесено ${fresh.length}: ${fresh.map((f) => f.priority).join(', ')}; ${prLine}`)
   const nextMoved = { ...moved }
