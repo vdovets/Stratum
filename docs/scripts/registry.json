@@ -1203,6 +1203,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/duty-append.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Append-only пополнение inbox/duty/ledger.md: flock, бэкап перед записью,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/duty-append.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Append-only ledger: новая строка, бэкап до записи, отказ на дубль и повторное закрытие.",
+      "switchIds": []
+    },
+    {
       "path": "scripts/e2-slice-probe.mjs",
       "kind": "node",
       "group": "скрипт",
