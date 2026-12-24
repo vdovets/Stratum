@@ -3,7 +3,7 @@ topic: Папки сессий — handoff-сессия не уезжает в �
 branch: fix/session-folders-handoff-81
 worktree: .worktrees/session-folders-handoff-81
 pr: #1248
-status: влито
+status: выложено
 state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
@@ -25,9 +25,9 @@ guards: логик 3, навигатор 4, методист 2
 - [x] Тесты, версия 0.1.1, документация портала/dsh-plugins.
 - [x] Портал: docs/portal/plugins.md и docs/dsh-plugins.md обновлены в PR.
 ## Проверки
-- `node --test infra/dsh-session-folders/test/*.test.mjs` — 14/14; `node --check client.js`, `node --check index.js`; `pr-ready --scope=own`, `check-secrets.sh`, `check-session-card`, `links-check`.
+- `node --test infra/dsh-session-folders/test/*.test.mjs` — 14/14; `node --check client.js`, `node --check index.js`; `pr-ready --scope=own`, `check-secrets.sh`, `check-session-card`, `links-check`; live 24.12: установка `20261224-plugins-1300`, package `0.1.1`, `GET /api/stratum-folders/state` → 200 ok, verify ok (spiral 0.22.0/plugin 0.2.5/deferred-live 11:01:58+01:00).
 ## Публикация
-нет
+57f8098e
 ## Дифф
 infra/dsh-session-folders/{client.js,package.json,CHANGELOG.md,README.md,test/slot.test.mjs}; docs/{portal/plugins.md,dsh-plugins.md,sessions/2026-12-24-session-folders-fix.md}.
 ## Долги
