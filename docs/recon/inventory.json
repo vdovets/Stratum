@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T20:44:18.845Z",
-  "commit": "a4d61222",
+  "generatedAt": "2026-12-24T20:44:42.810Z",
+  "commit": "78bd4ad9",
   "totals": {
     "files": 2748,
-    "bytes": 25120520,
+    "bytes": 25120528,
     "byType": {
       "docs": 1309,
       "other": 37,
@@ -16,7 +16,7 @@
       "shell": 106
     },
     "typeBytes": {
-      "docs": 9424600,
+      "docs": 9424608,
       "other": 227610,
       "config": 919760,
       "code": 6148999,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "2ca75abe069090160f9bec3280fab4974e763e1b779e35442a3ef71ce33c1b50"
+    "hash": "1a63c652188f0ab7f5459937e9c961fca460ed0b91272d790a1f0b847459ecb6"
   },
   "modules": [
     {
@@ -7097,8 +7097,8 @@
     {
       "path": "docs/sessions/2026-12-24-recon-report.md",
       "type": "docs",
-      "bytes": 3434,
-      "sha256": "0663b56c2a84217cc4291e1efa23635f95525bd1a947fd48dfe364f42607a4b2"
+      "bytes": 3442,
+      "sha256": "7e70b8a971361d5fdd85e888f0b25e127042d2065b878f333b61ed49d5920a8c"
     },
     {
       "path": "docs/sessions/2026-12-24-reglament-autopr.md",
