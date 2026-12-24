@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T06:59:54.012Z",
-  "commit": "68d9b589",
+  "generatedAt": "2026-12-24T07:04:16.519Z",
+  "commit": "b11b7389",
   "totals": {
     "files": 2671,
-    "bytes": 24795664,
+    "bytes": 24798015,
     "byType": {
       "docs": 1259,
       "other": 36,
@@ -16,11 +16,11 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9208281,
+      "docs": 9209394,
       "other": 226715,
-      "config": 908206,
-      "code": 6105404,
-      "tests": 1896642,
+      "config": 908580,
+      "code": 6105872,
+      "tests": 1897038,
       "assets": 5820420,
       "data": 174169,
       "shell": 455827
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "69618586da0bacf979eb24d1299809c20c989c1f41ce2908ae0d0076e0de3fcd"
+    "hash": "133f8e18222f2ec7517b7a02727b22ec5a03653e29683eaea2bfe4b24884a31c"
   },
   "modules": [
     {
@@ -272,8 +272,8 @@
       "description": "Virtual folders for DSH sessions: group and collapse any session (including live ones) under named folders inside a workspace",
       "status": "✅ 14.12: установлен в профиль (`application: applied`), живой GUI проверен (Playwright), PR #797 ждёт мержа владельца",
       "files": 10,
-      "bytes": 60625,
-      "hash": "5818de0dd83409ba90c2be2b8282e3f21c44e18db34d6bcfac759d0bea60ec20",
+      "bytes": 61713,
+      "hash": "075699cff6d945f99c2db70e4bb5e4fc447b47802adeadabd23a7ba85781c699",
       "source": "package"
     },
     {
@@ -1163,8 +1163,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 136039,
-      "sha256": "5c021772c6cb24f3f13d3ff5ee850f9f4638cac27a673b3813a7ec73a987f0a1"
+      "bytes": 136376,
+      "sha256": "e1b6b1e2ec6516589f623e2b29ee67068d53fd7fe55f21c19b43c057d6c0916a"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -3203,8 +3203,8 @@
     {
       "path": "docs/portal/code-review.json",
       "type": "config",
-      "bytes": 19094,
-      "sha256": "af4ab1eb7b693fc03e331932c9cd534b2edf32050953b7644c96740dee866d12"
+      "bytes": 19468,
+      "sha256": "f501c70176edc7b7b1dcf1ff9984ff94221e9eee211eb7212c3e7dc3db92de9f"
     },
     {
       "path": "docs/portal/commands_page.py",
@@ -3395,8 +3395,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 147485,
-      "sha256": "e9560cd65400b23fd546c234441c413bbb26c222cf32afaa192894ebe0a49f56"
+      "bytes": 148037,
+      "sha256": "3989c170008c727fb3295e47fe0f9d0ab886c985b95d4334c0f3378d2e9957b5"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -8519,14 +8519,14 @@
     {
       "path": "infra/dsh-session-folders/CHANGELOG.md",
       "type": "docs",
-      "bytes": 1001,
-      "sha256": "ccc76266c2094b417c321e72a05ae51116076d26c4036e2a8242d0fd0eb2c8fa"
+      "bytes": 1054,
+      "sha256": "39c8211eb50861b9b5406f04d584a04f56d35638b4511c6488d349fe60aa79fc"
     },
     {
       "path": "infra/dsh-session-folders/client.js",
       "type": "code",
-      "bytes": 37190,
-      "sha256": "be57d065ad7d8d9dc183d2f032bf631d8356ecd19d74731eac4b52a8f6c918fc"
+      "bytes": 37658,
+      "sha256": "d018e3d8c7fb014bec01b6a275680a1d73e74b28c3eeb038668a5748227a143a"
     },
     {
       "path": "infra/dsh-session-folders/cordis.patch.yml",
@@ -8555,8 +8555,8 @@
     {
       "path": "infra/dsh-session-folders/README.md",
       "type": "docs",
-      "bytes": 3081,
-      "sha256": "cf116d61fca6486627012858d413f36715325220e42f54c8f544115bcc12631f"
+      "bytes": 3252,
+      "sha256": "4c91d1544163c7e1411442d3e83e5749104270f862eea1639906b195783b0d47"
     },
     {
       "path": "infra/dsh-session-folders/store.js",
@@ -8567,8 +8567,8 @@
     {
       "path": "infra/dsh-session-folders/test/slot.test.mjs",
       "type": "tests",
-      "bytes": 3722,
-      "sha256": "be2aeb29bd74c65886138e1367698758dbb584cd25fba3fcc3c0a86ba8adbdf2"
+      "bytes": 4118,
+      "sha256": "2a30ac9ff0f4b6a0e89883ed8fc52819c58751c1a53fc34480c088965f7c3e12"
     },
     {
       "path": "infra/dsh-session-folders/test/store.test.mjs",
