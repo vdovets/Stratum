@@ -5,8 +5,8 @@ worktree: .worktrees/journal-2026-12-24-12
 pr: #1251
 date: 2026-12-24
 last-touched: 2026-12-24
-status: ждёт ревью
-state: waiting
+status: влито
+state: archived
 guards: логик 1, навигатор 1, методист 1
 приёмка: 0 вопросов — регламентный выпуск по расписанию
 долгов заведено: 0 / в очередь: 0
