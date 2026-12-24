@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T19:10:47.084Z",
-  "commit": "f88a9453",
+  "generatedAt": "2026-12-24T19:14:53.761Z",
+  "commit": "317000c5",
   "totals": {
-    "files": 2705,
-    "bytes": 24977884,
+    "files": 2706,
+    "bytes": 24983580,
     "byType": {
-      "docs": 1284,
+      "docs": 1285,
       "other": 37,
       "config": 310,
       "code": 536,
@@ -16,11 +16,11 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9334905,
+      "docs": 9338212,
       "other": 227610,
       "config": 914584,
-      "code": 6130937,
-      "tests": 1912858,
+      "code": 6132298,
+      "tests": 1913886,
       "assets": 5820420,
       "data": 177203,
       "shell": 459367
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "861fb307ac7c89730d373348846e9687aee8bbd91b51d3ac32c6cd36d67a63d8"
+    "hash": "f37e92c12c8fda7a3dfeed16a0863022543d3752e536ac0833352eb903a0c97b"
   },
   "modules": [
     {
@@ -6933,6 +6933,12 @@
       "sha256": "b24976626b3de5d838f2073b6ac432dae76541c90517342e7c9af2ddaa81610e"
     },
     {
+      "path": "docs/sessions/2026-12-24-gh-pr-snapshot-conflict.md",
+      "type": "docs",
+      "bytes": 3530,
+      "sha256": "3c7215914b84a539049bbd60b6fb8f594a267e4368ccab0ef3c3135d47a0bed3"
+    },
+    {
       "path": "docs/sessions/2026-12-24-handoff-next-step-close.md",
       "type": "docs",
       "bytes": 3431,
@@ -6965,8 +6971,8 @@
     {
       "path": "docs/sessions/2026-12-24-reglament-autopr.md",
       "type": "docs",
-      "bytes": 3778,
-      "sha256": "af7f8b272717720381e9ff11120b9dcd70c77149add74fb59c7d4bc6b7e344ed"
+      "bytes": 3779,
+      "sha256": "44692087b6a83247e0ad3483cdbc6881b6834f241974ce0f1a4bffd9909f8326"
     },
     {
       "path": "docs/sessions/2026-12-24-session-folders-012-close.md",
@@ -7001,14 +7007,14 @@
     {
       "path": "docs/sessions/2026-12-24-voice-notes-e6-10.md",
       "type": "docs",
-      "bytes": 4923,
-      "sha256": "8b12412d0bc4a30f0480cd306ae04e59ecc67370deabbca22f43b142478d4991"
+      "bytes": 4924,
+      "sha256": "b208a69a9a811b1ca0cfaa07da58d2b3db02d04557d8f7d1fcd48f2d8c159ed6"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2300,
-      "sha256": "023ac4de57c4c8ea573195be1eb4cdc5a6bcf22d7ac30142fe353ce826a16168"
+      "bytes": 2075,
+      "sha256": "a886d5918bd41cd56ed79c925d72c75c9cba0bf49ece35f6c88bce89ba4c12c8"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -14921,14 +14927,14 @@
     {
       "path": "scripts/gh-pr.mjs",
       "type": "code",
-      "bytes": 44397,
-      "sha256": "681f90389073850a3175f8f0f6ea38fd40353f76daeb36d5d7f79c46a5ce4f41"
+      "bytes": 45758,
+      "sha256": "d7410471cfcf931c3ed47a2d0abfac0b6c1ccbc26ba1cda5593a335bcd103eb8"
     },
     {
       "path": "scripts/gh-pr.test.mjs",
       "type": "tests",
-      "bytes": 30039,
-      "sha256": "a71f357366b76438f152cfd9b8435b99b0d7e20e41cc35c8e871a83fdc24a3be"
+      "bytes": 31067,
+      "sha256": "10f9f3166c86fa17243cd04dbfed698e976748caf796424de45984aa065ba9e9"
     },
     {
       "path": "scripts/gh-settings.mjs",
