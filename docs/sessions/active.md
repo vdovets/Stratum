@@ -22,5 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| plane-reconcile reportText: строка вычета совпавших по названию (как в алерте) | `fix/plane-report-subtraction-109` | `.worktrees/plane-report-sub-109` | — | в работе | 2026-12-24 |
+| stratum-offsite.py --verify: квартальный таймер и установка скриптом | `fix/offsite-verify-timer-110` | `.worktrees/offsite-verify-timer-110` | — | в работе | 2026-12-24 |
 <!-- sessions:end -->
