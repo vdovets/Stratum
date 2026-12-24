@@ -22,5 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| release-tag: версия портала из origin/main при выкладке --portal-only | `fix/portal-release-version-103` | `.worktrees/portal-release-version-103` | — | в работе | 2026-12-24 |
+| analytics-refresh: снимок портала без бампа VERSION (--allow-same-version) | `fix/analytics-same-version-104` | `.worktrees/analytics-same-version-104` | — | в работе | 2026-12-24 |
 <!-- sessions:end -->
