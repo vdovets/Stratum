@@ -706,6 +706,9 @@ E6.22: консольные проверки четырёх обёрток пе�
 - `makeHandoff` передаёт полный последний ответ в `deriveNextStep` (и в legacy-`target: 'inbox'` пишет его в «Дальше»); тесты 19/19 (в т.ч. «текущая сессия вместо старого долга», явный next, метки в ответе, заголовок «Дальше», ответ длиннее 1200 символов, пропуск «продолжай»).
 - Live 24.12: установка `20261224-handoff-027` (бэкап 0.2.6), рестарт DSH 06:28:02Z, `verify ok` 06:28:45Z (spiral 0.22.0/state 0.22.0, plugin 0.2.4, apiPlugins 6, apiPaths 14=expectedPaths 14, apiProxies 4); `/api/stratum/v1/plugins` → session-handoff 0.2.7; `/state` 200 ok; история — docs/history/2026-12-24-handoff-next-step.md.
 
+- `@stratum/ai-proxy` 0.1.0 (24.12, в PR; ветка feat/ai-proxy-e3-2-95): E3.2 AI-прокси на `llm/stream` — политика отказа по провайдеру/модели/маршруту без вызова провайдера (текстовый отказ + finish.stop), опциональный кэш без tools/tool-call, учёт токенов по модулю (`options.purpose || "chat"`), счётчики отказов/кэша/экономии; отчёт `GET /api/stratum-ai-proxy/state`.
+- `@stratum/ai-proxy` 0.1.0: каталог `infra/dsh-ai-proxy/` приписан к области плагинов в `scripts/portal-sync.mjs`; тесты 6/6; спайк E3.1 — «да» (`docs/e3-ai-proxy-spike.md`).
+- `@stratum/ai-proxy` 0.1.0: выкладка/рестарт не выполнялись (в профиле нет); установка после аудита и отдельного «да»; кэш по умолчанию выключен.
 
 - `@stratum/spiral-notes` 0.4.0: голос → черновик заметки (E6.10), локально: MediaRecorder → `/api/stratum-notes/transcribe` → `STT_URL` (по умолчанию `http://stt:9000/asr?language=ru&output=json`); host не читает заметки/кандидатов, граница подтверждения не меняется (`docs/notes-confirm-boundary.md`); тесты `infra/spiral-notes/test/notes.test.mjs`.
 - `@stratum/spiral-notes` 0.4.0: выкладка/рестарт не выполнялись — плагин не установлен в live-профиле; откат — ветка/снятие плагина.

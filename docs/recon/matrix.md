@@ -467,3 +467,4 @@ S7 — ручной вход в кабинет: раз в месяц, 9 серв
 | DC-132 `history/2026-12-18-spiral-live-tabs-main.md` | ✅ | 2026-12-18: live-вкладки Spiral UI + noAi в main, 0.9.2, 65/65 |
 
 | PL-40 `@stratum/spiral-dispatcher` | 0.1.0 | ✅ | Диспетчерская: очередь работ + консоль сессий (скелет dsh-manage-session 2.1.4), панель spiral-dispatcher; live 22.12 (verify ok ts 00:06:26Z pub 401): state 0.12.0, catalog 200/items 1203, favorites/health 200, старый API 405, works 5; старый менеджер удалён из профиля web; автопилот не вызывается; тесты 6/6 (всего 128/128) |
+| PL-41 `@stratum/ai-proxy` | 0.1.0 | 🕓 | E3.2 AI-прокси: `llm/stream` — политика отказа, кэш (по умолчанию off), токены на модуль, отчёт /state; 6 тестов; в PR |

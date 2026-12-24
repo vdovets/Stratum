@@ -1,0 +1,12 @@
+# E3.2 AI-proxy: policy/cache/token accounting at llm/stream (host only).
+- insert:
+    - id: stratum-ai-proxy
+      name: '@stratum/ai-proxy'
+      config:
+        enabled: true
+        denyProviders: []
+        denyModels: []
+        denyRoutes: []
+        cache:
+          enabled: false
+          maxEntries: 64

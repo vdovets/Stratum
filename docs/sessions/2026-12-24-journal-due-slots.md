@@ -2,9 +2,9 @@
 topic: journal-slot-check: lookback по слотам — старые пропуски не теряются
 branch: fix/journal-due-slots-101
 worktree: .worktrees/journal-due-slots-101
-pr: —
-status: в работе
-state: active
+pr: #1266
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
@@ -26,7 +26,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `node --check scripts/journal-slot-check.mjs`; `node --test scripts/journal-slot-check.test.mjs` (11/11).
 ## Публикация
-нет
+c06a7495
 ## Дифф
 scripts/journal-slot-check.mjs; scripts/journal-slot-check.test.mjs; карточка; закрытие карточек voice-notes и reglament-autopr (влиты ранее).
 ## Долги

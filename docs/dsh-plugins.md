@@ -1037,6 +1037,7 @@ Discover и 282 официальных пакета. Наше измерение
 
 | Пакет | Версия | Что делает | Строка в профиле |
 |---|---|---|---|
+| `@stratum/ai-proxy` | 0.1.0 | E3.2 AI-прокси: политика отказа, кэш (по умолчанию off), токены на модуль, отчёт `/api/stratum-ai-proxy/state`; `llm/stream` waterfall | `stratum-ai-proxy` |
 | `@stratum/spiral-notes` | 0.4.0 | заметки из выделения + кандидаты в память (карантин, ручное повышение, экспорт с redaction); E6.10 голос → черновик заметки через локальный STT; локально | `stratum-spiral-notes` |
 | `@stratum/spiral-bookmarks` | 0.3.0 | закладки/хроношкала/контекст возврата; авто-закладка opt-in; реальные якоря DSH; локально | `stratum-spiral-bookmarks` |
 | `@stratum/spiral-home` | 0.3.0 | вкладка «Плагины»: папки плагинов из реестра кода и `package.json`, поиск/фильтр; read-only | `stratum-spiral-home` |
