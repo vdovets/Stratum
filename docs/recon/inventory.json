@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T19:10:47.084Z",
-  "commit": "f88a9453",
+  "generatedAt": "2026-12-24T19:18:21.787Z",
+  "commit": "317000c5",
   "totals": {
-    "files": 2705,
-    "bytes": 24977884,
+    "files": 2706,
+    "bytes": 24984142,
     "byType": {
-      "docs": 1284,
+      "docs": 1285,
       "other": 37,
       "config": 310,
       "code": 536,
@@ -16,11 +16,11 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9334905,
+      "docs": 9337978,
       "other": 227610,
       "config": 914584,
-      "code": 6130937,
-      "tests": 1912858,
+      "code": 6133111,
+      "tests": 1913869,
       "assets": 5820420,
       "data": 177203,
       "shell": 459367
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "861fb307ac7c89730d373348846e9687aee8bbd91b51d3ac32c6cd36d67a63d8"
+    "hash": "a9d52a1254fa023a4939203335ef74b1fbe07af76c57394f8f23bdb95e110d38"
   },
   "modules": [
     {
@@ -6939,6 +6939,12 @@
       "sha256": "fc99b728d42e43b38cd2c5687f209a0dc8f70654e435a069869112667a559f9a"
     },
     {
+      "path": "docs/sessions/2026-12-24-journal-due-slots.md",
+      "type": "docs",
+      "bytes": 3329,
+      "sha256": "9eaf3f21b324e138eefc4339b3bc98c23ee1f2a18636220b2837c805a82688ad"
+    },
+    {
       "path": "docs/sessions/2026-12-24-journal-release-12.md",
       "type": "docs",
       "bytes": 3546,
@@ -6965,8 +6971,8 @@
     {
       "path": "docs/sessions/2026-12-24-reglament-autopr.md",
       "type": "docs",
-      "bytes": 3778,
-      "sha256": "af7f8b272717720381e9ff11120b9dcd70c77149add74fb59c7d4bc6b7e344ed"
+      "bytes": 3779,
+      "sha256": "44692087b6a83247e0ad3483cdbc6881b6834f241974ce0f1a4bffd9909f8326"
     },
     {
       "path": "docs/sessions/2026-12-24-session-folders-012-close.md",
@@ -7001,14 +7007,14 @@
     {
       "path": "docs/sessions/2026-12-24-voice-notes-e6-10.md",
       "type": "docs",
-      "bytes": 4923,
-      "sha256": "8b12412d0bc4a30f0480cd306ae04e59ecc67370deabbca22f43b142478d4991"
+      "bytes": 4924,
+      "sha256": "b208a69a9a811b1ca0cfaa07da58d2b3db02d04557d8f7d1fcd48f2d8c159ed6"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2300,
-      "sha256": "023ac4de57c4c8ea573195be1eb4cdc5a6bcf22d7ac30142fe353ce826a16168"
+      "bytes": 2042,
+      "sha256": "7ca9a20df33a7c86276570b29cda13d1015c68385333522bc682e0411cd83145"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -15221,14 +15227,14 @@
     {
       "path": "scripts/journal-slot-check.mjs",
       "type": "code",
-      "bytes": 21387,
-      "sha256": "df656da25a94498244474f8f34dd6fcf9df9882724260509a3fdcb878c855925"
+      "bytes": 23561,
+      "sha256": "3c80a0f06b18708babac4c2f5b6ebb017f71331e9561b014be2ede3bbd4bd3b2"
     },
     {
       "path": "scripts/journal-slot-check.test.mjs",
       "type": "tests",
-      "bytes": 7246,
-      "sha256": "827ad1fc51a7ac3a525b933d1f408b03042ce4bf07d9e1e4d9eba0789d7ca8fe"
+      "bytes": 8257,
+      "sha256": "f931b7f09f81ba8275c6bb8fc1e82c8db29de66ba6532df6fbac4cd3e5ccfeae"
     },
     {
       "path": "scripts/journal-stage.sh",

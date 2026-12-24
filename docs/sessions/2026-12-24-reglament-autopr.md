@@ -2,9 +2,9 @@
 topic: Регламент: автоматические PR не падают на pre-commit/preflight из-за карточки
 branch: fix/reglament-autopr-99
 worktree: .worktrees/reglament-autopr-99
-pr: —
-status: в работе
-state: active
+pr: #1264
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
@@ -29,7 +29,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `node --test scripts/journal-slot-check.test.mjs scripts/debt-sweep.test.mjs scripts/portal-pulse.test.mjs` (24/24); `node --check`; `check-session-card`; `check-secrets`; `portal-sync --check`.
 ## Публикация
-нет
+317000c5
 ## Дифф
 scripts/journal-slot-check.mjs; scripts/journal-polygon-run.sh; scripts/debt-sweep.mjs; scripts/portal-pulse.mjs; scripts/analytics-refresh-run.sh; карточка.
 ## Долги
