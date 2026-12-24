@@ -82,6 +82,15 @@ test('портал берёт версию из build.py, а не из package.j
   assert.equal(tagName('portal', '1.24.0'), 'portal-v1.24.0')
 })
 
+test('--version переопределяет версию из дерева (portal-only из origin/main)', () => {
+  const { dir } = tempRepo('1.2.3')
+  const status = releaseStatus(makeGit(dir), dir, 'demo', 'HEAD', '2.0.0')
+  assert.equal(status.version, '2.0.0')
+  assert.equal(status.tag, 'demo-v2.0.0')
+  assert.equal(main(['--project', 'demo', '--repo', dir, '--version', '2.0.0', '--apply', '--json']), 0)
+  assert.equal(execFileSync('git', ['tag', '-l', 'demo-v2.0.0'], { cwd: dir, encoding: 'utf8' }).trim(), 'demo-v2.0.0')
+})
+
 test('тег на другом коммите — предупреждение и код 1 при --check', () => {
   const { dir, git } = tempRepo('1.2.0')
   git(['tag', 'demo-v1.2.0'])

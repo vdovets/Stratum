@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T19:23:20.628Z",
-  "commit": "5eeb4d9f",
+  "generatedAt": "2026-12-24T19:25:47.596Z",
+  "commit": "25388015",
   "totals": {
-    "files": 2715,
-    "bytes": 25015860,
+    "files": 2716,
+    "bytes": 25019694,
     "byType": {
-      "docs": 1290,
+      "docs": 1291,
       "other": 37,
       "config": 312,
       "code": 537,
@@ -16,14 +16,14 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9354770,
+      "docs": 9357898,
       "other": 227610,
       "config": 915509,
-      "code": 6139915,
-      "tests": 1920223,
+      "code": 6140026,
+      "tests": 1920762,
       "assets": 5820420,
       "data": 177676,
-      "shell": 459737
+      "shell": 459793
     },
     "modules": 41,
     "codeModules": 32,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "4a3ba4040451a77418f83c33c96f3bda02ccef6d26adad8e2ae835c4363fd4e6"
+    "hash": "2af103020ebb7306d62f34883a53d3d31d591c3dcf8786311ca893ad2a8ccf55"
   },
   "modules": [
     {
@@ -6905,8 +6905,8 @@
     {
       "path": "docs/sessions/2026-12-24-ai-proxy-e3-2.md",
       "type": "docs",
-      "bytes": 4619,
-      "sha256": "417e9fff0a09bb79ed4526b1eec44befc4f453b9a044dee1d93d8cb07979594f"
+      "bytes": 4620,
+      "sha256": "62a971e1bcb40aea26da1cd37e487de363adad880f8bda03e49eb18eee82f827"
     },
     {
       "path": "docs/sessions/2026-12-24-analytics-refresh-card.md",
@@ -6993,10 +6993,16 @@
       "sha256": "e3f2cb82441723294448ab49bf059d83e3ef13a8174ecdacb8bd4a849a935973"
     },
     {
+      "path": "docs/sessions/2026-12-24-portal-release-version.md",
+      "type": "docs",
+      "bytes": 3333,
+      "sha256": "59169f0b781e62aa2437e85da15d7be76f0fa335406bff071dcfa058f0610d9f"
+    },
+    {
       "path": "docs/sessions/2026-12-24-portal-same-version.md",
       "type": "docs",
-      "bytes": 3838,
-      "sha256": "85855e54f4695c0f8584013e53fbe4b70068b19bc5dbc0bdbf8dfed7fc9b5b4d"
+      "bytes": 3839,
+      "sha256": "a4dedd3a3ae2910f97cccd6bba4f23c749d7c2feaee10007d47fef64c91f70d6"
     },
     {
       "path": "docs/sessions/2026-12-24-reglament-autopr.md",
@@ -7043,8 +7049,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2252,
-      "sha256": "14656a9181e63f8d765354271f0db80e7648d3aa185d10efa55d02030e47f8b5"
+      "bytes": 2045,
+      "sha256": "746492cd6e97f6dfc2705bea48e527bd83514a520fdc81d347676946eddb00e9"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -14645,8 +14651,8 @@
     {
       "path": "scripts/deploy-tgbridge.sh",
       "type": "shell",
-      "bytes": 19892,
-      "sha256": "259fba485b9ee0bd1ba5ce2a7e709fa7feb70d542a0d01f2bfccca59720017ea"
+      "bytes": 19948,
+      "sha256": "0fa73e0fcfc5bdd8fd4cd9fc315d99772800cf7c72d49f54ee211b30ead628f9"
     },
     {
       "path": "scripts/dgs-snapshot.ps1",
@@ -16259,14 +16265,14 @@
     {
       "path": "scripts/release-tag.mjs",
       "type": "code",
-      "bytes": 7675,
-      "sha256": "0d409c7fb221afe09ea51b9001125d4cd1195f729cdb8f794bbf89f6e69df372"
+      "bytes": 7786,
+      "sha256": "187dff58626a779c3dbab2195bb4a4e120ab0e6e68657d78c113dae3fd9880d3"
     },
     {
       "path": "scripts/release-tag.test.mjs",
       "type": "tests",
-      "bytes": 4827,
-      "sha256": "33fb009088323cfcd84c0b0fc269ff80608696f14268d738e214f9f4206a606e"
+      "bytes": 5366,
+      "sha256": "554b4d224ce45060c541b1f75527176231d05f4c1784cf98b336b2573948c8c1"
     },
     {
       "path": "scripts/releases.mjs",

@@ -2,9 +2,9 @@
 topic: Выкладка статусов портала без бампа версии (--allow-same-version)
 branch: fix/portal-same-version-102
 worktree: .worktrees/portal-same-version-102
-pr: —
-status: в работе
-state: active
+pr: #1267
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
@@ -28,7 +28,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `bash -n scripts/deploy-tgbridge.sh scripts/journal-polygon-run.sh`; `node scripts/check-session-card.mjs ...`; `bash scripts/check-secrets.sh`.
 ## Публикация
-нет
+7e46d53b
 ## Дифф
 scripts/deploy-tgbridge.sh; scripts/journal-polygon-run.sh; docs/admin-scripts.md; карточка; закрытие карточек snapshot-conflict и journal-due-slots (влиты ранее).
 ## Долги
