@@ -1665,6 +1665,13 @@ window.__ModuleLoader__.load({
           if (Number.isFinite(total) && offset < total) return { ok: false, items, error: "каталог больше 50 000 записей — нужна более узкая выборка" };
           return { ok: true, items };
         }
+        /** Одна страница каталога (по умолчанию limit 500): весь каталог заранее не тянем. */
+        async function loadCatalogPage(body = {}, offset = 0, pageSize = 500) {
+          const res = rememberRevision(await callHostAny("session-catalog", { ...body, offset, limit: pageSize }));
+          if (!(res && res.ok === true && Array.isArray(res.items))) return { ok: false, items: [], total: 0, error: res?.error ?? "Ошибка запроса" };
+          const total = Number.isFinite(Number(res.total)) ? Number(res.total) : res.items.length;
+          return { ok: true, items: res.items, total, offset, limit: pageSize };
+        }
 		/**
 		* 解析**一个** SSE 帧（不含结尾空行分隔）。
 		*
@@ -4210,6 +4217,8 @@ window.__ModuleLoader__.load({
 			});
 			const [confirmPurge, setConfirmPurge] = (0, react.useState)(false);
 			const [visibleLimit, setVisibleLimit] = (0, react.useState)(120);
+			const [catalogTotal, setCatalogTotal] = (0, react.useState)(null);
+			const [loadingMore, setLoadingMore] = (0, react.useState)(false);
 			const [activeId, setActiveId] = (0, react.useState)(null);
 			const [domain, setDomain] = (0, react.useState)("all");
 			const [favorites, setFavorites] = (0, react.useState)(/* @__PURE__ */ new Set());
@@ -4322,9 +4331,10 @@ window.__ModuleLoader__.load({
 				if (favoritesOnly) params.favoritesOnly = true;
 				const load = () => {
 					setSessionsError(null);
-					loadCatalogPaged(params).then((res) => {
+					loadCatalogPage(params, 0, 500).then((res) => {
 						if (cancelled) return;
 						if (res.ok) {
+							setCatalogTotal(res.total);
 							setSessions(res.items);
 							setSelected(/* @__PURE__ */ new Set());
 							setConfirmPurge(false);
@@ -4358,6 +4368,30 @@ window.__ModuleLoader__.load({
 					titleStream.current = null;
 				};
 			}, [domain, favoritesOnly, textFilter]);
+			/** Догрузка следующей серверной страницы (или +120 к уже загруженным). */
+			const loadMoreCatalog = () => {
+				if (sessions === null || loadingMore) return;
+				if (catalogTotal !== null && sessions.length >= catalogTotal) {
+					setVisibleLimit((n) => n + 120);
+					return;
+				}
+				const params = {};
+				const query = textFilter.trim();
+				if (query !== "") params.query = query;
+				if (domain !== "all") params.domain = domain;
+				if (favoritesOnly) params.favoritesOnly = true;
+				setLoadingMore(true);
+				loadCatalogPage(params, sessions.length, 500).then((res) => {
+					setLoadingMore(false);
+					if (!res.ok) {
+						setSessionsError(res.error ?? "Не удалось догрузить список сессий");
+						return;
+					}
+					setCatalogTotal(res.total);
+					setSessions((prev) => [...(prev ?? []), ...res.items]);
+					setVisibleLimit((n) => n + 120);
+				});
+			};
 			(0, react.useEffect)(() => () => {
 				titleStream.current?.abort();
 				titleStream.current = null;
@@ -5158,21 +5192,20 @@ window.__ModuleLoader__.load({
 						})
 					])
 				])))]]))),
-				...(matchedTotal > shownTotal ? [(0, react.createElement)("div", {
+				...(matchedTotal > shownTotal || (catalogTotal !== null && (sessions?.length ?? 0) < catalogTotal) ? [(0, react.createElement)("div", {
 					key: "more",
 					className: "dmss_batchBar"
 				}, [
 					(0, react.createElement)("span", {
 						key: "info",
 						className: "dmss_batchInfo"
-					}, uiText(`Показано ${shownTotal} из ${matchedTotal}`, `Showing ${shownTotal} of ${matchedTotal}`)),
+					}, uiText(`Показано ${shownTotal} из ${catalogTotal !== null && (sessions?.length ?? 0) < catalogTotal ? catalogTotal : matchedTotal}`, `Showing ${shownTotal} of ${catalogTotal !== null && (sessions?.length ?? 0) < catalogTotal ? catalogTotal : matchedTotal}`)),
 					(0, react.createElement)("button", {
 						key: "moreBtn",
 						type: "button",
 						className: "dmss_actBtn",
-						onClick: () => {
-							setVisibleLimit((n) => n + 120);
-						}
+						disabled: loadingMore,
+						onClick: loadMoreCatalog
 					}, uiText("Показать ещё", "Show more"))
 				])] : [])
 			];
