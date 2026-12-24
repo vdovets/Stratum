@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T19:24:40.498Z",
-  "commit": "1ac6deff",
+  "generatedAt": "2026-12-24T19:25:47.596Z",
+  "commit": "25388015",
   "totals": {
-    "files": 2715,
-    "bytes": 25015341,
+    "files": 2716,
+    "bytes": 25019694,
     "byType": {
-      "docs": 1290,
+      "docs": 1291,
       "other": 37,
       "config": 312,
       "code": 537,
@@ -16,14 +16,14 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9353915,
+      "docs": 9357898,
       "other": 227610,
       "config": 915509,
       "code": 6140026,
       "tests": 1920762,
       "assets": 5820420,
       "data": 177676,
-      "shell": 459423
+      "shell": 459793
     },
     "modules": 41,
     "codeModules": 32,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "37d79c75c75a341794b37d4607262a67097ddcec391a98fb374bc8b27d3f74ff"
+    "hash": "2af103020ebb7306d62f34883a53d3d31d591c3dcf8786311ca893ad2a8ccf55"
   },
   "modules": [
     {
@@ -731,8 +731,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 37259,
-      "sha256": "b62017817a474af5029dc5a4ee99f2d35ecdb25f7ae5e6778373db5af3ff97e1"
+      "bytes": 37331,
+      "sha256": "88a8238545bfdc37e6757e42a09eabcb9a3e97bf6d2c7175bc9b0595349ff78b"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -3587,8 +3587,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 49583,
-      "sha256": "39c3b9839ccc9f4a3f23d20a85fff01a9de1cf8ef62713fe537659eb390400f8"
+      "bytes": 49655,
+      "sha256": "61953e39a31a2d4bb1ed05fe9347dab0497147d8990ac735063ffbb28c47a5db"
     },
     {
       "path": "docs/preflight.md",
@@ -6997,6 +6997,12 @@
       "type": "docs",
       "bytes": 3333,
       "sha256": "59169f0b781e62aa2437e85da15d7be76f0fa335406bff071dcfa058f0610d9f"
+    },
+    {
+      "path": "docs/sessions/2026-12-24-portal-same-version.md",
+      "type": "docs",
+      "bytes": 3839,
+      "sha256": "a4dedd3a3ae2910f97cccd6bba4f23c749d7c2feaee10007d47fef64c91f70d6"
     },
     {
       "path": "docs/sessions/2026-12-24-reglament-autopr.md",
@@ -14645,8 +14651,8 @@
     {
       "path": "scripts/deploy-tgbridge.sh",
       "type": "shell",
-      "bytes": 19599,
-      "sha256": "0e008f051d8f03d61a18676f53ec5a60fc2b60750246450cdfd26089b5dd9ead"
+      "bytes": 19948,
+      "sha256": "0fa73e0fcfc5bdd8fd4cd9fc315d99772800cf7c72d49f54ee211b30ead628f9"
     },
     {
       "path": "scripts/dgs-snapshot.ps1",
@@ -15281,8 +15287,8 @@
     {
       "path": "scripts/journal-polygon-run.sh",
       "type": "shell",
-      "bytes": 5322,
-      "sha256": "cf4fe135b20459377966eeae8ed69651335ffeb3f55accb5c54e3f5d82aa3f90"
+      "bytes": 5343,
+      "sha256": "9cd32e0beeac71908547651a6a7e2cbfb9a25a36da711ee296367f28e41f700a"
     },
     {
       "path": "scripts/journal-publish.sh",

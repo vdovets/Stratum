@@ -78,4 +78,4 @@ for i in $(seq 1 12); do
 done
 if [ "$MERGED" != "1" ]; then echo "PR #$PR_NUM создан, но не влит — деплой портала отложен"; exit 0; fi
 git -C "$ROOT" pull -q --ff-only || true
-bash "$ROOT/scripts/deploy-tgbridge.sh" --portal-only >/tmp/journal-polygon-deploy.log 2>&1 && echo "портал выложен (PR #$PR_NUM)" || { echo "деплой портала не удался — см. /tmp/journal-polygon-deploy.log"; tail -3 /tmp/journal-polygon-deploy.log; exit 1; }
+bash "$ROOT/scripts/deploy-tgbridge.sh" --portal-only --allow-same-version >/tmp/journal-polygon-deploy.log 2>&1 && echo "портал выложен (PR #$PR_NUM)" || { echo "деплой портала не удался — см. /tmp/journal-polygon-deploy.log"; tail -3 /tmp/journal-polygon-deploy.log; exit 1; }

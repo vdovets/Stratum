@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Деплой моста Telegram: projects/tgbridge → /opt/stacks/tgbridge/app
 #
-# Использование:  scripts/deploy-tgbridge.sh [--skip-smoke] [--no-restart] [--no-portal] [--portal-only]
+# Использование:  scripts/deploy-tgbridge.sh [--skip-smoke] [--no-restart] [--no-portal] [--portal-only] [--allow-same-version]
 # Нужен SSH-ключ агента (ops/ssh/id_ed25519_stratum) и токен Portainer в /run/secrets.
 #
 # Схема: проверка → smoke API → сборка каталога на сервере → бэкап → подмена →
@@ -31,6 +31,7 @@ NO_RESTART=0
 NO_PORTAL=0
 PORTAL_ONLY=0
 ALLOW_DIRTY=0
+ALLOW_SAME_VERSION=0
 for arg in "$@"; do
   case "$arg" in
     --skip-smoke) SKIP_SMOKE=1 ;;
@@ -38,6 +39,7 @@ for arg in "$@"; do
     --no-portal) NO_PORTAL=1 ;;
     --portal-only) PORTAL_ONLY=1; NO_RESTART=1; SKIP_SMOKE=1 ;;
     --allow-dirty) ALLOW_DIRTY=1 ;;
+    --allow-same-version) ALLOW_SAME_VERSION=1 ;;
     *) echo "неизвестный аргумент: $arg" >&2; exit 2 ;;
   esac
 done
@@ -170,7 +172,7 @@ if [ "$NO_PORTAL" = 0 ]; then
   # Версия портала — та же пара с выкладкой: если тег этой версии уже есть,
   # второй раз под тем же номером выкладывать нельзя (иначе непонятно, что живое).
   PORTAL_SKIP=0
-  if git -C "$ROOT" rev-parse -q --verify "refs/tags/portal-v$PORTAL_VERSION" >/dev/null 2>&1; then
+  if [ "$ALLOW_SAME_VERSION" != "1" ] && git -C "$ROOT" rev-parse -q --verify "refs/tags/portal-v$PORTAL_VERSION" >/dev/null 2>&1; then
     # Не exit: выкладка моста к этому моменту уже случилась и должна попасть
     # в журнал (13.12 поздний exit съел запись моста в реестре выкладок).
     echo "ВНИМАНИЕ: portal-v$PORTAL_VERSION уже выложен — поднимите VERSION в docs/portal/build.py; портал не трогаю" >&2
@@ -250,7 +252,9 @@ if [ "$NO_PORTAL" = 0 ]; then
       --field backup="$PORTAL_BACKUP" \
       --field files="${PORTAL_FILES:-0}" \
       --field result=ok
-    if node "$ROOT/scripts/release-tag.mjs" --project portal --version "$PORTAL_VERSION" --commit "$PCOMMIT" --check >/dev/null 2>&1; then
+    if [ "$ALLOW_SAME_VERSION" = "1" ]; then
+      echo "   тег portal-v$PORTAL_VERSION не двигаю: повторная выкладка статусов с той же версией (--allow-same-version)"
+    elif node "$ROOT/scripts/release-tag.mjs" --project portal --version "$PORTAL_VERSION" --commit "$PCOMMIT" --check >/dev/null 2>&1; then
       :
     else
       node "$ROOT/scripts/release-tag.mjs" --project portal --version "$PORTAL_VERSION" --commit "$PCOMMIT" --apply --push \
