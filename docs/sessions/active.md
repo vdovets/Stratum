@@ -22,5 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| Папки сессий — handoff-сессия не уезжает в чужую папку (session-folders 0.1.1) | `fix/session-folders-handoff-81` | `.worktrees/session-folders-handoff-81` | #1248 | ждёт ревью | 2026-12-24 |
+| Диспетчерская — серверный поиск/фильтр/пагинация каталога и виртуализация строк | `feat/dispatcher-catalog-83` | `.worktrees/dispatcher-catalog-83` | #1250 | ждёт ревью | 2026-12-24 |
 <!-- sessions:end -->

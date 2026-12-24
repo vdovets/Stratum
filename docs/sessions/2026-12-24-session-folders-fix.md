@@ -3,8 +3,8 @@ topic: Папки сессий — handoff-сессия не уезжает в �
 branch: fix/session-folders-handoff-81
 worktree: .worktrees/session-folders-handoff-81
 pr: #1248
-status: ждёт ревью
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 3, навигатор 4, методист 2

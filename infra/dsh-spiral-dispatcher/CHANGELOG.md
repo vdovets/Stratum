@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.5 — 2026-12-24
+- Каталог: `session-catalog` принимает серверные `query` (с префиксом `workspace:`), `domain` (all/active/archived), `workspace`, `favoritesOnly`, `offset`, `limit` (1..500; `<=0` — ошибка) и возвращает `total/offset/limit`; без параметров — прежний полный ответ (обратная совместимость). `pending` — по возвращённой странице, `total` — по фильтру до среза.
+- Клиент: `loadCatalogPaged` читает каталог страницами по 500 (управление и контекстное меню); UI передаёт серверные `query/domain/favoritesOnly`; строки — `content-visibility:auto` (ленивая отрисовка) поверх порций по 120; заголовки — SSE.
+- Тесты: +1 (15/15) на query/domain/workspace/offset/limit/favoritesOnly/валидацию limit.
+
 ## 0.2.4 — 2026-12-23
 - Optimistic version rename/move: `session-rename`, `session-move-workspace` и `session-move-batch` принимают `expectedRevision`; расхождение → `version-conflict` с текущей ревизией и без записи; ревизия хранится в `storages/spiral-dispatcher-revision.json` и возвращается в каталоге и мутациях; клиент шлёт ожидаемую ревизию и обновляет её при конфликте.
 
