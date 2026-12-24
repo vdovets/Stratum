@@ -1030,6 +1030,7 @@ Discover и 282 официальных пакета. Наше измерение
 - «Новая сессия в папке» на актуальном DSH вызывает `uiWorkspace.openWorkspace(workspaceId, beforeOpen)` и получает точный `sessionId` в `beforeOpen`; в папку назначается только эта сессия (остаётся в том же workspace, cwd не меняется). Pending этого workspace очищается, назначение повторяется до 2 раз при ошибке, таймер pending снимается при выгрузке плагина.
 - Legacy-фолбэк без `openWorkspace` (старый DSH): pending ограничен 20 секундами (было 30 минут) и просроченные заявки удаляются; в этом 20-секундном окне чужая новая сессия того же workspace ещё может попасть в папку.
 - Тесты 14/14 (smoke по исходнику: точный id, короткий pending, очистка/повтор/таймер).
+- 24.12: Stratum API v1 — `infra/dsh-session-folders/api/{manifest.json,openapi.json}` (read-only, `proxy:true`): `/api/stratum/v1/plugins` показывает `session-folders:0.1.1`, `GET /api/stratum/v1/session-folders/state` → `/api/stratum-folders/state`; live после мержа и рестарта DSH (маршрут прокси регистрируется на старте spiral-home).
 
 ## Готовятся в PR #814 (draft, не установлены)
 

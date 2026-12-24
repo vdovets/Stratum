@@ -22,4 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| session-folders 0.1.1 — срез Stratum API v1 (manifest + proxy state) | `feat/session-folders-api-85` | `.worktrees/session-folders-api-85` | — | в работе | 2026-12-24 |
 <!-- sessions:end -->
