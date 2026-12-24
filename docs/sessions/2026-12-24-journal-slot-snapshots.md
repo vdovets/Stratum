@@ -2,9 +2,9 @@
 topic: journal-slot-check: обновлять снимки перед коммитом слота, иначе CI plugins красный
 branch: fix/journal-slot-snapshots-116
 worktree: .worktrees/journal-slot-snapshots-116
-pr: —
-status: в работе
-state: active
+pr: #1282
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
@@ -27,7 +27,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `node --test scripts/journal-slot-check.test.mjs scripts/journal-slot-reuse.test.mjs` — 12/12 + reuse 1/1; `node --check scripts/journal-slot-check.mjs`.
 ## Публикация
-нет
+5933bebf
 ## Дифф
 scripts/journal-slot-check.mjs; scripts/journal-slot-reuse.test.mjs; карточка; закрытие карточки docs-structure (влита #1280).
 ## Долги

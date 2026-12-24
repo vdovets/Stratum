@@ -22,6 +22,4 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| circle-metric: свод с двоеточием узнаётся, нераспознанные разделы считаются | `fix/circle-metric-summary-113` | `.worktrees/circle-metric-summary-113` | — | в работе | 2026-12-24 |
-| journal-slot-check: обновлять снимки перед коммитом слота, иначе CI plugins красный | `fix/journal-slot-snapshots-116` | `.worktrees/journal-slot-snapshots-116` | — | в работе | 2026-12-24 |
 <!-- sessions:end -->
