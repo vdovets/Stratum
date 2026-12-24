@@ -14,16 +14,19 @@ guards: pending
 # session-folders 0.1.2 — контракт version и порядок program.mjs next — 2026-12-24
 ## Цель и контракт
 Цель: починить контракт версии session-folders и порядок `program.mjs next`; синхронизировать E4 и таблицу F/I с фактами. Контракт: `version` = версия плагина, `storeVersion` = версия хранилища; `node scripts/program.mjs next` показывает идущую работу E4.1.
+## План
+- [x] version session-folders + контракт-тесты; 0.1.2.
+- [x] program.mjs next + тест; E4/plan/spiral-ui-plan.
+- [x] Проверки, стражи, PR, мерж; live — после «да».
+Портал: docs/portal/plugins.md и dsh-plugins.md обновлены.
 ## Сделано
 - `infra/dsh-session-folders/index.js`: state/action отдают `version` = VERSION (0.1.2), `storeVersion` = STORE_VERSION (1); VERSION экспортирован; package.json, api/manifest.json, api/openapi.json → 0.1.2; CHANGELOG.
-- `infra/dsh-session-folders/test/contract.test.mjs`: 3 теста — VERSION == package/manifest/openapi, state и action не затирают version; итого 17/17. `scripts/api-manifest-versions.test.mjs` — все 7 манифестов сверяются с package.json; в `dsh-spiral-dispatcher/api/openapi.json` добавлены `openapi`/`info` (0.2.5).
+- Контракт-тесты: `infra/dsh-session-folders/test/contract.test.mjs` (3) и `scripts/api-manifest-versions.test.mjs` — VERSION/package/manifest/openapi совпадают у всех 7; в `dsh-spiral-dispatcher/api/openapi.json` добавлены `openapi`/`info` (0.2.5).
 - `scripts/program.mjs`: nextLine — doing → plan.next → первый открытый пункт; `scripts/program-next.test.mjs` 5 тестов; вывод `E4.1 · Отдельный репозиторий · doing`.
 - `docs/program/plan.json`, `docs/e4-map.md`: репозиторий vdovets/spiral-map создан и пуст (GitHub API 200), блокер — доступ на запись; `docs/spiral-ui-plan.md` F/I → done.
-- Портал: `docs/portal/plugins.md` (пункт 0.1.2 «в PR») и `docs/dsh-plugins.md` обновлены в PR.
 ## Сомнения
 - 0.1.2 меняет `version:1` на `version:0.1.2` у `/api/stratum-folders/state`; клиент плагина `version` не читает; live не менялся.
 - `inbox/duty/ledger.md` (вне git) — 106 открытых строк: 76 P2, 23 P3, 3 P1, 4 без приоритета; дубли portal-pulse; чистка — отдельным заходом.
-- Live-выкладка 0.1.2 — только после мержа и «да» владельца: `dsh-install-plugins.sh` + рестарт DSH с guard.
 ## Проверки
 - Тесты: session-folders 17/17, program-next 5/5, program-check и контракт манифестов — всего 27/27; `program.mjs check` чисто; `pr-ready --scope=own`, `portal-sync --check`, `check-session-card`, `check-secrets.sh`.
 ## Публикация
