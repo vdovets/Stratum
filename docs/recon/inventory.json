@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T15:16:37.209Z",
-  "commit": "f5a48034",
+  "generatedAt": "2026-12-24T15:17:54.230Z",
+  "commit": "93ec6ebf",
   "totals": {
     "files": 2686,
-    "bytes": 24861226,
+    "bytes": 24861228,
     "byType": {
       "docs": 1269,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9253026,
+      "docs": 9253028,
       "other": 226715,
       "config": 911876,
       "code": 6110513,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "20665ff1a52a5a52121630632d71e391fe14f7661b495ce097f02debb8af1742"
+    "hash": "7bed694ffab6282b26e976d165457d1fb33e1eae3316fbed35ab853056ed5a17"
   },
   "modules": [
     {
@@ -6863,8 +6863,8 @@
     {
       "path": "docs/sessions/2026-12-24-api-v1-version-next.md",
       "type": "docs",
-      "bytes": 4626,
-      "sha256": "937a2c3e9bdfb28af81c8c1d5c84367112c8722b6338c5a7d9a40f79f4a04a29"
+      "bytes": 4628,
+      "sha256": "30595641c39f0e20f7ca7918f25d66e36bf385ef568de31238d031affa634d88"
     },
     {
       "path": "docs/sessions/2026-12-24-dispatcher-catalog.md",

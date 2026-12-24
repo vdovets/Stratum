@@ -2,7 +2,7 @@
 topic: session-folders 0.1.2 — контракт version и порядок program.mjs next
 branch: fix/api-v1-version-next-82
 worktree: .worktrees/api-v1-version-next-82
-pr: —
+pr: #1255
 status: в работе
 state: active
 last-touched: 2026-12-24
