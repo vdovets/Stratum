@@ -36,6 +36,7 @@ const tagsModel = require('./features/tags');
 const tagsView = require('./features/tags-view');
 const registryIndex = require('./features/registry-index');
 const tagIndex = require('./features/tag-index');
+const notes = require('./features/notes');
 
 /** Путь файла в рабочем пространстве (для кликабельной ссылки в вебе и в теме). */
 function relPath(absPath) {
@@ -375,6 +376,31 @@ async function handleCallback(cb) {
     }
     return send(chatId, threadId, `Тема привязана к сессии «${res.topicName}». Ответы видны и здесь, и в вебе.`, true);
   }
+  if (String(cb.data || '').startsWith('vn:')) {
+    const vkey = `${chatId}:${threadId || 0}`;
+    const draft = state.voiceDraft && state.voiceDraft[vkey];
+    const action = String(cb.data).slice(3);
+    try { await tg('editMessageReplyMarkup', { chat_id: chatId, message_id: cb.message.message_id, reply_markup: { inline_keyboard: [] } }); } catch {}
+    if ((roleOf(cb.from && cb.from.id) || 'owner') !== 'owner') return send(chatId, threadId, 'Только владелец.', true);
+    if (action === 'cancel') {
+      if (state.voiceDraft) delete state.voiceDraft[vkey];
+      save();
+      return send(chatId, threadId, 'Отменил.', true);
+    }
+    if (!draft || draft.kind !== 'note') return send(chatId, threadId, 'Черновик заметки уже неактуален — запишите заново.', true);
+    if (action === 'edit') {
+      state.voiceDraft[vkey].editing = 'note';
+      save();
+      return send(chatId, threadId, 'Пришлите исправленный текст заметки одним сообщением.', true);
+    }
+    if (action === 'save') {
+      const res = notes.appendNote({ text: draft.text, chatId, threadId, source: 'telegram-voice' });
+      if (state.voiceDraft) delete state.voiceDraft[vkey];
+      save();
+      return send(chatId, threadId, res.ok ? '📝 Заметка сохранена. Последние: /note list' : 'Не смог сохранить: ' + res.error, true);
+    }
+    return;
+  }
   if (String(cb.data || '').startsWith('vc:')) {
     const vkey = `${chatId}:${threadId}`;
     const draft = state.voiceDraft && state.voiceDraft[vkey];
@@ -562,6 +588,17 @@ async function handleMessage(msg) {
     // распознавание ошибается, а задача уходит агенту надолго.
     state.voiceDraft = state.voiceDraft || {};
     const vkey = `${chatId}:${threadId || 0}`;
+    const captionCmd = String(msg.caption || '').trim();
+    if (/^\/note(@[A-Za-z0-9_]+)?(\s|$)/i.test(captionCmd)) {
+      state.voiceDraft[vkey] = { text, at: Date.now(), kind: 'note' };
+      save();
+      return sendWith(chatId, threadId,
+        `📝 Черновик заметки (голос):\n\n«${text}»\n\nСохранить заметку?`,
+        { inline_keyboard: [
+          [{ text: '✅ Сохранить заметку', callback_data: 'vn:save' }, { text: '✏️ Исправить', callback_data: 'vn:edit' }],
+          [{ text: '❌ Отмена', callback_data: 'vn:cancel' }],
+        ] });
+    }
     state.voiceDraft[vkey] = { text, at: Date.now() };
     save();
     return sendWith(chatId, threadId,
@@ -623,6 +660,10 @@ async function handleMessage(msg) {
   if (draft && draft.editing) {
     delete state.voiceDraft[vkeyEdit];
     save();
+    if (draft.editing === 'note') {
+      const res = notes.appendNote({ text, chatId, threadId, source: 'telegram-voice-edit' });
+      return send(chatId, threadId, res.ok ? '📝 Заметка сохранена. Последние: /note list' : 'Не смог сохранить: ' + res.error, true);
+    }
     await send(chatId, threadId, `🎙 Принял правку: «${text.slice(0, 300)}»`, false);
     return schedule(chatId, threadId, text, msg);
   }

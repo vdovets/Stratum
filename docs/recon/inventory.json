@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T18:39:53.390Z",
-  "commit": "77d68ef1",
+  "generatedAt": "2026-12-24T18:48:00.355Z",
+  "commit": "2fdfda49",
   "totals": {
-    "files": 2701,
-    "bytes": 24951813,
+    "files": 2703,
+    "bytes": 24962252,
     "byType": {
       "docs": 1282,
       "other": 37,
       "config": 310,
-      "code": 535,
-      "tests": 332,
+      "code": 536,
+      "tests": 333,
       "assets": 98,
       "data": 2,
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9323690,
+      "docs": 9326033,
       "other": 227610,
       "config": 913755,
-      "code": 6120893,
-      "tests": 1910478,
+      "code": 6126753,
+      "tests": 1912714,
       "assets": 5820420,
       "data": 177203,
       "shell": 457764
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "fda2cb80c4d32d973c8a652b94f8ac93ccb8577b8a7a13d6642c997ef882cc2c"
+    "hash": "eb09cc3d9edb82a65e4a7b348e1b1303e7f32b843c69066e64c515ff3f94b8f8"
   },
   "modules": [
     {
@@ -3005,8 +3005,8 @@
     {
       "path": "docs/notes-confirm-boundary.md",
       "type": "docs",
-      "bytes": 4363,
-      "sha256": "f9dc061083624d7109512cf0aae4796ad22147b6cb6b5268608a5c2c3520297c"
+      "bytes": 5321,
+      "sha256": "8d2c99d160f12c7a2ba9fa010660f34cb00de957c5c3e7a3df81e00a01cf1c3b"
     },
     {
       "path": "docs/npm-upstream-keepalive.md",
@@ -3185,8 +3185,8 @@
     {
       "path": "docs/portal/bot-features.md",
       "type": "docs",
-      "bytes": 20661,
-      "sha256": "0cb88e80f35dc4290849f3fee6357d5c85cfa89c62b63fa4426c0671b498b5ff"
+      "bytes": 21808,
+      "sha256": "8b68e18b0c35d25bd2c09f029ff8b12f3d31d2ca635113e2bbe3543ceeb39bfe"
     },
     {
       "path": "docs/portal/bot-flow.svg",
@@ -6989,8 +6989,8 @@
     {
       "path": "docs/sessions/2026-12-24-voice-notes-e6-10.md",
       "type": "docs",
-      "bytes": 4685,
-      "sha256": "08d44c3df32a2a549bb47b0c2ba082329459e4b97006f2aa86f741abf8e07e10"
+      "bytes": 4923,
+      "sha256": "8b12412d0bc4a30f0480cd306ae04e59ecc67370deabbca22f43b142478d4991"
     },
     {
       "path": "docs/sessions/active.md",
@@ -13109,8 +13109,8 @@
     {
       "path": "projects/tgbridge/src/commands.js",
       "type": "code",
-      "bytes": 65195,
-      "sha256": "adafe4e674d03b45360518ac7f047c0a376e2b0e102288bc10a8e448a35f4d03"
+      "bytes": 66052,
+      "sha256": "f4e66e115fe2324505869f7786121ed8515f4f5cb0b0b3f39174c75ae4eee9df"
     },
     {
       "path": "projects/tgbridge/src/config.js",
@@ -13213,6 +13213,12 @@
       "type": "code",
       "bytes": 4543,
       "sha256": "14620ce50efa7ab8f54a545ee23facb85317b78813115645f2abe3de1dc4421a"
+    },
+    {
+      "path": "projects/tgbridge/src/features/notes.js",
+      "type": "code",
+      "bytes": 2253,
+      "sha256": "321a49e1e56bd5e33e5d9ed6f03eecdfce92f27b8186315284fb8d14c15d84aa"
     },
     {
       "path": "projects/tgbridge/src/features/notifications.js",
@@ -13367,8 +13373,8 @@
     {
       "path": "projects/tgbridge/src/handlers.js",
       "type": "code",
-      "bytes": 41499,
-      "sha256": "cfc5ead148d9ae1ca322aca8b8898ba366f36689f522f92d46f7c2e0734902a0"
+      "bytes": 43972,
+      "sha256": "bc7f432587ce777f353d651a9a4747ea593b805ca3048cf8509db1371ae79d72"
     },
     {
       "path": "projects/tgbridge/src/lib/areas.js",
@@ -13511,8 +13517,8 @@
     {
       "path": "projects/tgbridge/src/ui.js",
       "type": "code",
-      "bytes": 12765,
-      "sha256": "ffa7d23121e46a47c28feb1a80a8b507674416e13d929ba1499dc03f702e7590"
+      "bytes": 13042,
+      "sha256": "8ad131accf594faada8ea387c123a78f295ff509a6279d71f7fa0dec84cff12f"
     },
     {
       "path": "projects/tgbridge/START-HERE.md",
@@ -13699,6 +13705,12 @@
       "type": "tests",
       "bytes": 2481,
       "sha256": "cdf6745dc4550e55668a20e46595ff4b29bbe44cd3f8888a1f979772e3cf0f82"
+    },
+    {
+      "path": "projects/tgbridge/test/notes-command.test.js",
+      "type": "tests",
+      "bytes": 2236,
+      "sha256": "9903a54fe444a7376051ffb9e22d0ce625014ed65e6ca2a5696de8318d50c377"
     },
     {
       "path": "projects/tgbridge/test/notifications.test.js",

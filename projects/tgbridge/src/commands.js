@@ -40,6 +40,7 @@ const { handleInbox } = require('./features/inbox');
 const tagsModel = require('./features/tags');
 const tagsView = require('./features/tags-view');
 const registryIndex = require('./features/registry-index');
+const notes = require('./features/notes');
 
 function shortSessionId(id) { return String(id || '').replace(/^session-/, '').slice(0, 12); }
 
@@ -409,6 +410,14 @@ async function handleCommand(cmd, arg, chatId, threadId, role = 'owner', userId 
   if (cmd === '/tag' || cmd === '/untag' || cmd === '/tags' || cmd === '/find' || cmd === '/tag_grant'
     || cmd === '/tag_revoke' || cmd === '/tag_access') {
     return handleTagCommand(cmd, arg, chatId, threadId, role, userId);
+  }
+  if (cmd === '/note') {
+    if (role !== 'owner') return send(chatId, threadId, 'Только владелец.', true);
+    const text = String(arg || '').trim();
+    if (!text) return send(chatId, threadId, 'Формат: /note <текст> · /note list — последние; голосовое с подписью /note → черновик → подтверждение.', true);
+    if (text === 'list' || text === 'список') return send(chatId, threadId, notes.formatNotes(notes.listNotes(5)), true);
+    const res = notes.appendNote({ text, chatId, threadId, source: 'telegram-text' });
+    return send(chatId, threadId, res.ok ? `📝 Заметка сохранена (${text.length} симв.). /note list — последние.` : 'Не смог сохранить: ' + res.error, true);
   }
   if (cmd === '/help' || cmd === '/start') return sendWith(chatId, threadId, helpText(), helpKeyboard(chatId));
   if (cmd === '/menu') return sendWith(chatId, threadId, '📚 Выберите раздел:', menuKeyboard());
