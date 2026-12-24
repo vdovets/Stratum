@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T10:04:58.398Z",
-  "commit": "fede7f5d",
+  "generatedAt": "2026-12-24T10:09:30.181Z",
+  "commit": "518e801e",
   "totals": {
-    "files": 2678,
-    "bytes": 24834355,
+    "files": 2681,
+    "bytes": 24839205,
     "byType": {
-      "docs": 1266,
+      "docs": 1267,
       "other": 36,
-      "config": 307,
+      "config": 309,
       "code": 535,
       "tests": 329,
       "assets": 98,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9236465,
+      "docs": 9240479,
       "other": 226715,
-      "config": 910087,
+      "config": 910923,
       "code": 6109500,
       "tests": 1899235,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "a4b8bf2c0935bc61ca79f7e4638dff6bebfe6b977b0b8ebaf5d78cd9d83370ac"
+    "hash": "33e0c0ddac2a78eb527fa2c54bcd062f0db73291be0e56b24b5f5a5df1cd3909"
   },
   "modules": [
     {
@@ -271,9 +271,9 @@
       "path": "infra/dsh-session-folders",
       "description": "Virtual folders for DSH sessions: group and collapse any session (including live ones) under named folders inside a workspace",
       "status": "✅ 14.12: установлен в профиль (`application: applied`), живой GUI проверен (Playwright), PR #797 ждёт мержа владельца",
-      "files": 10,
-      "bytes": 61713,
-      "hash": "075699cff6d945f99c2db70e4bb5e4fc447b47802adeadabd23a7ba85781c699",
+      "files": 12,
+      "bytes": 62549,
+      "hash": "bae33050a4c915427e59323064a1dce827bcdbea0f400d2de22deecc523d9257",
       "source": "package"
     },
     {
@@ -1163,8 +1163,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 136757,
-      "sha256": "c4d2574d9a60441802361ff43620640d5fe2ca23a3b9bedf7b10ec849b6107a3"
+      "bytes": 137164,
+      "sha256": "385b55be2b432931006909e901d9539d9ab76872524670824d6818af608704da"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -3401,8 +3401,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 149347,
-      "sha256": "cf51f561fd9984e33c11219e1e6e63dc1ac34535c2fd0d743a36d1ddcaf69f57"
+      "bytes": 149729,
+      "sha256": "495c7209a157d8217291ad0005c748c71cef53a7829653675fa2da8c89b10c3c"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -6891,6 +6891,12 @@
       "sha256": "40602fd3a2369fca55d6a440d6031d7c31cc98287dff57d80fb70f951647f020"
     },
     {
+      "path": "docs/sessions/2026-12-24-session-folders-api.md",
+      "type": "docs",
+      "bytes": 3033,
+      "sha256": "c3a854e8aebb7957c9963f26e3cfd1119be3c44f9b7a7272006f6d26eae530db"
+    },
+    {
       "path": "docs/sessions/2026-12-24-session-folders-fix.md",
       "type": "docs",
       "bytes": 4121,
@@ -6899,8 +6905,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 1831,
-      "sha256": "157287581048a6c1d0d02f827de3845523371cb2eea422b0bef1c1b7c39815e8"
+      "bytes": 2023,
+      "sha256": "a03240a4deeab575be35d991eeb5badc509b27c65d5d1983e7557441c3ce789a"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -8545,6 +8551,18 @@
       "type": "tests",
       "bytes": 3316,
       "sha256": "46f9857b0b8b4667cfc1746eacc31c5eb60d33f48990845659a0082367dd308d"
+    },
+    {
+      "path": "infra/dsh-session-folders/api/manifest.json",
+      "type": "config",
+      "bytes": 355,
+      "sha256": "280e07931f68dc1fd20c84e120af06a28fe5697b223632d4744a3770460a7d9e"
+    },
+    {
+      "path": "infra/dsh-session-folders/api/openapi.json",
+      "type": "config",
+      "bytes": 481,
+      "sha256": "d1e5f8e5489ca310081eb8899bee19597c69cded51da8e966ff8eafd102727de"
     },
     {
       "path": "infra/dsh-session-folders/CHANGELOG.md",
