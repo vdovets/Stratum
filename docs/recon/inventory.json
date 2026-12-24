@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T19:22:40.306Z",
-  "commit": "1ac6deff",
+  "generatedAt": "2026-12-24T19:23:20.628Z",
+  "commit": "5eeb4d9f",
   "totals": {
     "files": 2715,
-    "bytes": 25015788,
+    "bytes": 25015860,
     "byType": {
       "docs": 1290,
       "other": 37,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9354698,
+      "docs": 9354770,
       "other": 227610,
       "config": 915509,
       "code": 6139915,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "04032662f825fbc02699bafaeeee6049b7e2eec979b62168c954fc393032c405"
+    "hash": "4a3ba4040451a77418f83c33c96f3bda02ccef6d26adad8e2ae835c4363fd4e6"
   },
   "modules": [
     {
@@ -3587,8 +3587,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 49583,
-      "sha256": "39c3b9839ccc9f4a3f23d20a85fff01a9de1cf8ef62713fe537659eb390400f8"
+      "bytes": 49655,
+      "sha256": "61953e39a31a2d4bb1ed05fe9347dab0497147d8990ac735063ffbb28c47a5db"
     },
     {
       "path": "docs/preflight.md",
