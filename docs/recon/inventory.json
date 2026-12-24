@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T19:19:37.840Z",
-  "commit": "01b3fc16",
+  "generatedAt": "2026-12-24T19:21:23.749Z",
+  "commit": "d994dff0",
   "totals": {
-    "files": 2713,
-    "bytes": 25005021,
+    "files": 2714,
+    "bytes": 25011746,
     "byType": {
-      "docs": 1288,
+      "docs": 1289,
       "other": 37,
       "config": 312,
       "code": 537,
@@ -16,11 +16,11 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9347486,
+      "docs": 9351026,
       "other": 227610,
       "config": 915509,
-      "code": 6137741,
-      "tests": 1919212,
+      "code": 6139915,
+      "tests": 1920223,
       "assets": 5820420,
       "data": 177676,
       "shell": 459367
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "5a33578fcf1b31a9b8cc2747916c26f49121018d6e5fb2c29c286afd5aad3734"
+    "hash": "5a1d97f07c9adc9d2aba30f6cc8a327b57fc9beed0138732059ec07707ce6ce0"
   },
   "modules": [
     {
@@ -6963,6 +6963,12 @@
       "sha256": "fc99b728d42e43b38cd2c5687f209a0dc8f70654e435a069869112667a559f9a"
     },
     {
+      "path": "docs/sessions/2026-12-24-journal-due-slots.md",
+      "type": "docs",
+      "bytes": 3329,
+      "sha256": "9eaf3f21b324e138eefc4339b3bc98c23ee1f2a18636220b2837c805a82688ad"
+    },
+    {
       "path": "docs/sessions/2026-12-24-journal-release-12.md",
       "type": "docs",
       "bytes": 3546,
@@ -7031,8 +7037,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2281,
-      "sha256": "ca416cc5e9ee07e7550ab884bea6cd7190219cb50aa73f68299bf71d81f59a60"
+      "bytes": 2492,
+      "sha256": "092154bd6ee0606b807dccb06c5df490da65c411318e6cea8362d35b195e8d33"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -15281,14 +15287,14 @@
     {
       "path": "scripts/journal-slot-check.mjs",
       "type": "code",
-      "bytes": 21387,
-      "sha256": "df656da25a94498244474f8f34dd6fcf9df9882724260509a3fdcb878c855925"
+      "bytes": 23561,
+      "sha256": "3c80a0f06b18708babac4c2f5b6ebb017f71331e9561b014be2ede3bbd4bd3b2"
     },
     {
       "path": "scripts/journal-slot-check.test.mjs",
       "type": "tests",
-      "bytes": 7246,
-      "sha256": "827ad1fc51a7ac3a525b933d1f408b03042ce4bf07d9e1e4d9eba0789d7ca8fe"
+      "bytes": 8257,
+      "sha256": "f931b7f09f81ba8275c6bb8fc1e82c8db29de66ba6532df6fbac4cd3e5ccfeae"
     },
     {
       "path": "scripts/journal-stage.sh",

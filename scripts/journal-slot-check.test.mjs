@@ -143,6 +143,21 @@ test('checkJournalSlot: успешный ход по расписанию, ст�
   assert.match(res.reason, /не влита/)
 })
 
+test('checkJournalSlot: lookback находит старый пропуск и учитывает state', () => {
+  const dir = mkdtempSync(path.join(tmpdir(), 'slot-check-old-'))
+  const res = checkJournalSlot({ now: new Date('2026-12-15T10:30:00Z'), logText: LOG, sessionsDir: dir, graceMin: 60, days: 2 })
+  assert.equal(res.missed, true)
+  assert.equal(res.slot.date, '2026-12-14')
+  assert.equal(res.slot.time, '00:00')
+  const next = checkJournalSlot({ now: new Date('2026-12-15T10:30:00Z'), logText: LOG, sessionsDir: dir, graceMin: 60, days: 2, skipKeys: ['2026-12-14 00:00', '2026-12-14 12:00'] })
+  assert.equal(next.missed, true)
+  assert.equal(next.slot.date, '2026-12-15')
+  assert.equal(next.slot.time, '12:00')
+  const handled = checkJournalSlot({ now: new Date('2026-12-15T10:30:00Z'), logText: LOG, sessionsDir: dir, graceMin: 60, days: 2, skipKeys: ['2026-12-14 00:00', '2026-12-14 12:00', '2026-12-15 12:00'] })
+  assert.equal(handled.missed, false)
+  assert.equal(handled.handled, true)
+})
+
 test('slotCard: карточка автоматического PR проходит скелет', () => {
   const text = slotCard({ slot: { date: '2026-12-15', time: '12:00' }, reason: '402 QUOTA: битый\nбаланс' })
   assert.match(text, /^branch: docs\/journal-slot-2026-12-15-12$/m)

@@ -56,6 +56,24 @@ export function latestDueSlot(now = new Date(), { graceMin = 60 } = {}) {
   }
 }
 
+/** Все слоты за последние days локальных дней (или только последний при days<=0). */
+export function dueSlots(now = new Date(), { graceMin = 60, days = 0 } = {}) {
+  const nowMs = new Date(now).getTime()
+  if (!Number.isFinite(nowMs)) throw new Error('--now не дата')
+  if (!(days > 0)) return [latestDueSlot(now, { graceMin })]
+  const localDayStartUtc = Math.floor((nowMs + MSK) / 86400000) * 86400000 - MSK
+  const slots = []
+  for (let d = -(days - 1); d <= 0; d++) {
+    for (const hour of [0, 12]) {
+      const start = localDayStartUtc + d * 86400000 + hour * 3600000
+      if (start + graceMin * 60000 > nowMs) continue
+      const local = new Date(start + MSK).toISOString()
+      slots.push({ date: local.slice(0, 10), time: local.slice(11, 16), startMs: start, startUtc: new Date(start).toISOString() })
+    }
+  }
+  return slots.sort((a, b) => a.startMs - b.startMs)
+}
+
 /** Есть ли в editorial-log строка выпуска/пропуска за дату и слот. */
 export function hasSlotRow(logText, date, time) {
   const re = new RegExp(`^\\|\\s*${date}\\s*\\|\\s*${String(time).replace(':', '\\:')}\\s*\\|`, 'm')
@@ -246,34 +264,42 @@ export function formatMissRow(slot, error) {
 }
 
 /** Главная проверка без побочных эффектов. */
-export function checkJournalSlot({ now = new Date(), logText = '', sessionsDir, graceMin = 60 } = {}) {
-  const slot = latestDueSlot(now, { graceMin })
-  const hasRow = hasSlotRow(logText, slot.date, slot.time)
-  if (hasRow) return { slot, hasRow: true, missed: false, error: null, reason: null, row: '' }
-  const outcomes = scanSessionOutcomes(sessionsDir || DEFAULTS.sessionsDir, {
-    sinceMs: slot.startMs - 24 * 3600 * 1000,
-    journalOnly: true,
-  })
-  const error = pickErrorForSlot(outcomes.errors, slot)
-  if (!error && pickDoneForSlot(outcomes.done, slot)) {
+export function checkJournalSlot({ now = new Date(), logText = '', sessionsDir, graceMin = 60, days = 0, skipKeys = [] } = {}) {
+  const slots = dueSlots(now, { graceMin, days })
+  const latest = slots[slots.length - 1]
+  const missing = slots.filter((s) => !hasSlotRow(logText, s.date, s.time))
+  if (!missing.length) return { slot: latest, hasRow: true, missed: false, error: null, reason: null, row: '' }
+  const skip = new Set(skipKeys.map(String))
+  const candidates = missing.filter((s) => !skip.has(`${s.date} ${s.time}`))
+  if (!candidates.length) {
     return {
-      slot,
-      hasRow: false,
-      missed: false,
-      pending: true,
-      error: null,
-      reason: 'ход по расписанию выполнен — строка выпуска ещё не влита в main',
-      row: '',
+      slot: missing[0], hasRow: false, missed: false, handled: true,
+      error: null, reason: 'пропущенные слоты уже обработаны ранее (state)', row: '',
     }
   }
-  return {
-    slot,
-    hasRow: false,
-    missed: true,
-    error,
-    reason: missCause(error),
-    row: formatMissRow(slot, error),
+  let outcomes = null
+  for (const slot of candidates) {
+    if (!outcomes) {
+      outcomes = scanSessionOutcomes(sessionsDir || DEFAULTS.sessionsDir, {
+        sinceMs: candidates[0].startMs - 24 * 3600 * 1000,
+        journalOnly: true,
+      })
+    }
+    const error = pickErrorForSlot(outcomes.errors, slot)
+    if (!error && pickDoneForSlot(outcomes.done, slot)) {
+      return {
+        slot, hasRow: false, missed: false, pending: true, error: null,
+        reason: 'ход по расписанию выполнен — строка выпуска ещё не влита в main', row: '',
+        missedSlots: candidates.map((s) => `${s.date} ${s.time}`),
+      }
+    }
+    return {
+      slot, hasRow: false, missed: true, error, reason: missCause(error),
+      row: formatMissRow(slot, error),
+      missedSlots: candidates.map((s) => `${s.date} ${s.time}`),
+    }
   }
+  return { slot: latest, hasRow: false, missed: false, error: null, reason: null, row: '' }
 }
 
 function run(cmd, args, opts = {}) {
@@ -422,10 +448,16 @@ if (isMain) {
     const stateFile = argOf('state', DEFAULTS.state)
     const notifyFile = argOf('notify', DEFAULTS.notify)
     const dry = flag('dry') || !flag('apply')
+    const days = Number(argOf('lookback-days', 7))
+    if (!Number.isFinite(days) || days < 0) throw new Error('--lookback-days — неотрицательное число')
     const logText = existsSync(logFile) ? readFileSync(logFile, 'utf8') : ''
-    const res = checkJournalSlot({ now, logText, sessionsDir, graceMin })
+    const state = loadState(stateFile)
+    const skipKeys = dry ? [] : Object.entries(state.slots).filter(([, e]) => e && e.pr).map(([k]) => k)
+    const res = checkJournalSlot({ now, logText, sessionsDir, graceMin, days, skipKeys })
     if (!res.missed) {
-      console.log(res.pending
+      console.log(res.handled
+        ? `journal-slot-check: пропуски уже обработаны ранее (state) — слот ${res.slot.date} ${res.slot.time}`
+        : res.pending
         ? `journal-slot-check: слот ${res.slot.date} ${res.slot.time} — ход по расписанию выполнен, строка выпуска ещё не влита в main (ждём PR)`
         : `journal-slot-check: слот ${res.slot.date} ${res.slot.time} — строка в editorial-log есть, норма`)
       process.exit(0)
@@ -434,7 +466,6 @@ if (isMain) {
     console.log(res.row)
     if (dry) process.exit(1)
 
-    const state = loadState(stateFile)
     const key = `${res.slot.date} ${res.slot.time}`
     const entry = state.slots[key] || {}
     let failed = false
