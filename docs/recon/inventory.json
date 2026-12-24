@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T20:48:10.794Z",
-  "commit": "73dad0e8",
+  "generatedAt": "2026-12-24T20:48:47.332Z",
+  "commit": "f05ec958",
   "totals": {
     "files": 2749,
-    "bytes": 25128517,
+    "bytes": 25128192,
     "byType": {
       "docs": 1310,
       "other": 37,
@@ -16,11 +16,11 @@
       "shell": 106
     },
     "typeBytes": {
-      "docs": 9428766,
+      "docs": 9428318,
       "other": 227610,
       "config": 919760,
       "code": 6152285,
-      "tests": 1939514,
+      "tests": 1939637,
       "assets": 5820420,
       "data": 177676,
       "shell": 462486
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "1951757ac4d341b4904630aed5cb36c05032f6b2a543e45047ee79041a5d6126"
+    "hash": "bf3b4f1517ca69a3f21622e707807a3986c9da343ed20d541fc4af3204267c97"
   },
   "modules": [
     {
@@ -7097,14 +7097,14 @@
     {
       "path": "docs/sessions/2026-12-24-portal-sync-selfpage.md",
       "type": "docs",
-      "bytes": 3309,
-      "sha256": "86bc553df595ac5c5f0bd6a85638ba26e0f689988cbaf731de62b703ce57b099"
+      "bytes": 3310,
+      "sha256": "cfd59b8304b6464175eb47c2d3d9980592452c7a18531604f483de54bf41464b"
     },
     {
       "path": "docs/sessions/2026-12-24-recon-report.md",
       "type": "docs",
-      "bytes": 3442,
-      "sha256": "7e70b8a971361d5fdd85e888f0b25e127042d2065b878f333b61ed49d5920a8c"
+      "bytes": 3443,
+      "sha256": "228ea76e42444d85345c5002591992e68bbdf808b94af9dd56ae68d497cad029"
     },
     {
       "path": "docs/sessions/2026-12-24-reglament-autopr.md",
@@ -7163,8 +7163,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2529,
-      "sha256": "aaf0adc4462b950d15f3306e0a02bd3f32399c2a86880ac64a41c88e108b638a"
+      "bytes": 2079,
+      "sha256": "90430ee83aaa757502c172b0174a51c44d028043cd634199ba365d8f389c8101"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -14765,8 +14765,8 @@
     {
       "path": "scripts/deploy-portal-live.test.mjs",
       "type": "tests",
-      "bytes": 871,
-      "sha256": "268369e194c860ff08cdeacfacd91cdf486cdad89655a2c218379f4ca9800610"
+      "bytes": 994,
+      "sha256": "e8a2201e52205a160f7b9b336025ad9efd94d74154c46e4ae095a8937b591d5b"
     },
     {
       "path": "scripts/deploy-school.sh",

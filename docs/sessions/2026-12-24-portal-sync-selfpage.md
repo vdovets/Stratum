@@ -2,9 +2,9 @@
 topic: portal-sync: явный selfPage вместо minLines:0, README и тест без дублей литералов
 branch: fix/portal-sync-selfpage-119
 worktree: .worktrees/portal-sync-selfpage-119
-pr: —
-status: в работе
-state: active
+pr: #1285
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
@@ -28,7 +28,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `node --test scripts/portal-sync.test.mjs` — 21/21; `node scripts/portal-sync.mjs --check`.
 ## Публикация
-нет
+a4d61222
 ## Дифф
 scripts/portal-sync.mjs; scripts/portal-sync.test.mjs; docs/portal/README.md; карточка; снимки.
 ## Долги
