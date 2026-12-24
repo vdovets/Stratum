@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T05:44:58.783Z",
-  "commit": "8d877d21",
+  "generatedAt": "2026-12-24T06:30:17.820Z",
+  "commit": "c0bf1e80",
   "totals": {
-    "files": 2668,
-    "bytes": 24780945,
+    "files": 2670,
+    "bytes": 24787609,
     "byType": {
-      "docs": 1256,
+      "docs": 1258,
       "other": 36,
       "config": 307,
       "code": 535,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9195505,
+      "docs": 9201836,
       "other": 226715,
-      "config": 907873,
+      "config": 908206,
       "code": 6104260,
       "tests": 1896176,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "27b8779156e0c726d398f7a4c5077f69000575561c1093333d064a4cf8207375"
+    "hash": "8884773a20ea1c38e7478e02cc3cf89acfa599c3acafb92d19989185219d6c37"
   },
   "modules": [
     {
@@ -2301,6 +2301,12 @@
       "sha256": "6866807d7d6da33d40feb957b580fdf519cd646d77e93649216023e8e4d59a83"
     },
     {
+      "path": "docs/history/2026-12-24-handoff-next-step.md",
+      "type": "docs",
+      "bytes": 2735,
+      "sha256": "0e919a7c75960890b9edd8d9069a8a2ed55ac511b9ea79f0cb4c75e75f6b64af"
+    },
+    {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
       "type": "docs",
       "bytes": 5356,
@@ -3389,8 +3395,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 146600,
-      "sha256": "18f9d21d5fa5d64cd4f6f965567f8b06fe5de95073908e45f7a809b72f26f20b"
+      "bytes": 146946,
+      "sha256": "1c8656fed39f905bceb6de2e2be8910db3e2c9a2169f92386f29c2caed5e1630"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3551,8 +3557,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 106022,
-      "sha256": "4eae2d0ad0fda9abb085a5c00054127accce8f284a5c8e96556858e7092bca0b"
+      "bytes": 106355,
+      "sha256": "8de0d718a4aacff971ce019f6a19e15f475bb7dfc40281938681c0d00fd315dd"
     },
     {
       "path": "docs/program/README.md",
@@ -6779,8 +6785,8 @@
     {
       "path": "docs/sessions/2026-12-23-handoff-next-step.md",
       "type": "docs",
-      "bytes": 4474,
-      "sha256": "dae0b7a7cc45ce64bbea3be309183d1140f8ed892628187dd340b8f30fea8db6"
+      "bytes": 4518,
+      "sha256": "6544e8d42944b9f3c407a28affa085ea326870daf03aa6bc64887b8d483831b7"
     },
     {
       "path": "docs/sessions/2026-12-23-journal-release-12.md",
@@ -6843,6 +6849,12 @@
       "sha256": "e119c8cc3ed99c65fd0d266d8e7a9b8a0a064db292e8a244c21d8190ae04c8e0"
     },
     {
+      "path": "docs/sessions/2026-12-24-handoff-next-step-close.md",
+      "type": "docs",
+      "bytes": 3440,
+      "sha256": "3f1e623b146213df94f2280a8596111788f4b40c29ad81736cf4aff46ed8727c"
+    },
+    {
       "path": "docs/sessions/2026-12-24-journal-release.md",
       "type": "docs",
       "bytes": 4119,
@@ -6851,8 +6863,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2065,
-      "sha256": "04404513ccb251c564bf9579415a0728db66d1bd6ac2a8cdd6ce97fc63f8b131"
+      "bytes": 1831,
+      "sha256": "157287581048a6c1d0d02f827de3845523371cb2eea422b0bef1c1b7c39815e8"
     },
     {
       "path": "docs/share-sheet-ios.md",
