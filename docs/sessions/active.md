@@ -23,6 +23,4 @@
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
 | DSH 0.3 фаза 0 — снимок, карта кода, инвентарь модификаций, черновик compose | `docs/dsh-phase0-93` | `.worktrees/dsh-phase0-93` | — | в работе | 2026-12-24 |
-| Закрытие live-выкладки session-folders 0.1.2 | `docs/session-folders-012-close-87` | `.worktrees/session-folders-012-close-87` | — | в работе | 2026-12-24 |
-| Пульс портала — идемпотентный upsert долга (без дублей) | `fix/portal-pulse-upsert-88` | `.worktrees/portal-pulse-upsert-88` | — | в работе | 2026-12-24 |
 <!-- sessions:end -->

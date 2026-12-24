@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T16:29:05.510Z",
-  "commit": "a9ecffaf",
+  "generatedAt": "2026-12-24T16:30:41.769Z",
+  "commit": "9575f4fd",
   "totals": {
     "files": 2696,
-    "bytes": 24909986,
+    "bytes": 24909595,
     "byType": {
       "docs": 1277,
       "other": 37,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9295391,
+      "docs": 9295000,
       "other": 227610,
       "config": 913414,
       "code": 6112100,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "3c295d533ebf377cff2cd6c926013e42ef28f0c4a99d2b2828d02bf4da27d1a7"
+    "hash": "0623094b219805b9e338db0cbac891b96f4982e5a01215e417670e11888c216b"
   },
   "modules": [
     {
@@ -6935,14 +6935,14 @@
     {
       "path": "docs/sessions/2026-12-24-portal-pulse-upsert.md",
       "type": "docs",
-      "bytes": 3298,
-      "sha256": "d8efadfe1a46dc167f2b55b01140b92f3743502a5c796fb10ba42d58f39c1245"
+      "bytes": 3299,
+      "sha256": "e3f2cb82441723294448ab49bf059d83e3ef13a8174ecdacb8bd4a849a935973"
     },
     {
       "path": "docs/sessions/2026-12-24-session-folders-012-close.md",
       "type": "docs",
-      "bytes": 3627,
-      "sha256": "516e3e150c8b915f5711b4e2d12261bc96d3ea888104672fb5334d0b22da9dec"
+      "bytes": 3626,
+      "sha256": "87d4c43365cc61ba6c5c8085870292ed2e3298cb97b879b187b5e124a375c6cc"
     },
     {
       "path": "docs/sessions/2026-12-24-session-folders-api-close.md",
@@ -6965,8 +6965,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2441,
-      "sha256": "936d7024a7ba6a80806fb9d48052e7e46aba9d9ce304a6ea8178b59bf04a4dd6"
+      "bytes": 2050,
+      "sha256": "38ebeaff4487850d2e8fb8b3bc13c546f33b7bcc08f637639e34e2cf12c123f8"
     },
     {
       "path": "docs/share-sheet-ios.md",
