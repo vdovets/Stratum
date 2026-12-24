@@ -2,9 +2,9 @@
 topic: gh-pr --update: авторазрешение конфликта сгенерированных снимков при rebase
 branch: fix/gh-pr-snapshot-conflict-100
 worktree: .worktrees/gh-pr-snapshot-conflict-100
-pr: —
-status: в работе
-state: active
+pr: #1265
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
@@ -27,7 +27,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `node --check scripts/gh-pr.mjs`; `node --test scripts/gh-pr.test.mjs` (27/27).
 ## Публикация
-нет
+00cbedb3
 ## Дифф
 scripts/gh-pr.mjs; scripts/gh-pr.test.mjs; карточка; закрытие карточек voice-notes и reglament-autopr (влиты ранее).
 ## Долги

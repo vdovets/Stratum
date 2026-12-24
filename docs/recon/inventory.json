@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T19:21:23.749Z",
-  "commit": "d994dff0",
+  "generatedAt": "2026-12-24T19:21:31.983Z",
+  "commit": "4f8a1000",
   "totals": {
     "files": 2714,
-    "bytes": 25011746,
+    "bytes": 25011293,
     "byType": {
       "docs": 1289,
       "other": 37,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9351026,
+      "docs": 9350573,
       "other": 227610,
       "config": 915509,
       "code": 6139915,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "5a1d97f07c9adc9d2aba30f6cc8a327b57fc9beed0138732059ec07707ce6ce0"
+    "hash": "afa3321e0be8a7a0d4b8e74ed7831c3407f5c7a9364b01dd78a7aa7ad9cfe3f3"
   },
   "modules": [
     {
@@ -6953,8 +6953,8 @@
     {
       "path": "docs/sessions/2026-12-24-gh-pr-snapshot-conflict.md",
       "type": "docs",
-      "bytes": 3522,
-      "sha256": "112ff2d485692becdf45a8565c1a209baa286aa161adad54b74178af395012c3"
+      "bytes": 3523,
+      "sha256": "e4e611a7e0cc4bada3df09e01b2d382435f7a210ec5cf4dae9dbf037fefc9185"
     },
     {
       "path": "docs/sessions/2026-12-24-handoff-next-step-close.md",
@@ -6965,8 +6965,8 @@
     {
       "path": "docs/sessions/2026-12-24-journal-due-slots.md",
       "type": "docs",
-      "bytes": 3329,
-      "sha256": "9eaf3f21b324e138eefc4339b3bc98c23ee1f2a18636220b2837c805a82688ad"
+      "bytes": 3330,
+      "sha256": "3dcbc5c97c19270c7c807cf29a3b89833bf5b7d426b3d7977004f4ea54253211"
     },
     {
       "path": "docs/sessions/2026-12-24-journal-release-12.md",
@@ -7037,8 +7037,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2492,
-      "sha256": "092154bd6ee0606b807dccb06c5df490da65c411318e6cea8362d35b195e8d33"
+      "bytes": 2037,
+      "sha256": "327e80a294b59facec85592679851434566d13d855cbd2f66a1bb9091933ea2d"
     },
     {
       "path": "docs/share-sheet-ios.md",
