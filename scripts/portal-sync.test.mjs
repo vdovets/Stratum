@@ -152,25 +152,28 @@ test('rename старого файла docs/portal не теряется', () =>
 test('карта знаний: скрипт требует обновления карты, сама карта считается страницей knowledge.html', () => {
   const area = AREAS.find((a) => a.name === 'карта знаний')
   assert.ok(area, 'область «карта знаний» есть в AREAS')
-  assert.deepEqual(area.paths, ['docs/knowledge-map.md', 'scripts/knowledge-map.mjs'])
-  assert.deepEqual(area.pages, ['docs/knowledge-map.md'], 'knowledge.html собирается из карты — отдельного md у страницы нет')
+  assert.equal(area.selfPage, true, 'особый случай — явный selfPage, а не minLines:0')
+  assert.ok(area.paths.some((p) => p.startsWith('scripts/')), 'в области есть скрипт-генератор')
+  assert.ok(area.pages.every((p) => area.paths.includes(p)), 'страница карты входит в пути области')
+  const scriptFile = area.paths.find((p) => p.startsWith('scripts/'))
+  const mapFile = area.pages[0]
 
-  const scriptOnly = checkPortal({ files: ['scripts/knowledge-map.mjs'] })
+  const scriptOnly = checkPortal({ files: [scriptFile] })
   assert.equal(scriptOnly.ok, false, 'правка скрипта без карты — отказ')
   assert.deepEqual(scriptOnly.areas.map((a) => a.name), ['карта знаний'])
 
-  const mapOnly = checkPortal({ files: ['docs/knowledge-map.md'] })
+  const mapOnly = checkPortal({ files: [mapFile] })
   assert.equal(mapOnly.ok, true, 'docs-PR только с картой не ломается')
   assert.match(mapOnly.reason, /страницы обновлены: карта знаний/)
 
   const together = checkPortal({
-    files: ['scripts/knowledge-map.mjs', 'docs/knowledge-map.md'],
-    stats: { 'docs/knowledge-map.md': { added: 1 } },
+    files: [scriptFile, mapFile],
+    stats: { [mapFile]: { added: 1 } },
   })
   assert.equal(together.ok, true)
   const shallow = checkPortal({
-    files: ['scripts/knowledge-map.mjs', 'docs/knowledge-map.md'],
-    stats: { 'docs/knowledge-map.md': { added: 0 } },
+    files: [scriptFile, mapFile],
+    stats: { [mapFile]: { added: 0 } },
   })
   assert.equal(shallow.ok, true, 'карта — сама страница: удаление строки не ложно-красное')
 })

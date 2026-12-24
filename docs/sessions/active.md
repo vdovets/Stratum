@@ -22,6 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| append-only пополнение ledger скриптом с flock, бэкапом и защитой от дублей | `fix/duty-append-118` | `.worktrees/duty-append-118` | — | в работе | 2026-12-24 |
-| общий helper для генераторов блоков tools.md (маркеры, esc, CLI) | `fix/portal-block-helper-117` | `.worktrees/portal-block-117` | — | в работе | 2026-12-24 |
+| portal-sync: явный selfPage вместо minLines:0, README и тест без дублей литералов | `fix/portal-sync-selfpage-119` | `.worktrees/portal-sync-selfpage-119` | — | в работе | 2026-12-24 |
 <!-- sessions:end -->

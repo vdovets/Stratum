@@ -2,9 +2,9 @@
 topic: общий helper для генераторов блоков tools.md (маркеры, esc, CLI)
 branch: fix/portal-block-helper-117
 worktree: .worktrees/portal-block-117
-pr: —
-status: в работе
-state: active
+pr: #1283
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
@@ -28,7 +28,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `node --test scripts/tools-map.test.mjs scripts/admin-scripts-catalog.test.mjs scripts/portal-block.test.mjs` — 11/11; `node scripts/tools-map.mjs --check`; `node scripts/admin-scripts-catalog.mjs --check`.
 ## Публикация
-нет
+1bb15584
 ## Дифф
 scripts/lib/portal-block.mjs; scripts/portal-block.test.mjs; scripts/tools-map.mjs; scripts/admin-scripts-catalog.mjs; карточка; снимки.
 ## Долги

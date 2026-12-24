@@ -216,6 +216,7 @@
 - Обход: `--allow-no-portal="причина"`, причина обязана быть в теле PR; `gh-pr.mjs`
   дописывает маркер `portal-bypass: …`, который читает CI — как у гейта стражей.
 - В CI это job `portal` (job `plugins-ci.yml`); в `gh-pr.mjs` — тот же гейт до создания PR.
+- Для страницы-генератора (`docs/knowledge-map.md`, область «карта знаний») изменение скрипта требует обновления самой производной карты — она и есть страница; отдельного md у неё нет (`selfPage: true` в `scripts/portal-sync.mjs`).
 - Локально без python: `node scripts/portal-lint.mjs` — источники на месте, разделы и схема целы.
 - Смысл: `node scripts/portal-meaning.mjs --page docs/portal/<страница>.md` — советчик
   на локальной Ollama (bge-m3): ближайшие фрагменты портала к диффу и вердикт
