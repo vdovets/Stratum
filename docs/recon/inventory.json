@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T20:39:55.684Z",
-  "commit": "4567b489",
+  "generatedAt": "2026-12-24T20:44:18.845Z",
+  "commit": "a4d61222",
   "totals": {
-    "files": 2747,
-    "bytes": 25115780,
+    "files": 2748,
+    "bytes": 25120520,
     "byType": {
-      "docs": 1308,
+      "docs": 1309,
       "other": 37,
       "config": 314,
       "code": 539,
@@ -16,9 +16,9 @@
       "shell": 106
     },
     "typeBytes": {
-      "docs": 9420428,
+      "docs": 9424600,
       "other": 227610,
-      "config": 919192,
+      "config": 919760,
       "code": 6148999,
       "tests": 1938980,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "ecc5817f85a86b66478570c5b23a76777778c4595cb240171848717db3f086f5"
+    "hash": "2ca75abe069090160f9bec3280fab4974e763e1b779e35442a3ef71ce33c1b50"
   },
   "modules": [
     {
@@ -3875,8 +3875,8 @@
     {
       "path": "docs/recon/last-run.json",
       "type": "config",
-      "bytes": 1363,
-      "sha256": "4cab938bf52bd4e897db7f45347eb999090724dd3110b40910fc5f217e51af07"
+      "bytes": 1931,
+      "sha256": "52430d5e237f1d064f774a957e06a143e08a21514625f92275c32a9023b8ba23"
     },
     {
       "path": "docs/recon/loop/CHARTER.md",
@@ -3953,8 +3953,8 @@
     {
       "path": "docs/recon/run-report.md",
       "type": "docs",
-      "bytes": 1425,
-      "sha256": "45b97b39068cbb13d9360ac22f0929f2b0e7e28cde5940996f84281119c0354f"
+      "bytes": 1943,
+      "sha256": "940298669150e0745d8803093b867447ff9b7a7ef0cccf8c84dc88666c1b5559"
     },
     {
       "path": "docs/reconnect.md",
@@ -7095,6 +7095,12 @@
       "sha256": "86bc553df595ac5c5f0bd6a85638ba26e0f689988cbaf731de62b703ce57b099"
     },
     {
+      "path": "docs/sessions/2026-12-24-recon-report.md",
+      "type": "docs",
+      "bytes": 3434,
+      "sha256": "0663b56c2a84217cc4291e1efa23635f95525bd1a947fd48dfe364f42607a4b2"
+    },
+    {
       "path": "docs/sessions/2026-12-24-reglament-autopr.md",
       "type": "docs",
       "bytes": 3779,
@@ -7151,8 +7157,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2061,
-      "sha256": "0ccd4f66b9d370e99ed8bbbfd6ee870179195f162d07fca58956e90bd976a5a2"
+      "bytes": 2281,
+      "sha256": "81b610311d299cdc51bae87b159a914b743dd9d296da71ce965003c9febb9db6"
     },
     {
       "path": "docs/share-sheet-ios.md",
