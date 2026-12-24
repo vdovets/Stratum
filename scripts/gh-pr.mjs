@@ -617,6 +617,28 @@ function refreshSnapshotsAfterRebase() {
   }
   return true
 }
+const SNAPSHOT_FILES = new Set(SNAPSHOT_STEPS.flatMap((step) => step.files))
+/** Разрешить конфликт rebase только на сгенерированных снимках: взять базу и пересобрать после rebase. */
+function rebaseSnapshotConflict(initialFiles) {
+  let files = initialFiles
+  for (let i = 0; i < 10; i++) {
+    if (!files.length) return true
+    if (!files.every((file) => SNAPSHOT_FILES.has(file))) return false
+    for (const file of files) {
+      try { gitRaw('-C', root, 'checkout', '--ours', '--', file) } catch { try { gitRaw('-C', root, 'rm', '-f', '--', file) } catch { /* нет файла */ } }
+      try { gitRaw('-C', root, 'add', '--', file) } catch { /* нет файла */ }
+    }
+    try {
+      execFileSync('git', ['-C', root, 'rebase', '--continue'], { env: { ...process.env, GIT_EDITOR: 'true' }, stdio: ['ignore', 'pipe', 'pipe'] })
+    } catch (error) {
+      const next = conflictedFiles()
+      if (next.length) { files = next; continue }
+      return false
+    }
+    files = conflictedFiles()
+  }
+  return !files.length
+}
 function rebaseOnBase(prState = null) {
   console.log('== update: ' + branch + ' на ' + base)
   try {
@@ -645,13 +667,17 @@ function rebaseOnBase(prState = null) {
   } catch (error) {
     const files = conflictedFiles()
     const detail = String(error.stdout || '') + String(error.stderr || '')
-    try { gitRaw('rebase', '--abort') } catch { /* уже не в rebase */ }
-    console.error('конфликт rebase — ничего не запушено и не смержено; файлы:')
-    for (const file of files.length ? files : ['(файлы не удалось получить — см. вывод git)']) {
-      console.error('   ' + file)
+    if (files.length && files.every((file) => SNAPSHOT_FILES.has(file)) && rebaseSnapshotConflict(files)) {
+      console.log('   конфликт снимков после rebase разрешён: ' + files.join(', '))
+    } else {
+      try { gitRaw('rebase', '--abort') } catch { /* уже не в rebase */ }
+      console.error('конфликт rebase — ничего не запушено и не смержено; файлы:')
+      for (const file of files.length ? files : ['(файлы не удалось получить — см. вывод git)']) {
+        console.error('   ' + file)
+      }
+      if (detail.trim()) console.error(detail.trim().split('\n').slice(-8).join('\n'))
+      process.exit(1)
     }
-    if (detail.trim()) console.error(detail.trim().split('\n').slice(-8).join('\n'))
-    process.exit(1)
   }
   if (git('rev-parse', 'HEAD') === headBefore) {
     console.log('   rebase не изменил голову — push не нужен')
