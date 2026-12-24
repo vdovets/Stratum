@@ -1,21 +1,25 @@
 {
-  "ranAt": "2026-12-13T07:00:49.970Z",
-  "registryObjects": 289,
+  "ranAt": "2026-12-24T20:43:43.065Z",
+  "registryObjects": 358,
   "live": {
-    "stacks": 20,
-    "containers": 37,
-    "domains": 22,
-    "certs": 19,
+    "stacks": 22,
+    "containers": 43,
+    "domains": 23,
+    "certs": 20,
     "timers": 0,
-    "volumes": 15,
-    "networks": 7,
-    "botVersion": "1.23.4",
+    "volumes": 19,
+    "networks": 8,
+    "botVersion": "1.33.6",
     "kuma": {
-      "monitors": 26,
+      "monitors": 30,
       "source": "db"
     }
   },
   "gaps": [
+    {
+      "kind": "стек",
+      "name": "stratum-mcp"
+    },
     {
       "kind": "стек",
       "name": "ingress"
@@ -25,15 +29,35 @@
       "name": "npm-22"
     },
     {
+      "kind": "сертификат",
+      "name": "npm-23"
+    },
+    {
       "kind": "том",
       "name": "ollama_ollama-models"
     },
     {
       "kind": "сеть",
       "name": "ollama_default"
+    },
+    {
+      "kind": "сеть",
+      "name": "x-ui_xui_net"
+    },
+    {
+      "kind": "версия",
+      "name": "бот 1.33.6 в проде, 1.33.7 в git"
     }
   ],
   "ghosts": [
+    {
+      "id": "ST-16",
+      "name": "stratum-mcp"
+    },
+    {
+      "id": "ST-24",
+      "name": "xrdp"
+    },
     {
       "id": "DM-17",
       "name": "onestratum.com"
@@ -77,7 +101,15 @@
     {
       "id": "DM-33",
       "name": "bot.spiral.stratum.is"
+    },
+    {
+      "id": "DM-36",
+      "name": "vpn.offlinenet.io"
+    },
+    {
+      "id": "DM-37",
+      "name": "desktop.offlinenet.io"
     }
   ],
-  "total": 83
+  "total": 92
 }
