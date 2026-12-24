@@ -1688,6 +1688,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/journal-slot-timer-tz.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/journal-stage.sh",
       "kind": "bash",
       "group": "скрипт",

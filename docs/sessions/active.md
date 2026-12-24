@@ -22,5 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| plane-reconcile reportText: строка вычета совпавших по названию (как в алерте) | `fix/plane-report-subtraction-109` | `.worktrees/plane-report-sub-109` | — | в работе | 2026-12-24 |
+| journal-slot-check.timer: расписание 01:15/13:15 МСК (Europe/Moscow) | `fix/journal-slot-timer-tz-108` | `.worktrees/journal-slot-timer-tz-108` | — | в работе | 2026-12-24 |
 <!-- sessions:end -->
