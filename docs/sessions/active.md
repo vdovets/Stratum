@@ -22,5 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| plane-reconcile reportText: строка вычета совпавших по названию (как в алерте) | `fix/plane-report-subtraction-109` | `.worktrees/plane-report-sub-109` | — | в работе | 2026-12-24 |
+| circle-metric: свод с двоеточием узнаётся, нераспознанные разделы считаются | `fix/circle-metric-summary-113` | `.worktrees/circle-metric-summary-113` | — | в работе | 2026-12-24 |
 <!-- sessions:end -->

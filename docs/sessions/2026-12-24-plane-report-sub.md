@@ -2,9 +2,9 @@
 topic: plane-reconcile reportText: строка вычета совпавших по названию (как в алерте)
 branch: fix/plane-report-subtraction-109
 worktree: .worktrees/plane-report-sub-109
-pr: —
-status: в работе
-state: active
+pr: #1274
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
@@ -27,7 +27,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `node --test scripts/plane-reconcile.test.mjs` (11/11).
 ## Публикация
-нет
+83515048
 ## Дифф
 scripts/plane-reconcile.mjs; scripts/plane-reconcile.test.mjs; карточка; закрытие карточек session-card-plan и plane-alert-name (влиты ранее).
 ## Долги
