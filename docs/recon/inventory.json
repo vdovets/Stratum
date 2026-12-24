@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T20:16:42.311Z",
-  "commit": "32397b5d",
+  "generatedAt": "2026-12-24T20:18:56.040Z",
+  "commit": "02ac6ea6",
   "totals": {
-    "files": 2736,
-    "bytes": 25076726,
+    "files": 2737,
+    "bytes": 25080494,
     "byType": {
-      "docs": 1301,
+      "docs": 1302,
       "other": 37,
       "config": 314,
       "code": 537,
@@ -16,9 +16,9 @@
       "shell": 106
     },
     "typeBytes": {
-      "docs": 9395673,
+      "docs": 9399106,
       "other": 227610,
-      "config": 917742,
+      "config": 918077,
       "code": 6143159,
       "tests": 1931971,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "aad3f00e8f902b8fd8bdf4cae5f7f06d3665f34df1c36b5fe3fce733a3c176a1"
+    "hash": "0f1e7e3e0dcb70b116ed4189306360daeba72d6392714b6c783e8f8b5e9f9b12"
   },
   "modules": [
     {
@@ -689,8 +689,8 @@
     {
       "path": ".github/workflows/plugins-ci.yml",
       "type": "config",
-      "bytes": 20330,
-      "sha256": "ca139b1f089e451cbbb8a2e7c8b3f5f2ead4eace58bf7056ea914e4d06978f3e"
+      "bytes": 20665,
+      "sha256": "e52a382e85ec2a6fd8cccc3aec483f8af231bd61ce6c6f12e505ba3b68c631b6"
     },
     {
       "path": ".github/workflows/portal-ci.yml",
@@ -6957,6 +6957,12 @@
       "sha256": "1b411de30915b9f9a1147d7f40c7196ed2adf513c8d2885e68b55b8326d24e52"
     },
     {
+      "path": "docs/sessions/2026-12-24-docs-structure-ci.md",
+      "type": "docs",
+      "bytes": 3510,
+      "sha256": "c6afe0687fb17168e5f86dea69e0318499560d5af7762323daeb504735d65b46"
+    },
+    {
       "path": "docs/sessions/2026-12-24-dsh-phase0.md",
       "type": "docs",
       "bytes": 4228,
@@ -7061,8 +7067,8 @@
     {
       "path": "docs/sessions/2026-12-24-reglament-preflight-bypass.md",
       "type": "docs",
-      "bytes": 5541,
-      "sha256": "58395af145298321528ff41149a60dbcfac017cf94d6ec489fe4c627ceee2945"
+      "bytes": 5542,
+      "sha256": "acbc5b73353e9dd06af4a8adcd6996ed8e54e66b4f223cf9fcf79afc4634bf26"
     },
     {
       "path": "docs/sessions/2026-12-24-session-card-plan.md",
@@ -7109,8 +7115,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2116,
-      "sha256": "26259c7d33ded6e1b5ff6c9cad77e2ba4af9629234f1e46e7a9bbb5fb5b50153"
+      "bytes": 2038,
+      "sha256": "4e16629fabfb394000b2ff686f46e0d78c56ec6fedba8af61d6411129c7e413a"
     },
     {
       "path": "docs/share-sheet-ios.md",

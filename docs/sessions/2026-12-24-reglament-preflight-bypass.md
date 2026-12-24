@@ -2,9 +2,9 @@
 topic: автоматические PR регламента: обход preflight с причиной (нет DSH-сессии) и свежая ветка слота
 branch: fix/reglament-preflight-branch-115
 worktree: .worktrees/reglament-preflight-branch-115
-pr: —
-status: в работе
-state: active
+pr: #1278
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
@@ -29,7 +29,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `node --test scripts/journal-slot-check.test.mjs scripts/journal-slot-reuse.test.mjs scripts/reglament-preflight-bypass.test.mjs scripts/debt-sweep.test.mjs scripts/portal-pulse.test.mjs scripts/analytics-refresh-run.test.mjs` — 28/28; `node --test scripts/journal-slot-reuse.test.mjs` — 1/1.
 ## Публикация
-нет
+a564ac19
 ## Дифф
 scripts/journal-slot-check.mjs; scripts/journal-slot-reuse.test.mjs; scripts/reglament-preflight-bypass.test.mjs; scripts/analytics-refresh-run.sh; scripts/journal-polygon-run.sh; scripts/debt-sweep.mjs; scripts/portal-pulse.mjs; карточка; закрытие карточки analytics-uptime (влита).
 ## Долги
