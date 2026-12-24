@@ -22,5 +22,6 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| Пульс портала — идемпотентный upsert долга (без дублей) | `fix/portal-pulse-upsert-88` | `.worktrees/portal-pulse-upsert-88` | — | в работе | 2026-12-24 |
 | session-folders 0.1.2 — контракт version и порядок program.mjs next | `fix/api-v1-version-next-82` | `.worktrees/api-v1-version-next-82` | #1255 | ждёт ревью | 2026-12-24 |
 <!-- sessions:end -->

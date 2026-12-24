@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T15:21:07.422Z",
-  "commit": "77a8fa4b",
+  "generatedAt": "2026-12-24T16:00:06.539Z",
+  "commit": "b827dc12",
   "totals": {
-    "files": 2686,
-    "bytes": 24861345,
+    "files": 2687,
+    "bytes": 24868812,
     "byType": {
-      "docs": 1269,
+      "docs": 1270,
       "other": 36,
       "config": 309,
       "code": 535,
@@ -16,11 +16,11 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9253145,
+      "docs": 9256650,
       "other": 226715,
       "config": 911876,
-      "code": 6110513,
-      "tests": 1905888,
+      "code": 6112100,
+      "tests": 1908263,
       "assets": 5820420,
       "data": 175024,
       "shell": 457764
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "635b35f18a445ccfe6fc00e4575ae658109f32f024a105574d893cf519998249"
+    "hash": "ff639c97a46b1adee75746a87d0ad3bd12373941ed137acb9f8ead170edbba88"
   },
   "modules": [
     {
@@ -6897,6 +6897,12 @@
       "sha256": "40602fd3a2369fca55d6a440d6031d7c31cc98287dff57d80fb70f951647f020"
     },
     {
+      "path": "docs/sessions/2026-12-24-portal-pulse-upsert.md",
+      "type": "docs",
+      "bytes": 3298,
+      "sha256": "d8efadfe1a46dc167f2b55b01140b92f3743502a5c796fb10ba42d58f39c1245"
+    },
+    {
       "path": "docs/sessions/2026-12-24-session-folders-api-close.md",
       "type": "docs",
       "bytes": 3536,
@@ -6917,8 +6923,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2033,
-      "sha256": "59f1783911002bf42a43dd71f3f853b0bf82f8aaa10890aa6647d7811407e62c"
+      "bytes": 2240,
+      "sha256": "10fd788633eb86e7bc401d56fca1be06e03cefce6e30f2fbcacb7c58fa80d2f6"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -15845,14 +15851,14 @@
     {
       "path": "scripts/portal-pulse.mjs",
       "type": "code",
-      "bytes": 8429,
-      "sha256": "6cc3c8f1ad23df9fcf9d34ffc4f715dcbb64d96b82cdbb6f7ce2ea46a9e44b0a"
+      "bytes": 10016,
+      "sha256": "a182ca9666f1ee93f5f7a94bde073e55622052b9ad96e8b3802efb2348ffe456"
     },
     {
       "path": "scripts/portal-pulse.test.mjs",
       "type": "tests",
-      "bytes": 875,
-      "sha256": "3d209269a0f3d4b37c92e2843d491698a032781b3e18fabf249862fb78cb6e18"
+      "bytes": 3250,
+      "sha256": "1d6f33f2dc78ad9746b3e3aa000595c770d839655a48fe6ba65e11637913a7cd"
     },
     {
       "path": "scripts/portal-sync.mjs",
