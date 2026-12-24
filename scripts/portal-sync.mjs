@@ -51,7 +51,7 @@ export const AREAS = [
     // иначе тест покрытия скажет, что он ничей (урок 13.12).
     name: 'плагины и приёмник',
     paths: [
-      'infra/approval-explain/', 'infra/approvals-plugin/', 'infra/command-dictionary/', 'infra/dsh/', 'infra/dsh-ai-proxy/', 'infra/dsh-control/', 'infra/school/',
+      'infra/approval-explain/', 'infra/approvals-plugin/', 'infra/command-dictionary/', 'infra/dsh/', 'infra/dsh-ai-proxy/', 'infra/dsh-next/', 'infra/dsh-control/', 'infra/school/',
       'infra/dsh-laptop/', 'infra/dsh-laptop-mcp/', 'infra/laptop-proxy/', 'infra/laptop-bridge/',
       'infra/dsh-memory-local/', 'infra/dsh-plane-mcp/', 'infra/dsh-push/', 'infra/dsh-pwa/', 'infra/dsh-reconnect/',
       'infra/dsh-registry/', 'infra/dsh-session-folders/',

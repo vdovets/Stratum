@@ -1,0 +1,45 @@
+# Черновик нового стека DSH 0.3.x на отдельном томе (фаза 0). НЕ применять без «да» на фазу 1.
+# Отдельно от прода: container_name с суффиксом -next, отдельный том /opt/stacks/dsh-next/home,
+# порты наружу не публикуются (доступ — через NPM/поддомен spiral.offlinenet.io после решения владельца).
+name: dsh-next
+services:
+  memory-index-next:
+    image: stratum/dsh-next:0.3.0-rc.4
+    container_name: memory-index-next
+    restart: unless-stopped
+    entrypoint: ["sleep", "infinity"]
+    mem_limit: 1g
+    memswap_limit: 1536m
+    cpus: 3
+    pids_limit: 1024
+    volumes:
+      - /srv/stratum/volume:/workspace
+    working_dir: /workspace
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - proxy_net
+
+  dsh-next:
+    image: stratum/dsh-next:0.3.0-rc.4
+    container_name: dsh-next
+    restart: unless-stopped
+    mem_limit: 6g
+    environment:
+      DSH_HOME: /root/.dsh
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      NODE_OPTIONS: "--max-old-space-size=4096"
+    volumes:
+      - /opt/stacks/dsh-next/home:/root/.dsh
+      - /srv/stratum/volume:/workspace
+      - /opt/stacks/dsh-next/secrets:/run/secrets:ro
+      - /opt/stacks/dsh-next/web-entrypoint.sh:/usr/local/bin/web-entrypoint.sh:ro
+    working_dir: /workspace
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - proxy_net
+
+networks:
+  proxy_net:
+    external: true
