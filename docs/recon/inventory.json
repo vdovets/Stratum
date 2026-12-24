@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T20:06:36.447Z",
-  "commit": "e276e4f4",
+  "generatedAt": "2026-12-24T20:11:23.662Z",
+  "commit": "597218a6",
   "totals": {
-    "files": 2727,
-    "bytes": 25051912,
+    "files": 2732,
+    "bytes": 25060535,
     "byType": {
-      "docs": 1298,
+      "docs": 1299,
       "other": 37,
-      "config": 312,
+      "config": 314,
       "code": 537,
-      "tests": 338,
+      "tests": 339,
       "assets": 98,
       "data": 2,
-      "shell": 105
+      "shell": 106
     },
     "typeBytes": {
-      "docs": 9381516,
+      "docs": 9385538,
       "other": 227610,
-      "config": 916408,
+      "config": 917268,
       "code": 6141777,
-      "tests": 1927131,
+      "tests": 1928061,
       "assets": 5820420,
       "data": 177676,
-      "shell": 459374
+      "shell": 462185
     },
     "modules": 41,
     "codeModules": 32,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "fdec87b111c61b9d33e6ed965e38cc7ed1d14c684e04d23df939df6fcee4701b"
+    "hash": "68565fd7332527b943b8250da062e725ac17e4d1ffd32435d116cd2a02670079"
   },
   "modules": [
     {
@@ -731,8 +731,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 37331,
-      "sha256": "88a8238545bfdc37e6757e42a09eabcb9a3e97bf6d2c7175bc9b0595349ff78b"
+      "bytes": 37169,
+      "sha256": "c625adf11f9032a6b4fd893ebe7197131576c4313ba4878b473da2d0ff140fd9"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -851,8 +851,8 @@
     {
       "path": "docs/backup-checks.md",
       "type": "docs",
-      "bytes": 31762,
-      "sha256": "16ee2963242c1bed7eeb80dfae706d2ec8949009dcd72ca1feb95e8b0ab445b5"
+      "bytes": 32567,
+      "sha256": "61b28934af7b037974e1bee600e9d68986bd0ba064ea4787f0b59560d45648eb"
     },
     {
       "path": "docs/bitrix24-crm.md",
@@ -3587,8 +3587,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 49655,
-      "sha256": "61953e39a31a2d4bb1ed05fe9347dab0497147d8990ac735063ffbb28c47a5db"
+      "bytes": 49493,
+      "sha256": "90872842f5f9fc0f62efeafca6a041484ad80a7eb38f7fc5fe1939fd064b9545"
     },
     {
       "path": "docs/preflight.md",
@@ -4205,8 +4205,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 119654,
-      "sha256": "0940f4e7df680f94bf7f80ecbb1e020d3c1ce84af3d11fc32f1084932d834d24"
+      "bytes": 120109,
+      "sha256": "fdcba9673b3d45b6e4f4073a67c82f5cc4f30c74bb3f4020a710ea33c347546f"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -7011,6 +7011,12 @@
       "sha256": "9e5cc2dc822c488948aa2b1be91ea3457dfe0ec9419d10e706dbb690e8335b75"
     },
     {
+      "path": "docs/sessions/2026-12-24-offsite-verify-timer.md",
+      "type": "docs",
+      "bytes": 3541,
+      "sha256": "98dbf8321cffe3ffc9e993e3a1dfea81239bee2fe4c7700c6fe0ffea3d4f252d"
+    },
+    {
       "path": "docs/sessions/2026-12-24-plane-alert-name.md",
       "type": "docs",
       "bytes": 3205,
@@ -7693,6 +7699,18 @@
       "type": "shell",
       "bytes": 7074,
       "sha256": "59df834aa8b7a2cd87885daebda5f1a0a9827befdb1bd642e851870545f00c12"
+    },
+    {
+      "path": "infra/backup/stratum-offsite-verify.service",
+      "type": "config",
+      "bytes": 183,
+      "sha256": "06d763a66975e1ccdbec5566415f28aded610c4e508c37d2694d9c332e1198b5"
+    },
+    {
+      "path": "infra/backup/stratum-offsite-verify.timer",
+      "type": "config",
+      "bytes": 222,
+      "sha256": "558e06d0270d955695f408418117800fb628ba9ea759bd2707e3d4ca33d03b4e"
     },
     {
       "path": "infra/backup/stratum-offsite.py",
@@ -15261,6 +15279,12 @@
       "sha256": "9832b9ef98661b74cb72cbb3eacdd9525322728b6be6d39e3c8e9d4efa640eaf"
     },
     {
+      "path": "scripts/install-offsite-verify-timer.sh",
+      "type": "shell",
+      "bytes": 2811,
+      "sha256": "5374db04ce54e59c4ab0e53ba686e574dc6519781c39860d1ebccdb28b439951"
+    },
+    {
       "path": "scripts/install-plane-data-backup.sh",
       "type": "shell",
       "bytes": 6907,
@@ -15823,6 +15847,12 @@
       "type": "tests",
       "bytes": 12709,
       "sha256": "4fad8e3e4e4b8fbfe47867b91042eba926e105d05024d46ba9614f555f6f511c"
+    },
+    {
+      "path": "scripts/offsite-verify-timer.test.mjs",
+      "type": "tests",
+      "bytes": 930,
+      "sha256": "d9d2402c6011a3e6edad381da62a4b686bc838c5133b15cde304c2f44eced635"
     },
     {
       "path": "scripts/one-gate.mjs",

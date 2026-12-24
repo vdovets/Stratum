@@ -1565,6 +1565,13 @@
       ]
     },
     {
+      "path": "scripts/install-offsite-verify-timer.sh",
+      "kind": "bash",
+      "group": "страж",
+      "desc": "Установка квартальной проверки внешней копии (stratum-offsite.py --verify) на хост.",
+      "switchIds": []
+    },
+    {
       "path": "scripts/install-plane-data-backup.sh",
       "kind": "bash",
       "group": "скрипт",
@@ -2221,6 +2228,13 @@
     },
     {
       "path": "scripts/npm-upstream-keepalive.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/offsite-verify-timer.test.mjs",
       "kind": "node",
       "group": "тест",
       "desc": "тест",
