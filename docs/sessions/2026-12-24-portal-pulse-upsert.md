@@ -2,9 +2,9 @@
 topic: Пульс портала — идемпотентный upsert долга (без дублей)
 branch: fix/portal-pulse-upsert-88
 worktree: .worktrees/portal-pulse-upsert-88
-pr: —
-status: в работе
-state: active
+pr: #1257
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
@@ -29,7 +29,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `node --test scripts/portal-pulse.test.mjs` 6/6; `portal-sync --check`; `pr-ready --scope=own`, `check-session-card`, `check-secrets.sh`.
 ## Публикация
-нет
+a9ecffaf
 ## Дифф
 scripts/portal-pulse.mjs; scripts/portal-pulse.test.mjs; карточка; ledger вне git.
 ## Долги

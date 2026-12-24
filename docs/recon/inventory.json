@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T16:04:05.687Z",
-  "commit": "0c3f7e62",
+  "generatedAt": "2026-12-24T16:09:00.457Z",
+  "commit": "a04027f2",
   "totals": {
-    "files": 2688,
-    "bytes": 24874806,
+    "files": 2689,
+    "bytes": 24879720,
     "byType": {
-      "docs": 1271,
+      "docs": 1272,
       "other": 36,
       "config": 309,
       "code": 535,
@@ -16,10 +16,10 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9262644,
+      "docs": 9266409,
       "other": 226715,
       "config": 911876,
-      "code": 6112100,
+      "code": 6113249,
       "tests": 1908263,
       "assets": 5820420,
       "data": 175024,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "1e1fab984d3ed374788eef067b44033ee959cdc529fd1ec586ef0afb0019058b"
+    "hash": "5323b05b9ec8c22181da99aad909b0f5ca10399a8cf8fd84e9ca89efc696a717"
   },
   "modules": [
     {
@@ -2819,8 +2819,8 @@
     {
       "path": "docs/journal-tests.md",
       "type": "docs",
-      "bytes": 11576,
-      "sha256": "562a25d5233af2dd20b94b8d1216d390c45f9791689a73222a3c6418027ebdb3"
+      "bytes": 11992,
+      "sha256": "743ffd3dc1cab6879d1ed291e6847f14a4c287639c4c1d6edd060bccd58b7175"
     },
     {
       "path": "docs/journal.md",
@@ -6897,16 +6897,22 @@
       "sha256": "40602fd3a2369fca55d6a440d6031d7c31cc98287dff57d80fb70f951647f020"
     },
     {
+      "path": "docs/sessions/2026-12-24-journal-search-deterministic.md",
+      "type": "docs",
+      "bytes": 3520,
+      "sha256": "ad8f6674b7bc0bdc7e7418d6375440c45ec528ed06592370e0f4772a94b71c5f"
+    },
+    {
       "path": "docs/sessions/2026-12-24-portal-pulse-upsert.md",
       "type": "docs",
-      "bytes": 3298,
-      "sha256": "d8efadfe1a46dc167f2b55b01140b92f3743502a5c796fb10ba42d58f39c1245"
+      "bytes": 3299,
+      "sha256": "e3f2cb82441723294448ab49bf059d83e3ef13a8174ecdacb8bd4a849a935973"
     },
     {
       "path": "docs/sessions/2026-12-24-session-folders-012-close.md",
       "type": "docs",
-      "bytes": 3627,
-      "sha256": "516e3e150c8b915f5711b4e2d12261bc96d3ea888104672fb5334d0b22da9dec"
+      "bytes": 3626,
+      "sha256": "87d4c43365cc61ba6c5c8085870292ed2e3298cb97b879b187b5e124a375c6cc"
     },
     {
       "path": "docs/sessions/2026-12-24-session-folders-api-close.md",
@@ -6929,8 +6935,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2222,
-      "sha256": "d89e6bdef3d6fe9a96dba09b29891067d9334deab838808e823d90a134be04d8"
+      "bytes": 2051,
+      "sha256": "44e367efc1b453711e43f5d5ff2b52e3f6b5eac420a2db3305a1eebf11efe012"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -15071,8 +15077,8 @@
     {
       "path": "scripts/journal-check.mjs",
       "type": "code",
-      "bytes": 55753,
-      "sha256": "397956bd5a107543df50965691803051de849258fab91446c3b9c18ebce79c82"
+      "bytes": 56902,
+      "sha256": "1a9bba6e086081b820d1b4195334a3c4113ea94826060c72759d5d9e751d3d3f"
     },
     {
       "path": "scripts/journal-check.sh",

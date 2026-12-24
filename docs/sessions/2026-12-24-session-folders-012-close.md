@@ -2,9 +2,9 @@
 topic: Закрытие live-выкладки session-folders 0.1.2
 branch: docs/session-folders-012-close-87
 worktree: .worktrees/session-folders-012-close-87
-pr: —
-status: в работе
-state: active
+pr: #1256
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
