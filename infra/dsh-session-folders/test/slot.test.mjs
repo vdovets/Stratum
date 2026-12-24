@@ -77,3 +77,15 @@ test('client.js has no host package value imports', async () => {
   const source = readFileSync(new URL('../client.js', import.meta.url), 'utf8')
   assert.ok(!/require\(['"]@deepseek-ai\//.test(source), 'client must not require host packages')
 })
+
+test('client source: exact openWorkspace id, stale pending cleared, retry and cleanup', async () => {
+  const { readFileSync } = await import('node:fs')
+  const source = readFileSync(new URL('../client.js', import.meta.url), 'utf8')
+  assert.match(source, /uiWorkspace\.openWorkspace\(folder\.workspaceId, \(sessionId\)/)
+  assert.match(source, /PENDING_TTL_MS = 20 \* 1000/)
+  assert.ok(!/30 \* 60 \* 1000/.test(source), 'old 30-minute pending window must be gone')
+  assert.match(source, /item\.workspaceId !== folder\.workspaceId/, 'old pending for this workspace must be cleared')
+  assert.match(source, /assignSessionWithRetry\(sessionId, folder\.id\)/, 'exact assign must retry on failure')
+  assert.match(source, /window\.clearInterval\(pendingTimer\)/, 'pending timer must be cleared on dispose')
+  assert.match(source, /if \(!uiWorkspace\) return/)
+})

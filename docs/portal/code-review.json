@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T19:19:03.420Z",
+  "updated": "2026-12-24T07:04:12.750Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -219,21 +219,22 @@
     {
       "id": "dsh-session-folders",
       "title": "@stratum/session-folders",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "path": "infra/dsh-session-folders",
       "test": "node --test infra/dsh-session-folders/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T20:55:32.860Z",
-      "testsSummary": "pass 13, fail 0",
-      "review": "pending",
-      "reviewNote": "",
+      "testsAt": "2026-12-24T07:04:12.672Z",
+      "testsSummary": "pass 14, fail 0",
+      "review": "pass",
+      "reviewNote": "2 субагента (Standards+Spec), 24.12: P2 исправлены — openWorkspace без обязательного startSession, очистка старого pending этого workspace, повтор assign до 2 раз, снятие pendingTimer в cleanup, уточнены доки/CHANGELOG/тест; тесты 14/14",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
-      "testsStreak": 4,
-      "reviewStreak": 0,
-      "polygonStreak": 0
+      "testsStreak": 6,
+      "reviewStreak": 1,
+      "polygonStreak": 0,
+      "reviewAt": "2026-12-24T07:04:12.749Z"
     },
     {
       "id": "dsh-stratum-mcp",
