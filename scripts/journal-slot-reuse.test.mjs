@@ -15,7 +15,7 @@ function g(cwd, ...args) {
   return execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim()
 }
 
-test('createSlotRowPr: существующая удалённая ветка — переиспользуется, карточка обновляется', () => {
+test('createSlotRowPr: старая удалённая ветка слота без PR удаляется, ветка свежая от origin/main', () => {
   const base = mkdtempSync(join(tmpdir(), 'slot-reuse-'))
   const origin = join(base, 'origin.git')
   g(base, 'init', '--bare', '-q', origin)
@@ -24,6 +24,8 @@ test('createSlotRowPr: существующая удалённая ветка �
   g(seed, 'config', 'user.email', 't@example.com')
   g(seed, 'config', 'user.name', 't')
   mkdirSync(join(seed, 'journal'), { recursive: true })
+  mkdirSync(join(seed, 'docs', 'sessions'), { recursive: true })
+  writeFileSync(join(seed, 'docs', 'sessions', '.keep'), '')
   writeFileSync(join(seed, 'journal', 'editorial-log.md'),
     '| Дата | Время | Выпуск | Темы | Ссылки | Проверки |\n|---|---|---|---|---|---|\n| 2026-12-19 | 00:00 | ночной | тест | - | 0 |\n')
   g(seed, 'add', '-A')

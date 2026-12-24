@@ -102,9 +102,9 @@ export function collectTraffic({ days = 7 } = {}) {
 }
 
 /** Живость: таймеры и их статусы из host-status.json. */
-export function collectUptime() {
-  const file = join(ROOT, '.cache', 'host-status.json')
-  if (!existsSync(file)) return { ok: 0, fail: 0, unknown: 0, items: [] }
+export function collectUptime({ root = ROOT, main = MAIN } = {}) {
+  const file = [join(root, '.cache', 'host-status.json'), join(main, '.cache', 'host-status.json')].find(existsSync)
+  if (!file) return { ok: 0, fail: 0, unknown: 0, items: [] }
   const data = JSON.parse(readFileSync(file, 'utf8'))
   const items = Object.entries(data).map(([name, value]) => ({ name, status: value.status || 'unknown', lastRun: value.lastRun || null }))
   return {

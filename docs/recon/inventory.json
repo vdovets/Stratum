@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T20:17:01.875Z",
-  "commit": "64885b2e",
+  "generatedAt": "2026-12-24T20:18:56.040Z",
+  "commit": "02ac6ea6",
   "totals": {
-    "files": 2733,
-    "bytes": 25066711,
+    "files": 2737,
+    "bytes": 25080494,
     "byType": {
-      "docs": 1300,
+      "docs": 1302,
       "other": 37,
       "config": 314,
       "code": 537,
-      "tests": 339,
+      "tests": 341,
       "assets": 98,
       "data": 2,
       "shell": 106
     },
     "typeBytes": {
-      "docs": 9390144,
+      "docs": 9399106,
       "other": 227610,
-      "config": 917624,
-      "code": 6141961,
-      "tests": 1929091,
+      "config": 918077,
+      "code": 6143159,
+      "tests": 1931971,
       "assets": 5820420,
       "data": 177676,
-      "shell": 462185
+      "shell": 462475
     },
     "modules": 41,
     "codeModules": 32,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "678e5d4673e723e3e5151e9fd18bb01e6883a82966a207afb2339be6d5e390f0"
+    "hash": "0f1e7e3e0dcb70b116ed4189306360daeba72d6392714b6c783e8f8b5e9f9b12"
   },
   "modules": [
     {
@@ -3551,8 +3551,8 @@
     {
       "path": "docs/portal/tasks_page.py",
       "type": "code",
-      "bytes": 3304,
-      "sha256": "f2d7bcde624448e4e11ee8b9c0dc1ac552ecaa571e5d67d0dd8b62b452db646a"
+      "bytes": 3815,
+      "sha256": "47ea5c10f7b5e9d3b7e229ef6e5d5813ae03cb2306b2f0813a2d410410bb1f5f"
     },
     {
       "path": "docs/portal/test_coordination_notes.py",
@@ -4205,8 +4205,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 120130,
-      "sha256": "c4813ff2c1beda69275a3165a27c204d53419de5e1696760a03403d32dc08e9d"
+      "bytes": 120583,
+      "sha256": "f69fc9ebe8c941e6c8c114bdc571853791c4c96e4729412002fd9de5f710f8c6"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -6921,6 +6921,12 @@
       "sha256": "c9c68ac0baaa3a766a4e7ee7410b5ce744ef87a38447300e90958f595cf997cc"
     },
     {
+      "path": "docs/sessions/2026-12-24-analytics-uptime.md",
+      "type": "docs",
+      "bytes": 3420,
+      "sha256": "84c3057e13064b55992dfca76b71628a34ae1a86c302ebe63e588ed16b093af6"
+    },
+    {
       "path": "docs/sessions/2026-12-24-api-v1-version-next.md",
       "type": "docs",
       "bytes": 4841,
@@ -7057,6 +7063,12 @@
       "type": "docs",
       "bytes": 3779,
       "sha256": "44692087b6a83247e0ad3483cdbc6881b6834f241974ce0f1a4bffd9909f8326"
+    },
+    {
+      "path": "docs/sessions/2026-12-24-reglament-preflight-bypass.md",
+      "type": "docs",
+      "bytes": 5542,
+      "sha256": "acbc5b73353e9dd06af4a8adcd6996ed8e54e66b4f223cf9fcf79afc4634bf26"
     },
     {
       "path": "docs/sessions/2026-12-24-session-card-plan.md",
@@ -14219,8 +14231,8 @@
     {
       "path": "scripts/analytics-refresh-run.sh",
       "type": "shell",
-      "bytes": 6397,
-      "sha256": "bcf100118fb7b108e3cf6f0a91d60da6742f6dc4816349d711443f847d7fbef8"
+      "bytes": 6444,
+      "sha256": "da2ffa75ccebf2b4eb40bf77ce47579984742862df93b1c644b0380f2fee8c85"
     },
     {
       "path": "scripts/analytics-refresh-run.test.mjs",
@@ -14229,10 +14241,16 @@
       "sha256": "8cab89eda04b41c0158458b30dd6bfdb4966cfc36dc9bd8bcd2b7620c70858eb"
     },
     {
+      "path": "scripts/analytics-uptime.test.mjs",
+      "type": "tests",
+      "bytes": 1889,
+      "sha256": "336b361ac8e3d86124a38c3cd6fa051a59831a04693c29e7345b5f99880a262d"
+    },
+    {
       "path": "scripts/analytics.mjs",
       "type": "code",
-      "bytes": 10499,
-      "sha256": "d502ecac3189c6d37fca84cfebe56aa61308c8a4a61f274cd0d8e00e22d5596e"
+      "bytes": 10581,
+      "sha256": "96cc2a2fcff7b617c57ccfe8cb85371602452739a633a308f542b9ed3f9a79e3"
     },
     {
       "path": "scripts/antivirus-check-mark.sh",
@@ -14627,8 +14645,8 @@
     {
       "path": "scripts/debt-sweep.mjs",
       "type": "code",
-      "bytes": 9299,
-      "sha256": "c4c4c436908750cfcb3413c12f6cee8845f154ed36539e4b0b8e388641230a4e"
+      "bytes": 9558,
+      "sha256": "d76ee250a3ec3e894492d7ee1328041c9522d629befa041bb9ef33cd1d96afd7"
     },
     {
       "path": "scripts/debt-sweep.test.mjs",
@@ -15371,8 +15389,8 @@
     {
       "path": "scripts/journal-polygon-run.sh",
       "type": "shell",
-      "bytes": 5343,
-      "sha256": "9cd32e0beeac71908547651a6a7e2cbfb9a25a36da711ee296367f28e41f700a"
+      "bytes": 5586,
+      "sha256": "0b154445bb2210adc8a439c5dac500d8f1cb4936d23cde99ed89ded070058a44"
     },
     {
       "path": "scripts/journal-publish.sh",
@@ -15383,8 +15401,8 @@
     {
       "path": "scripts/journal-slot-check.mjs",
       "type": "code",
-      "bytes": 24338,
-      "sha256": "36d08d9721fc2badfa3a2fcb5b964992b7416fd512417398d8691ba8910110ad"
+      "bytes": 24419,
+      "sha256": "b903e63f5bc9432a8d5d86a4607f28f0602d10fde6e916ef3265050209bfca09"
     },
     {
       "path": "scripts/journal-slot-check.test.mjs",
@@ -15395,8 +15413,8 @@
     {
       "path": "scripts/journal-slot-reuse.test.mjs",
       "type": "tests",
-      "bytes": 2919,
-      "sha256": "fcfa2ef7b1ad9b98fc2fb49fe05b99f4b1cf50421dba930b919eb613bbb3fb2b"
+      "bytes": 3037,
+      "sha256": "5022465bc77d2c6922174c4b1628b2a29da1bc90b7a64486d02df157d5e7fd6a"
     },
     {
       "path": "scripts/journal-slot-timer-tz.test.mjs",
@@ -16139,8 +16157,8 @@
     {
       "path": "scripts/portal-pulse.mjs",
       "type": "code",
-      "bytes": 12023,
-      "sha256": "f334a864d16c1e20df3c4256c7856fd4e429bc95475520e3e156d1b60f6889cb"
+      "bytes": 12288,
+      "sha256": "faf1ddfc8495cb0bce16e4cff08edebd8c23f7662fcd9e9b02ae76fbf325ae6b"
     },
     {
       "path": "scripts/portal-pulse.test.mjs",
@@ -16327,6 +16345,12 @@
       "type": "tests",
       "bytes": 4530,
       "sha256": "9dff9eb2b5123716199e271bc7ff7b4bc01abec4759c50957926703667300775"
+    },
+    {
+      "path": "scripts/reglament-preflight-bypass.test.mjs",
+      "type": "tests",
+      "bytes": 873,
+      "sha256": "4a8c1db7dfbdc482b785138542f31b3cf11cbb775e42413bf33dd7153a59c374"
     },
     {
       "path": "scripts/reglament-propose.mjs",

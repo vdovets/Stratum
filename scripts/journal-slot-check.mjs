@@ -360,13 +360,12 @@ export function slotCard({ slot, reason = '' }) {
 }
 
 /** Создать PR со строкой «пропуск» в editorial-log (ветка от origin/main). */
-/** База для ветки слота: существующая удалённая ветка (повторный запуск) или origin/main. */
-export function slotBranchBase(root, branch) {
-  const remote = run('git', ['-C', root, 'rev-parse', '--verify', '--quiet', 'refs/remotes/origin/' + branch])
-  if (remote.status !== 0) return 'origin/main'
+/** Удалить старую ветку слота без PR (осталась от упавшего запуска), чтобы начать свежую от origin/main. */
+export function dropStaleSlotBranch(root, branch) {
+  const remote = run('git', ['-C', root, 'ls-remote', '--heads', 'origin', branch])
+  if (remote.status === 0 && remote.out.trim()) run('git', ['-C', root, 'push', '-q', 'origin', '--delete', branch])
   const local = run('git', ['-C', root, 'show-ref', '--verify', '--quiet', 'refs/heads/' + branch])
   if (local.status === 0) run('git', ['-C', root, 'branch', '-D', branch])
-  return 'origin/' + branch
 }
 
 export function createSlotRowPr({ slot, row, reason = '', root = ROOT }) {
@@ -375,14 +374,14 @@ export function createSlotRowPr({ slot, row, reason = '', root = ROOT }) {
   const branch = `docs/journal-slot-${tag}`
   run('git', ['-C', root, 'fetch', '-q', 'origin', '--prune'])
   if (existsSync(wt)) throw new Error(`дерево ${wt} уже есть`)
-  const base = slotBranchBase(root, branch)
-  const add = run('git', ['-C', root, 'worktree', 'add', '-q', wt, '-b', branch, base])
+  dropStaleSlotBranch(root, branch)
+  const add = run('git', ['-C', root, 'worktree', 'add', '-q', wt, '-b', branch, 'origin/main'])
   if (add.status !== 0) throw new Error('worktree: ' + add.out.slice(0, 200))
   try {
     const logPath = path.join(wt, 'journal', 'editorial-log.md')
     const logText = readFileSync(logPath, 'utf8')
     const hadRow = hasSlotRow(logText, slot.date, slot.time)
-    if (hadRow && base === 'origin/main') return { skipped: true }
+    if (hadRow) return { skipped: true }
     if (!hadRow) writeFileSync(logPath, insertEditorialRow(logText, row))
     const cardRel = path.join('docs', 'sessions', `${slot.date}-journal-slot-${slot.time.slice(0, 2)}.md`)
     writeFileSync(path.join(wt, cardRel), slotCard({ slot, reason }))
@@ -396,8 +395,8 @@ export function createSlotRowPr({ slot, row, reason = '', root = ROOT }) {
     if (push.status !== 0) throw new Error('push: ' + push.out.slice(0, 200))
     const title = `docs(journal): record missed slot ${slot.date} ${slot.time}`
     const bypass = 'автоматическая запись пропуска слота журнала (journal-slot-check)'
-    const body = `Автоматическая запись пропущенного слота журнала (${slot.date} ${slot.time} МСК). Причина: ${sanitizeReason(reason) || 'не установлена'}. Обход guards: ${bypass}. Проверка: scripts/journal-slot-check.mjs, таймер journal-slot-check (01:15/13:15 МСК).`
-    const pr = run(process.execPath, [path.join(root, 'scripts', 'gh-pr.mjs'), '--auto', `--allow-no-guards=${bypass}`, `--allow-wip=${bypass}`, '--title', title, '--body', body], { cwd: wt })
+    const body = `Автоматическая запись пропущенного слота журнала (${slot.date} ${slot.time} МСК). Причина: ${sanitizeReason(reason) || 'не установлена'}. Обход guards: ${bypass}. Проверка: scripts/journal-slot-check.mjs, таймер journal-slot-check (01:15/13:15 МСК).\npreflight-bypass: ${bypass}`
+    const pr = run(process.execPath, [path.join(root, 'scripts', 'gh-pr.mjs'), '--auto', `--allow-no-guards=${bypass}`, `--allow-no-preflight=${bypass}`, `--allow-wip=${bypass}`, '--title', title, '--body', body], { cwd: wt })
     if (pr.status !== 0) throw new Error('gh-pr: ' + pr.out.slice(-300))
     const m = /PR #(\d+)/.exec(pr.out)
     return { skipped: false, pr: m ? `#${m[1]}` : '' , out: pr.out.slice(-300) }

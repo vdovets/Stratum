@@ -66,7 +66,9 @@ EOF
 git add -A
 git -c user.name="dsh-agent" -c user.email="agent@stratum.local" commit -q -m "chore(journal): test run $TODAY $HH:00"
 git push -q -u origin "$BRANCH"
-PR_OUT="$(node "$ROOT/scripts/gh-pr.mjs" --auto --title "chore(journal): test run $TODAY $HH:00" --body "Автоматический прогон полигона журнала (systemd-таймер journal-polygon, Playwright-контейнер на хосте): обновлены journal/test-status.json и journal/test-findings.json. Новые FAIL — находки, не чинились." 2>&1 || true)"
+REASON="регламент journal-polygon без модели: автоматическая ветка, DSH-сессии нет"
+PR_OUT="$(node "$ROOT/scripts/gh-pr.mjs" --auto --title "chore(journal): test run $TODAY $HH:00" --allow-no-guards="$REASON" --allow-no-preflight="$REASON" --body "Автоматический прогон полигона журнала (systemd-таймер journal-polygon, Playwright-контейнер на хосте): обновлены journal/test-status.json и journal/test-findings.json. Новые FAIL — находки, не чинились. Обход guards: $REASON.
+preflight-bypass: $REASON" 2>&1 || true)"
 echo "$PR_OUT" | tail -3
 PR_NUM="$(printf '%s' "$PR_OUT" | grep -oE 'PR #[0-9]+' | grep -oE '[0-9]+' | head -1)"
 [ -z "$PR_NUM" ] && { echo "PR не создан — ручной разбор"; exit 1; }
