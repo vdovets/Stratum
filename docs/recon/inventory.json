@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T19:32:01.850Z",
-  "commit": "7e693be2",
+  "generatedAt": "2026-12-24T19:33:58.823Z",
+  "commit": "3a6c1103",
   "totals": {
-    "files": 2719,
-    "bytes": 25028113,
+    "files": 2720,
+    "bytes": 25031985,
     "byType": {
-      "docs": 1293,
+      "docs": 1294,
       "other": 37,
       "config": 312,
       "code": 537,
@@ -16,11 +16,11 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9364667,
+      "docs": 9368082,
       "other": 227610,
       "config": 915675,
-      "code": 6140579,
-      "tests": 1922639,
+      "code": 6140613,
+      "tests": 1923062,
       "assets": 5820420,
       "data": 177676,
       "shell": 458847
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "c4a09455742a080155a970bf7cc66388a8e1c578d31ac36719eef719f9a542d4"
+    "hash": "6b2072679a0440f0683079d8393fdb059b2130ea59e08cc569df886ec5d47ece"
   },
   "modules": [
     {
@@ -6993,6 +6993,12 @@
       "sha256": "694c9d2bc8b216ec9d97b7899532347c3d5c0642667e93051e1e6cd680263140"
     },
     {
+      "path": "docs/sessions/2026-12-24-plane-alert-name.md",
+      "type": "docs",
+      "bytes": 3204,
+      "sha256": "8bbfec20e23c0bbca2d8ac712764a6b62e033a97ab5da9f6177ee4648bdc1739"
+    },
+    {
       "path": "docs/sessions/2026-12-24-portal-pulse-upsert.md",
       "type": "docs",
       "bytes": 3299,
@@ -7061,8 +7067,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2064,
-      "sha256": "205fee1d2ddfb90971b1c1bd763b227e0de16a86d6d9249e7f0ccb9982b3e708"
+      "bytes": 2275,
+      "sha256": "358755f2d54dedadb625fb3b8e6b637b5c882b7097c00f981bed3b848b664c97"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -15893,14 +15899,14 @@
     {
       "path": "scripts/plane-reconcile.mjs",
       "type": "code",
-      "bytes": 17501,
-      "sha256": "e55e7efcdb678b3d46e82263006cee81e8cb4ff58e8505fb0d5c9e75d9e793b7"
+      "bytes": 17535,
+      "sha256": "2c2b070dfdde92fe9082c4c6df5371c52db4baf508eb550087daf5c02d92d96d"
     },
     {
       "path": "scripts/plane-reconcile.test.mjs",
       "type": "tests",
-      "bytes": 8014,
-      "sha256": "500a665b9d210d0da408ec0849ef167cf30a2ee7d1c4daaeedd590bba4d5cdc7"
+      "bytes": 8437,
+      "sha256": "73895c2a790096a92f5ca733f4403c48f6a88f611af21b89355e353ce13048e5"
     },
     {
       "path": "scripts/plane-restart-policy.mjs",

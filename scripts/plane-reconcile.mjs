@@ -184,7 +184,7 @@ export function alertText({ sessionsWithoutTask, tasksWithoutSession, notes = []
   appendList(lines, 'Сессии без задачи', sessionsWithoutTask, (s) => `· «${s.title || 'без имени'}»`);
   appendList(lines, 'Задачи «В работе» без сессии', tasksWithoutSession, (t) => `· ${t.id} ${t.name}`);
   appendList(lines, 'Пространства без пары', notes, (n) => `· ${n}`);
-  lines.push('Правило: одна сессия = одна задача, имя — `<WorkSpace> · <задача>` (`docs/planedhs.md` §3).');
+  lines.push('Правило: одна сессия = одна задача, имя — `<Тема> · <код задачи> <короткое имя>` (`docs/planedhs.md` §3.7).');
   return lines.join('\n');
 }
 
