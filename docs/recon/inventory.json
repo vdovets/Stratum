@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T19:33:58.823Z",
-  "commit": "3a6c1103",
+  "generatedAt": "2026-12-24T19:40:58.797Z",
+  "commit": "32e8e812",
   "totals": {
-    "files": 2720,
-    "bytes": 25031985,
+    "files": 2721,
+    "bytes": 25036374,
     "byType": {
-      "docs": 1294,
+      "docs": 1295,
       "other": 37,
       "config": 312,
       "code": 537,
@@ -16,11 +16,11 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9368082,
+      "docs": 9371242,
       "other": 227610,
       "config": 915675,
-      "code": 6140613,
-      "tests": 1923062,
+      "code": 6141184,
+      "tests": 1923720,
       "assets": 5820420,
       "data": 177676,
       "shell": 458847
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "6b2072679a0440f0683079d8393fdb059b2130ea59e08cc569df886ec5d47ece"
+    "hash": "e506dbbd71ffd1d8273fb17742e373f559a20aa96e2f35b34723b18b129de51a"
   },
   "modules": [
     {
@@ -6995,8 +6995,14 @@
     {
       "path": "docs/sessions/2026-12-24-plane-alert-name.md",
       "type": "docs",
-      "bytes": 3204,
-      "sha256": "8bbfec20e23c0bbca2d8ac712764a6b62e033a97ab5da9f6177ee4648bdc1739"
+      "bytes": 3205,
+      "sha256": "8188e18932c67963bdd3558922853e36bde85ee4d5f9fe2cae84e2d32b502b70"
+    },
+    {
+      "path": "docs/sessions/2026-12-24-plane-report-sub.md",
+      "type": "docs",
+      "bytes": 3368,
+      "sha256": "bd5efe217802e4764b2335690911a25cab72c53a3d18fe2a1076bb2ffbea8af2"
     },
     {
       "path": "docs/sessions/2026-12-24-portal-pulse-upsert.md",
@@ -7025,8 +7031,8 @@
     {
       "path": "docs/sessions/2026-12-24-session-card-plan.md",
       "type": "docs",
-      "bytes": 3238,
-      "sha256": "7ea0b2ecc9381343dba75668d5dc4aff3963e4810bafb9e9b3c9295bdc6e0dd2"
+      "bytes": 3239,
+      "sha256": "a81c19b4ef44c6e466386538c83797fe0fa663cd1682cad6cfaa784c432dbb3d"
     },
     {
       "path": "docs/sessions/2026-12-24-session-folders-012-close.md",
@@ -7067,8 +7073,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2275,
-      "sha256": "358755f2d54dedadb625fb3b8e6b637b5c882b7097c00f981bed3b848b664c97"
+      "bytes": 2065,
+      "sha256": "879697cc1fdbd4275acd3f3c4ba279604699c2ad093ff51720a4ec80fcaacafd"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -15899,14 +15905,14 @@
     {
       "path": "scripts/plane-reconcile.mjs",
       "type": "code",
-      "bytes": 17535,
-      "sha256": "2c2b070dfdde92fe9082c4c6df5371c52db4baf508eb550087daf5c02d92d96d"
+      "bytes": 18106,
+      "sha256": "7c25d5ce7351f8f598e9c41e0b91584df431e197a95680781736b9e9fb37a761"
     },
     {
       "path": "scripts/plane-reconcile.test.mjs",
       "type": "tests",
-      "bytes": 8437,
-      "sha256": "73895c2a790096a92f5ca733f4403c48f6a88f611af21b89355e353ce13048e5"
+      "bytes": 9095,
+      "sha256": "a7beef2205c126a97c809af599ab466bfb7edc1023b1d7adc45566e140fe373e"
     },
     {
       "path": "scripts/plane-restart-policy.mjs",

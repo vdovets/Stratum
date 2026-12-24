@@ -4,10 +4,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  parseIdentifiers, isServiceTitle, activeSessions, pairNotes, findings, alertText,
+  parseIdentifiers, isServiceTitle, activeSessions, pairNotes, findings, alertText, reportText,
 } from './plane-reconcile.mjs';
 
 const HOUR = 60 * 60 * 1000;
+
+test('reportText: строка с вычетом совпавших по названию (L306)', () => {
+  const text = reportText({
+    day: '2026-12-24', pairs: [{ plane: 'SES', dsh: 'SES', path: 'p' }], notes: [],
+    activeCount: 3, days: 2, inWorkCount: 2,
+    sessionsWithoutTask: [{ title: 'SES-1 Задача' }, { title: 'без имени' }],
+    tasksWithoutSession: [{ id: 'SES-1', name: 'SES-1 Задача' }, { id: 'SES-2', name: 'Другая' }],
+  })
+  assert.match(text, /Расхождений: 3 \(сессии без задачи 2 \+ задачи без сессии 2 − совпали по названию 1\)/)
+})
 
 test('alertText: имя сессии по действующей формуле §3.7, не устаревшей WorkSpace', () => {
   const text = alertText({ sessionsWithoutTask: [], tasksWithoutSession: [], notes: [] }, { day: '2026-12-24' })
