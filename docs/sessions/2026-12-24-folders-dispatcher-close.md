@@ -2,7 +2,7 @@
 topic: Закрытие live-выкладки session-folders 0.1.1 и Диспетчерской 0.2.5
 branch: docs/folders-dispatcher-close-84
 worktree: .worktrees/folders-dispatcher-close-84
-pr: —
+pr: #1252
 status: влито
 state: archived
 last-touched: 2026-12-24
