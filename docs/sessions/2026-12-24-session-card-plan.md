@@ -2,9 +2,9 @@
 topic: check-session-card: «План» и строка «Портал:» обязательны для новых карточек
 branch: fix/session-card-plan-106
 worktree: .worktrees/session-card-plan-106
-pr: —
-status: в работе
-state: active
+pr: #1271
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
@@ -26,7 +26,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `node --test scripts/check-session-card.test.mjs scripts/cards-skeleton.test.mjs` — 21/21.
 ## Публикация
-нет
+3a6c1103
 ## Дифф
 scripts/check-session-card.mjs; scripts/check-session-card.test.mjs; docs/sessions/_template.md; карточка; закрытие карточки analytics-same-version (влита).
 ## Долги
