@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T16:30:41.769Z",
-  "commit": "9575f4fd",
+  "generatedAt": "2026-12-24T16:30:50.499Z",
+  "commit": "255631a2",
   "totals": {
-    "files": 2696,
-    "bytes": 24909595,
+    "files": 2697,
+    "bytes": 24914681,
     "byType": {
-      "docs": 1277,
+      "docs": 1278,
       "other": 37,
       "config": 310,
       "code": 535,
@@ -16,10 +16,10 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9295000,
+      "docs": 9298937,
       "other": 227610,
       "config": 913414,
-      "code": 6112100,
+      "code": 6113249,
       "tests": 1908263,
       "assets": 5820420,
       "data": 175024,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "0623094b219805b9e338db0cbac891b96f4982e5a01215e417670e11888c216b"
+    "hash": "c8086b45c1508e77b4b58a184db9e41a3c724c71c632f81fe05572d37d2b09b5"
   },
   "modules": [
     {
@@ -2849,8 +2849,8 @@
     {
       "path": "docs/journal-tests.md",
       "type": "docs",
-      "bytes": 11576,
-      "sha256": "562a25d5233af2dd20b94b8d1216d390c45f9791689a73222a3c6418027ebdb3"
+      "bytes": 11992,
+      "sha256": "743ffd3dc1cab6879d1ed291e6847f14a4c287639c4c1d6edd060bccd58b7175"
     },
     {
       "path": "docs/journal.md",
@@ -6931,6 +6931,12 @@
       "type": "docs",
       "bytes": 4119,
       "sha256": "40602fd3a2369fca55d6a440d6031d7c31cc98287dff57d80fb70f951647f020"
+    },
+    {
+      "path": "docs/sessions/2026-12-24-journal-search-deterministic.md",
+      "type": "docs",
+      "bytes": 3521,
+      "sha256": "694c9d2bc8b216ec9d97b7899532347c3d5c0642667e93051e1e6cd680263140"
     },
     {
       "path": "docs/sessions/2026-12-24-portal-pulse-upsert.md",
@@ -15119,8 +15125,8 @@
     {
       "path": "scripts/journal-check.mjs",
       "type": "code",
-      "bytes": 55753,
-      "sha256": "397956bd5a107543df50965691803051de849258fab91446c3b9c18ebce79c82"
+      "bytes": 56902,
+      "sha256": "1a9bba6e086081b820d1b4195334a3c4113ea94826060c72759d5d9e751d3d3f"
     },
     {
       "path": "scripts/journal-check.sh",

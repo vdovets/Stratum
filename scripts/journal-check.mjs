@@ -572,9 +572,12 @@ async function main() {
         for (const w of [390, 1024, 1440]) {
           const p = await browser.newPage({ viewport: { width: w, height: 900 }, extraHTTPHeaders: { 'X-Journal-Test': '1' } });
           await p.goto(BASE + pagePath, { waitUntil: 'domcontentloaded', timeout: 45000 });
-          await p.waitForTimeout(400);
+          await p.waitForSelector('#search-page', { state: 'attached', timeout: 45000 }).catch(() => {});
           await p.fill('#search-page', term);
-          await p.waitForTimeout(500);
+          await p.waitForFunction(() => {
+            const empty = document.getElementById('search-empty');
+            return document.querySelectorAll('#search-results li').length > 0 || (empty && !empty.hidden);
+          }, null, { timeout: 15000 }).catch(() => {});
           const hit = await p.evaluate(() => ({
             n: document.querySelectorAll('#search-results li').length,
             marks: document.querySelectorAll('#search-results mark').length,
@@ -582,7 +585,10 @@ async function main() {
             overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
           }));
           await p.fill('#search-page', bad);
-          await p.waitForTimeout(500);
+          await p.waitForFunction(() => {
+            const empty = document.getElementById('search-empty');
+            return document.querySelectorAll('#search-results li').length === 0 && empty && !empty.hidden;
+          }, null, { timeout: 15000 }).catch(() => {});
           const miss = await p.evaluate(() => ({
             n: document.querySelectorAll('#search-results li').length,
             empty: !(document.getElementById('search-empty') || {}).hidden,
@@ -603,18 +609,25 @@ async function main() {
       // Поиск: клавиатура и доступность
       const kb = await browser.newPage({ viewport: { width: 1024, height: 800 }, extraHTTPHeaders: { 'X-Journal-Test': '1' } });
       await kb.goto(BASE + '/search.html', { waitUntil: 'domcontentloaded', timeout: 45000 });
-      await kb.waitForTimeout(500);
+      await kb.waitForSelector('#search-page', { state: 'attached', timeout: 45000 }).catch(() => {});
       await kb.keyboard.press('/');
       const focusId = await kb.evaluate(() => (document.activeElement && document.activeElement.id) || '');
       await kb.keyboard.type('агент');
-      await kb.waitForTimeout(500);
+      await kb.waitForFunction(() => {
+        const value = (document.getElementById('search-page') || {}).value;
+        const empty = document.getElementById('search-empty');
+        return value === 'агент' && (document.querySelectorAll('#search-results li').length > 0 || (empty && !empty.hidden));
+      }, null, { timeout: 15000 }).catch(() => {});
       const typed = await kb.evaluate(() => ({
         n: document.querySelectorAll('#search-results li').length,
         live: (document.getElementById('search-count') || {}).getAttribute('aria-live'),
         label: (document.getElementById('search-page') || {}).getAttribute('aria-label'),
       }));
       await kb.keyboard.press('Escape');
-      await kb.waitForTimeout(300);
+      await kb.waitForFunction(() => {
+        const value = (document.getElementById('search-page') || {}).value;
+        return value === '' && document.querySelectorAll('#search-results li').length === 0;
+      }, null, { timeout: 15000 }).catch(() => {});
       const cleared = await kb.evaluate(() => ({
         value: (document.getElementById('search-page') || {}).value,
         n: document.querySelectorAll('#search-results li').length,
