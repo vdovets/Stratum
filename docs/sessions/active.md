@@ -22,4 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| Папки сессий — handoff-сессия не уезжает в чужую папку (session-folders 0.1.1) | `fix/session-folders-handoff-81` | `.worktrees/session-folders-handoff-81` | — | в работе | 2026-12-24 |
 <!-- sessions:end -->

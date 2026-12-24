@@ -2,8 +2,8 @@
 topic: Папки сессий — handoff-сессия не уезжает в чужую папку (session-folders 0.1.1)
 branch: fix/session-folders-handoff-81
 worktree: .worktrees/session-folders-handoff-81
-pr: —
-status: в работе
+pr: #1248
+status: ждёт ревью
 state: active
 last-touched: 2026-12-24
 date: 2026-12-24
