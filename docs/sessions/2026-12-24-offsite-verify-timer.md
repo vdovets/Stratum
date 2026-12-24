@@ -2,9 +2,9 @@
 topic: stratum-offsite.py --verify: квартальный таймер и установка скриптом
 branch: fix/offsite-verify-timer-110
 worktree: .worktrees/offsite-verify-timer-110
-pr: —
-status: в работе
-state: active
+pr: #1275
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
@@ -27,7 +27,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `node --test scripts/offsite-verify-timer.test.mjs` (1/1); `bash -n scripts/install-offsite-verify-timer.sh`.
 ## Публикация
-нет
+7402f30a
 ## Дифф
 infra/backup/stratum-offsite-verify.{service,timer}; scripts/install-offsite-verify-timer.sh; scripts/offsite-verify-timer.test.mjs; docs/backup-checks.md; docs/admin-scripts.md; карточка; закрытие карточки plane-report-sub (влита).
 ## Долги

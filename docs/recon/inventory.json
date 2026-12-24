@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T20:10:16.510Z",
-  "commit": "e142a990",
+  "generatedAt": "2026-12-24T20:12:38.369Z",
+  "commit": "6d494d8a",
   "totals": {
-    "files": 2732,
-    "bytes": 25063120,
+    "files": 2734,
+    "bytes": 25069052,
     "byType": {
-      "docs": 1299,
+      "docs": 1300,
       "other": 37,
       "config": 314,
       "code": 537,
-      "tests": 339,
+      "tests": 340,
       "assets": 98,
       "data": 2,
       "shell": 106
     },
     "typeBytes": {
-      "docs": 9386888,
+      "docs": 9390056,
       "other": 227610,
-      "config": 917289,
-      "code": 6141961,
-      "tests": 1929091,
+      "config": 917571,
+      "code": 6142554,
+      "tests": 1930980,
       "assets": 5820420,
       "data": 177676,
       "shell": 462185
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "6120c38acfe85ce92c643532a17e24ebe5b956d4fef59cc281990f7cf3a7f159"
+    "hash": "e4beadd153cba038312114dd4701535291594af1ed8e8743edac7305bed6e806"
   },
   "modules": [
     {
@@ -3551,8 +3551,8 @@
     {
       "path": "docs/portal/tasks_page.py",
       "type": "code",
-      "bytes": 3304,
-      "sha256": "f2d7bcde624448e4e11ee8b9c0dc1ac552ecaa571e5d67d0dd8b62b452db646a"
+      "bytes": 3815,
+      "sha256": "47ea5c10f7b5e9d3b7e229ef6e5d5813ae03cb2306b2f0813a2d410410bb1f5f"
     },
     {
       "path": "docs/portal/test_coordination_notes.py",
@@ -4205,8 +4205,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 120130,
-      "sha256": "c4813ff2c1beda69275a3165a27c204d53419de5e1696760a03403d32dc08e9d"
+      "bytes": 120412,
+      "sha256": "e56d82afa6ec3712646fb24a5b2b1001802446735f373f75002417e85be11416"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -6921,6 +6921,12 @@
       "sha256": "c9c68ac0baaa3a766a4e7ee7410b5ce744ef87a38447300e90958f595cf997cc"
     },
     {
+      "path": "docs/sessions/2026-12-24-analytics-uptime.md",
+      "type": "docs",
+      "bytes": 3419,
+      "sha256": "046251ff64b1b579cd89697c7df5cdb58d49b23ac772f7601dbdcf8f76057035"
+    },
+    {
       "path": "docs/sessions/2026-12-24-api-v1-version-next.md",
       "type": "docs",
       "bytes": 4841,
@@ -7001,8 +7007,8 @@
     {
       "path": "docs/sessions/2026-12-24-journal-slot-reuse.md",
       "type": "docs",
-      "bytes": 4517,
-      "sha256": "b0f89e43de81718a5ef6e3dee3ea6697028765f880e156cae01fc43f1e4c5089"
+      "bytes": 4518,
+      "sha256": "e815e4f883924a1ec40c66e6c86a05bc27d1793976f019b2406c8a526e7644d1"
     },
     {
       "path": "docs/sessions/2026-12-24-journal-slot-timer-tz.md",
@@ -7013,8 +7019,8 @@
     {
       "path": "docs/sessions/2026-12-24-offsite-verify-timer.md",
       "type": "docs",
-      "bytes": 3540,
-      "sha256": "09d615c96e77749e728269c211d58ccc6b3a99c343fe76e6d5319b65ad1c01fa"
+      "bytes": 3541,
+      "sha256": "98dbf8321cffe3ffc9e993e3a1dfea81239bee2fe4c7700c6fe0ffea3d4f252d"
     },
     {
       "path": "docs/sessions/2026-12-24-plane-alert-name.md",
@@ -7097,8 +7103,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2294,
-      "sha256": "565acaaf010e9f543f3e5aa2137d0e8cf8cdde0b66bbf89067318de61f2c56bc"
+      "bytes": 2041,
+      "sha256": "ac7fe4e912ac1949c16375ce9f8f4eb98fea104176626dc48eb55e8c09d6ad89"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -14223,10 +14229,16 @@
       "sha256": "8cab89eda04b41c0158458b30dd6bfdb4966cfc36dc9bd8bcd2b7620c70858eb"
     },
     {
+      "path": "scripts/analytics-uptime.test.mjs",
+      "type": "tests",
+      "bytes": 1889,
+      "sha256": "336b361ac8e3d86124a38c3cd6fa051a59831a04693c29e7345b5f99880a262d"
+    },
+    {
       "path": "scripts/analytics.mjs",
       "type": "code",
-      "bytes": 10499,
-      "sha256": "d502ecac3189c6d37fca84cfebe56aa61308c8a4a61f274cd0d8e00e22d5596e"
+      "bytes": 10581,
+      "sha256": "96cc2a2fcff7b617c57ccfe8cb85371602452739a633a308f542b9ed3f9a79e3"
     },
     {
       "path": "scripts/antivirus-check-mark.sh",

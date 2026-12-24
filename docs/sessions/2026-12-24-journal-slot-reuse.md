@@ -2,9 +2,9 @@
 topic: journal-slot-check: повторный запуск переиспользует существующую ветку слота
 branch: fix/journal-slot-reuse-branch-114
 worktree: .worktrees/journal-slot-reuse-114
-pr: —
-status: в работе
-state: active
+pr: #1277
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
@@ -27,7 +27,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `node --test scripts/journal-slot-check.test.mjs scripts/journal-slot-reuse.test.mjs` — 12/12; `node --check scripts/journal-slot-check.mjs`.
 ## Публикация
-нет
+bd7eba7f
 ## Дифф
 scripts/journal-slot-check.mjs; scripts/journal-slot-reuse.test.mjs; карточка; закрытие карточки journal-slot-timer-tz (влита).
 ## Долги
