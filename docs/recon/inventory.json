@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T18:46:12.174Z",
-  "commit": "f1a096f6",
+  "generatedAt": "2026-12-24T18:46:27.877Z",
+  "commit": "8808d719",
   "totals": {
     "files": 2701,
-    "bytes": 24940109,
+    "bytes": 24939717,
     "byType": {
       "docs": 1282,
       "other": 37,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9320220,
+      "docs": 9319828,
       "other": 227610,
       "config": 913740,
       "code": 6115328,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "20032faf6f81cc3cf972f29f09a4e789e816605e816c2e0c64c6218aed4630d2"
+    "hash": "acb3069cc960267d866d870f6760b523d6fe1f28fceed14931fba9977ae795fa"
   },
   "modules": [
     {
@@ -6923,8 +6923,8 @@
     {
       "path": "docs/sessions/2026-12-24-dsh-phase0.md",
       "type": "docs",
-      "bytes": 4227,
-      "sha256": "23da9ac9f5e5a278c15b093b026703c44f6e1d323dc6c15c735e76b01fa26be3"
+      "bytes": 4228,
+      "sha256": "faf312dabea5491a56cc2034ac1aa50cfca6865bff176f6e01aac6f5d6ad2480"
     },
     {
       "path": "docs/sessions/2026-12-24-folders-dispatcher-close.md",
@@ -6989,14 +6989,14 @@
     {
       "path": "docs/sessions/2026-12-24-token-incident-e4.md",
       "type": "docs",
-      "bytes": 3667,
-      "sha256": "d0fe9e8b22b8dd9247fb2f67a0c1e2aee269c317bdddd28680d2e15def1d4c8a"
+      "bytes": 3668,
+      "sha256": "66ea6ce96944a7413a2f9e820fed4b6ebcabc5d4555ef4d7a108461b2dfd1ead"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2423,
-      "sha256": "068bbcdfe44dacbae161eda2c9d343d6eb7b7a07edfac20b491f379722efd0bf"
+      "bytes": 2029,
+      "sha256": "1cf31cb7ae100b9070f48636e91140d63078cd85a94735f03ed740848147e2e2"
     },
     {
       "path": "docs/share-sheet-ios.md",
