@@ -1,7 +1,7 @@
 # Changelog
 
 
-## 1.33.7 — 2026-12-24
+## [1.33.7] — 2026-12-24
 
 - `/note <текст>` / `/note list` и голосовое с подписью `/note` → черновик заметки с подтверждением; хранение `var/spiral/telegram-notes.jsonl` (600).
 Формат: [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/),

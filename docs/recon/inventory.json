@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T18:53:59.131Z",
-  "commit": "2c3f1de5",
+  "generatedAt": "2026-12-24T18:54:53.867Z",
+  "commit": "96b2f296",
   "totals": {
     "files": 2704,
-    "bytes": 24967261,
+    "bytes": 24968092,
     "byType": {
       "docs": 1283,
       "other": 37,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9330898,
+      "docs": 9330900,
       "other": 227610,
-      "config": 913755,
+      "config": 914584,
       "code": 6126753,
       "tests": 1912858,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "eac17b6a01bc5fd34a9bbabcc1c40b0307e47dd56c4fe4af0189978ca6e147a8"
+    "hash": "f6be458409933242c1ac85f96a82ccd9fdd83920397f5188f0704eecefeffae6"
   },
   "modules": [
     {
@@ -3227,8 +3227,8 @@
     {
       "path": "docs/portal/claims.json",
       "type": "config",
-      "bytes": 357,
-      "sha256": "752449d3939487ab823f17624820bae779d0a0f5c690a3b68bf209fedcbd2b0f"
+      "bytes": 1186,
+      "sha256": "7c1b19f664b075e72b0b5ca3b85044c963b7f5e26c32ec13d41f7337b879bc1d"
     },
     {
       "path": "docs/portal/code_page.py",
@@ -13049,8 +13049,8 @@
     {
       "path": "projects/tgbridge/CHANGELOG.md",
       "type": "docs",
-      "bytes": 75917,
-      "sha256": "0155bc2900021b29ec8b94d81b28d0ab0f4ed1f4f5e440a2789b1d79ab32af9d"
+      "bytes": 75919,
+      "sha256": "bb7454759a90c4cbad7fdc2e65fe4f780e735e101e16b8022566fc775b05f7f6"
     },
     {
       "path": "projects/tgbridge/CONTEXT.md",
