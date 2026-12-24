@@ -61,3 +61,14 @@ test('nextLine без открытых этапов пуст', () => {
   }
   assert.equal(nextLine(plan), '')
 })
+
+test('nextLine пропускает doing в закрытом этапе', () => {
+  const plan = {
+    next: 'E4',
+    stages: [
+      stage('E6', 'done', [item('E6.99', 'doing')]),
+      stage('E4', 'todo', [item('E4.2', 'todo')]),
+    ],
+  }
+  assert.equal(nextLine(plan), 'E4.2 · E4.2 · todo · g')
+})

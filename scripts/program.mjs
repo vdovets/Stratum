@@ -54,6 +54,7 @@ function formatLine(node) {
 export function nextLine(plan) {
   const stages = Array.isArray(plan?.stages) ? plan.stages : []
   for (const stage of stages) {
+    if (!openStage(stage)) continue
     for (const item of stage.items || []) {
       if (item.status === 'doing') return formatLine(item)
     }
