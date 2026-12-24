@@ -3,8 +3,8 @@ topic: analytics-refresh — карточка сессии до коммита (
 branch: fix/analytics-refresh-card-82
 worktree: .worktrees/analytics-refresh-card-82
 pr: #1249
-status: ждёт ревью
-state: active
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 3, навигатор 4, методист 2

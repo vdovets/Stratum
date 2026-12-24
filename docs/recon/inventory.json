@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T07:16:25.767Z",
-  "commit": "40e799e1",
+  "generatedAt": "2026-12-24T09:55:32.631Z",
+  "commit": "b4bf747a",
   "totals": {
-    "files": 2672,
-    "bytes": 24803595,
+    "files": 2675,
+    "bytes": 24816920,
     "byType": {
-      "docs": 1260,
+      "docs": 1263,
       "other": 36,
       "config": 307,
       "code": 535,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9210060,
+      "docs": 9221878,
       "other": 226715,
-      "config": 908206,
+      "config": 909713,
       "code": 6107888,
       "tests": 1898373,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "deae580653e6c9f69e9e92a948d65e16e8931ab2a6142a68279dfd2adac1828e"
+    "hash": "4531457e290b3773baa7a5715c8cde7c81e96538eae5c08065cfdc5d9fa69573"
   },
   "modules": [
     {
@@ -6851,8 +6851,8 @@
     {
       "path": "docs/sessions/2026-12-24-analytics-refresh-card.md",
       "type": "docs",
-      "bytes": 2472,
-      "sha256": "6716a4d5501daf6fc5b3bde241cf6459c4c45a9540f6d746c6227e08ccd07fab"
+      "bytes": 2465,
+      "sha256": "8c1a76b7789e19315ffc1fd02a735fdb6651a3c29847b355195928cdfae3412d"
     },
     {
       "path": "docs/sessions/2026-12-24-dispatcher-catalog.md",
@@ -6867,6 +6867,12 @@
       "sha256": "fc99b728d42e43b38cd2c5687f209a0dc8f70654e435a069869112667a559f9a"
     },
     {
+      "path": "docs/sessions/2026-12-24-journal-release-12.md",
+      "type": "docs",
+      "bytes": 3546,
+      "sha256": "9c2221c628a6179d2bf8568ff27514f1f21cb4dc0b8956e214b6db08ecdd0256"
+    },
+    {
       "path": "docs/sessions/2026-12-24-journal-release.md",
       "type": "docs",
       "bytes": 4119,
@@ -6875,8 +6881,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2344,
-      "sha256": "bf7b7cc28398300a65e9e171f0c0404d795e065b275d064efa0fb682e6f4c5a2"
+      "bytes": 2097,
+      "sha256": "80f69f25ac82c676f09ec275291d969804d11128a0cc78621e84bd547e1c34dd"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -11573,8 +11579,8 @@
     {
       "path": "journal/editorial-log.md",
       "type": "docs",
-      "bytes": 85613,
-      "sha256": "5047f0ef33ca7e9818e334146aa638a487087c227fd76bad2caaebcacf58eda9"
+      "bytes": 88456,
+      "sha256": "0d74cdb19f52ad1d559f1e49c6879e935575f2ad5ebd58e40339ada45f0c535a"
     },
     {
       "path": "journal/entries/2026-11-29-stratum-start.md",
@@ -11929,6 +11935,12 @@
       "type": "docs",
       "bytes": 4665,
       "sha256": "f0067804f80284560169dca2d5131c05a37cdade483172862d1f881e5eca5463"
+    },
+    {
+      "path": "journal/entries/2026-12-24-handoff-next-step.md",
+      "type": "docs",
+      "bytes": 3520,
+      "sha256": "b33d66bf94481bba43a1a030dbf3845325383684be401ace736cc5d081cb2b58"
     },
     {
       "path": "journal/entries/2026-12-24-secret-guard.md",
@@ -12297,6 +12309,12 @@
       "sha256": "bd73991db8fd32fc56f22dab4b7998394bf7be92c315ed8eee313f9916abbfcb"
     },
     {
+      "path": "journal/entries/en/2026-12-24-handoff-next-step.md",
+      "type": "docs",
+      "bytes": 2163,
+      "sha256": "1cf7324621d19ba28abccb282fc4a95326126ea94524047a902562d136dcbb28"
+    },
+    {
       "path": "journal/entries/en/2026-12-24-secret-guard.md",
       "type": "docs",
       "bytes": 3288,
@@ -12371,8 +12389,8 @@
     {
       "path": "journal/test-findings.json",
       "type": "config",
-      "bytes": 13510,
-      "sha256": "758eedc9579b243107188905afec31a2250241d3710f07cdd56d435af764cdf0"
+      "bytes": 14991,
+      "sha256": "85eb350e06006f0e29fe1dd7b323b0ead4e672a05fb8afeeee979827a7f79550"
     },
     {
       "path": "journal/test-plan.json",
@@ -12383,8 +12401,8 @@
     {
       "path": "journal/test-status.json",
       "type": "config",
-      "bytes": 12216,
-      "sha256": "105b73e107d8c6ac5c8e8d05b03a8610f4ff87b499b90d78c42ba9582ccf31e8"
+      "bytes": 12242,
+      "sha256": "ec33925e307ee2019a950bd7927cb26d6fc093e1e23b3ee9bc3119c90114fb05"
     },
     {
       "path": "journal/topics-backlog.md",
