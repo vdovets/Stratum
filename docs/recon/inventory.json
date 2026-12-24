@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T06:38:11.382Z",
-  "commit": "7eae94b7",
+  "generatedAt": "2026-12-24T07:06:55.575Z",
+  "commit": "5e75e855",
   "totals": {
-    "files": 2670,
-    "bytes": 24787600,
+    "files": 2671,
+    "bytes": 24792244,
     "byType": {
-      "docs": 1258,
+      "docs": 1259,
       "other": 36,
       "config": 307,
       "code": 535,
@@ -16,14 +16,14 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9201827,
+      "docs": 9204534,
       "other": 226715,
       "config": 908206,
       "code": 6104260,
       "tests": 1896176,
       "assets": 5820420,
       "data": 174169,
-      "shell": 455827
+      "shell": 457764
     },
     "modules": 40,
     "codeModules": 31,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "acd46c7ba0e209e26e03e2548c4b29d03f9ea343fc3d5c2996ef4433828757b2"
+    "hash": "2c5f3cf5839bb545c06b03581fdb26c98e01622470cf6ab04962476a6d0f0871"
   },
   "modules": [
     {
@@ -6849,6 +6849,12 @@
       "sha256": "e119c8cc3ed99c65fd0d266d8e7a9b8a0a064db292e8a244c21d8190ae04c8e0"
     },
     {
+      "path": "docs/sessions/2026-12-24-analytics-refresh-card.md",
+      "type": "docs",
+      "bytes": 2466,
+      "sha256": "0d0e4a036e18de8af67e3ee18c3f0b509da239ae4c739d0e0ad13ed32f0a5a54"
+    },
+    {
       "path": "docs/sessions/2026-12-24-handoff-next-step-close.md",
       "type": "docs",
       "bytes": 3431,
@@ -6863,8 +6869,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 1831,
-      "sha256": "157287581048a6c1d0d02f827de3845523371cb2eea422b0bef1c1b7c39815e8"
+      "bytes": 2072,
+      "sha256": "62bb1f929111868ef6eb433860c53d13e0bc1dc5e8fdf26472d753ab40ef40cc"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -13877,8 +13883,8 @@
     {
       "path": "scripts/analytics-refresh-run.sh",
       "type": "shell",
-      "bytes": 5391,
-      "sha256": "215957769c3cae9bcae602eff6f22a4d86fd482a8fbd7a3d3b0730dfc7bd412a"
+      "bytes": 7328,
+      "sha256": "adb747516952ac5c520fd1b6853ce1980556f668d56c0b63c741dd82cee686e7"
     },
     {
       "path": "scripts/analytics.mjs",
