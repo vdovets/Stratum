@@ -2,9 +2,9 @@
 topic: release-tag: версия портала из origin/main при выкладке --portal-only
 branch: fix/portal-release-version-103
 worktree: .worktrees/portal-release-version-103
-pr: —
-status: в работе
-state: active
+pr: #1268
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
@@ -28,7 +28,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `node --test scripts/release-tag.test.mjs` (8/8); `node --check`; `bash -n`.
 ## Публикация
-нет
+3fd4e409
 ## Дифф
 scripts/release-tag.mjs; scripts/release-tag.test.mjs; scripts/deploy-tgbridge.sh; карточка; закрытие карточки ai-proxy (влита ранее).
 ## Долги

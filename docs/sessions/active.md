@@ -22,5 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| release-tag: версия портала из origin/main при выкладке --portal-only | `fix/portal-release-version-103` | `.worktrees/portal-release-version-103` | — | в работе | 2026-12-24 |
+| deploy-tgbridge: живая HTTP-проверка страниц портала после выкладки | `fix/deploy-portal-live-105` | `.worktrees/deploy-portal-live-105` | — | в работе | 2026-12-24 |
 <!-- sessions:end -->

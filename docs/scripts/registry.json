@@ -856,6 +856,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/deploy-portal-live.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Деплой вызывает живую проверку страниц портала после выкладки.",
+      "switchIds": []
+    },
+    {
       "path": "scripts/deploy-school.sh",
       "kind": "bash",
       "group": "скрипт",

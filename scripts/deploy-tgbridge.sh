@@ -331,3 +331,12 @@ if [ "$PORTAL_ONLY" = 1 ] && [ "${PORTAL_FILES:-0}" = 0 ]; then
   echo "Деплой портала не удался — код 1" >&2
   exit 1
 fi
+
+# Живая проверка страниц портала: 200 или 401 (Access List) — норма; 5xx/таймаут — провал.
+if [ "$NO_PORTAL" = 0 ] && [ -n "${PORTAL_VERSION:-}" ] && [ "${PORTAL_SKIP:-0}" = 0 ]; then
+  echo "== живая проверка страниц портала (portal-live-check)"
+  if ! node "$ROOT/scripts/portal-live-check.mjs"; then
+    echo "ошибка: живая проверка страниц портала не прошла (portal-live-check)" >&2
+    exit 1
+  fi
+fi
