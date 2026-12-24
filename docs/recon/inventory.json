@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T10:08:43.568Z",
-  "commit": "796a197e",
+  "generatedAt": "2026-12-24T10:09:30.181Z",
+  "commit": "518e801e",
   "totals": {
     "files": 2681,
-    "bytes": 24839193,
+    "bytes": 24839205,
     "byType": {
       "docs": 1267,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9240467,
+      "docs": 9240479,
       "other": 226715,
       "config": 910923,
       "code": 6109500,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "a36c9989af65f81257ff62168781ab82f02f0e05a942b3e3626559cef999e297"
+    "hash": "33e0c0ddac2a78eb527fa2c54bcd062f0db73291be0e56b24b5f5a5df1cd3909"
   },
   "modules": [
     {
@@ -6893,8 +6893,8 @@
     {
       "path": "docs/sessions/2026-12-24-session-folders-api.md",
       "type": "docs",
-      "bytes": 3027,
-      "sha256": "01aa9ff4eeca9322817da356fa60df312c6d90f60a33fbaef164f95689c2745b"
+      "bytes": 3033,
+      "sha256": "c3a854e8aebb7957c9963f26e3cfd1119be3c44f9b7a7272006f6d26eae530db"
     },
     {
       "path": "docs/sessions/2026-12-24-session-folders-fix.md",
@@ -6905,8 +6905,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2017,
-      "sha256": "601c3df4639e616280c8b14707d7c59d95a671d69f59161dee9a40e4b6d23c4b"
+      "bytes": 2023,
+      "sha256": "a03240a4deeab575be35d991eeb5badc509b27c65d5d1983e7557441c3ce789a"
     },
     {
       "path": "docs/share-sheet-ios.md",

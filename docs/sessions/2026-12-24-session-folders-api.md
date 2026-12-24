@@ -2,8 +2,8 @@
 topic: session-folders 0.1.1 — срез Stratum API v1 (manifest + proxy state)
 branch: feat/session-folders-api-85
 worktree: .worktrees/session-folders-api-85
-pr: —
-status: в работе
+pr: #1253
+status: ждёт ревью
 state: active
 last-touched: 2026-12-24
 date: 2026-12-24
