@@ -2,9 +2,9 @@
 topic: свежий кросс-тест 24.12: last-run и run-report после недельного молчания
 branch: chore/recon-report-2026-12-24
 worktree: .worktrees/recon-report-1224
-pr: —
-status: в работе
-state: active
+pr: #1286
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
@@ -28,7 +28,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `node scripts/recon-run.mjs --report` — код 0; `git diff --stat` — только два файла; проверки снимков/карточек.
 ## Публикация
-нет
+73dad0e8
 ## Дифф
 docs/recon/last-run.json; docs/recon/run-report.md; карточка.
 ## Долги

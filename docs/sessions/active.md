@@ -22,6 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| portal-sync: явный selfPage вместо minLines:0, README и тест без дублей литералов | `fix/portal-sync-selfpage-119` | `.worktrees/portal-sync-selfpage-119` | — | в работе | 2026-12-24 |
-| свежий кросс-тест 24.12: last-run и run-report после недельного молчания | `chore/recon-report-2026-12-24` | `.worktrees/recon-report-1224` | — | в работе | 2026-12-24 |
+| portal-live-check: внутренняя проверка страниц в обход Access List (5xx за авторизацией) | `fix/portal-live-internal-120` | `.worktrees/portal-live-internal-120` | — | в работе | 2026-12-24 |
 <!-- sessions:end -->
