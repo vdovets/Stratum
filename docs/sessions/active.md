@@ -22,5 +22,6 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| Диспетчерская — серверный поиск/фильтр/пагинация каталога и виртуализация строк | `feat/dispatcher-catalog-83` | `.worktrees/dispatcher-catalog-83` | — | в работе | 2026-12-24 |
 | analytics-refresh — карточка сессии до коммита (фикс регламентного скрипта) | `fix/analytics-refresh-card-82` | `.worktrees/analytics-refresh-card-82` | #1249 | ждёт ревью | 2026-12-24 |
 <!-- sessions:end -->
