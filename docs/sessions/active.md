@@ -23,5 +23,6 @@
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
 | Закрытие live-выкладки session-folders 0.1.2 | `docs/session-folders-012-close-87` | `.worktrees/session-folders-012-close-87` | — | в работе | 2026-12-24 |
+| Инцидент PAT в выводе git + факт E4 (пуш 403) | `docs/token-incident-e4-92` | `.worktrees/token-incident-e4-92` | — | в работе | 2026-12-24 |
 | Пульс портала — идемпотентный upsert долга (без дублей) | `fix/portal-pulse-upsert-88` | `.worktrees/portal-pulse-upsert-88` | — | в работе | 2026-12-24 |
 <!-- sessions:end -->

@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T16:04:05.687Z",
-  "commit": "0c3f7e62",
+  "generatedAt": "2026-12-24T16:07:55.295Z",
+  "commit": "a9ecffaf",
   "totals": {
-    "files": 2688,
-    "bytes": 24874806,
+    "files": 2689,
+    "bytes": 24880249,
     "byType": {
-      "docs": 1271,
+      "docs": 1272,
       "other": 36,
       "config": 309,
       "code": 535,
@@ -16,13 +16,13 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9262644,
+      "docs": 9267935,
       "other": 226715,
-      "config": 911876,
+      "config": 911632,
       "code": 6112100,
       "tests": 1908263,
       "assets": 5820420,
-      "data": 175024,
+      "data": 175420,
       "shell": 457764
     },
     "modules": 40,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "1e1fab984d3ed374788eef067b44033ee959cdc529fd1ec586ef0afb0019058b"
+    "hash": "ac32ee96470b588eb6f42fe33752178d46498e60543d0c8da5f2ee93983a577a"
   },
   "modules": [
     {
@@ -1211,8 +1211,8 @@
     {
       "path": "docs/e4-map.md",
       "type": "docs",
-      "bytes": 3350,
-      "sha256": "f62a7f8097699a1dea20038cce4ab5c1fce2bb2d04ec0f3c4857ab7124311cc1"
+      "bytes": 3523,
+      "sha256": "400beb5ae41070467fe7e77d55e8426da23809b01d6df687b9c70557aff426f1"
     },
     {
       "path": "docs/e4-map/example-manifest.json",
@@ -2777,8 +2777,8 @@
     {
       "path": "docs/incidents.md",
       "type": "docs",
-      "bytes": 75490,
-      "sha256": "3ee7029e01cc58344e4163e22a89d61a9febc2f8967d3a4f6820b43173d68fc0"
+      "bytes": 76766,
+      "sha256": "ed2a5baebe9788f8c37ff2b21d230da6c70bc711017f6847ee75753fd7a86a28"
     },
     {
       "path": "docs/ingress.md",
@@ -3557,14 +3557,14 @@
     {
       "path": "docs/program/log.jsonl",
       "type": "data",
-      "bytes": 16713,
-      "sha256": "bc205ac206fbe12d66a762940b3fdf58d982714232906c47cadd651c1be56ca2"
+      "bytes": 17109,
+      "sha256": "dfb0c63ab569d0f8b96127f4e38f59951ef926e792ab2c38e0589c19207de81d"
     },
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 106593,
-      "sha256": "40fa4bb997186e81cc68f3cbd9bc7b821f35acccd25fe742c9c31ad33dafd0cb"
+      "bytes": 106576,
+      "sha256": "51c71ed69b390c9829f8f35c5630dc32718da0a5175000b6f3f14247228964d2"
     },
     {
       "path": "docs/program/README.md",
@@ -6927,10 +6927,16 @@
       "sha256": "eb75fd7d5ecc6262490831421c4e4898ccdde83fe688e94b3b6771e58401eec3"
     },
     {
+      "path": "docs/sessions/2026-12-24-token-incident-e4.md",
+      "type": "docs",
+      "bytes": 3667,
+      "sha256": "d0fe9e8b22b8dd9247fb2f67a0c1e2aee269c317bdddd28680d2e15def1d4c8a"
+    },
+    {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2222,
-      "sha256": "d89e6bdef3d6fe9a96dba09b29891067d9334deab838808e823d90a134be04d8"
+      "bytes": 2397,
+      "sha256": "e72f1b66855f3d5d74fb8f9351cb551e7cd5a4745a43f4245a68c3947ff95a5a"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -12395,8 +12401,8 @@
     {
       "path": "journal/incidents.json",
       "type": "config",
-      "bytes": 616,
-      "sha256": "43a8688f52a4f23350d5eb815b39df8ffa2164bce15baec1b73447ec85c9bf2f"
+      "bytes": 389,
+      "sha256": "5eb17dea3f4dc2aa41a35f84e2d56302598f448f6de754a9a4ea63ffd8b11bda"
     },
     {
       "path": "journal/kuma.py",
