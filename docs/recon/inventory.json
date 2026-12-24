@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T19:21:31.983Z",
-  "commit": "4f8a1000",
+  "generatedAt": "2026-12-24T19:23:20.628Z",
+  "commit": "5eeb4d9f",
   "totals": {
-    "files": 2714,
-    "bytes": 25011293,
+    "files": 2715,
+    "bytes": 25015860,
     "byType": {
-      "docs": 1289,
+      "docs": 1290,
       "other": 37,
       "config": 312,
       "code": 537,
@@ -16,14 +16,14 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9350573,
+      "docs": 9354770,
       "other": 227610,
       "config": 915509,
       "code": 6139915,
       "tests": 1920223,
       "assets": 5820420,
       "data": 177676,
-      "shell": 459367
+      "shell": 459737
     },
     "modules": 41,
     "codeModules": 32,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "afa3321e0be8a7a0d4b8e74ed7831c3407f5c7a9364b01dd78a7aa7ad9cfe3f3"
+    "hash": "4a3ba4040451a77418f83c33c96f3bda02ccef6d26adad8e2ae835c4363fd4e6"
   },
   "modules": [
     {
@@ -731,8 +731,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 37259,
-      "sha256": "b62017817a474af5029dc5a4ee99f2d35ecdb25f7ae5e6778373db5af3ff97e1"
+      "bytes": 37331,
+      "sha256": "88a8238545bfdc37e6757e42a09eabcb9a3e97bf6d2c7175bc9b0595349ff78b"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -3587,8 +3587,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 49583,
-      "sha256": "39c3b9839ccc9f4a3f23d20a85fff01a9de1cf8ef62713fe537659eb390400f8"
+      "bytes": 49655,
+      "sha256": "61953e39a31a2d4bb1ed05fe9347dab0497147d8990ac735063ffbb28c47a5db"
     },
     {
       "path": "docs/preflight.md",
@@ -6993,6 +6993,12 @@
       "sha256": "e3f2cb82441723294448ab49bf059d83e3ef13a8174ecdacb8bd4a849a935973"
     },
     {
+      "path": "docs/sessions/2026-12-24-portal-same-version.md",
+      "type": "docs",
+      "bytes": 3838,
+      "sha256": "85855e54f4695c0f8584013e53fbe4b70068b19bc5dbc0bdbf8dfed7fc9b5b4d"
+    },
+    {
       "path": "docs/sessions/2026-12-24-reglament-autopr.md",
       "type": "docs",
       "bytes": 3779,
@@ -7037,8 +7043,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2037,
-      "sha256": "327e80a294b59facec85592679851434566d13d855cbd2f66a1bb9091933ea2d"
+      "bytes": 2252,
+      "sha256": "14656a9181e63f8d765354271f0db80e7648d3aa185d10efa55d02030e47f8b5"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -14639,8 +14645,8 @@
     {
       "path": "scripts/deploy-tgbridge.sh",
       "type": "shell",
-      "bytes": 19543,
-      "sha256": "6efa769ed00855be10678bced8cbca1ddabd44a56d26808dcd6875bbba460915"
+      "bytes": 19892,
+      "sha256": "259fba485b9ee0bd1ba5ce2a7e709fa7feb70d542a0d01f2bfccca59720017ea"
     },
     {
       "path": "scripts/dgs-snapshot.ps1",
@@ -15275,8 +15281,8 @@
     {
       "path": "scripts/journal-polygon-run.sh",
       "type": "shell",
-      "bytes": 5322,
-      "sha256": "cf4fe135b20459377966eeae8ed69651335ffeb3f55accb5c54e3f5d82aa3f90"
+      "bytes": 5343,
+      "sha256": "9cd32e0beeac71908547651a6a7e2cbfb9a25a36da711ee296367f28e41f700a"
     },
     {
       "path": "scripts/journal-publish.sh",
