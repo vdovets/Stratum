@@ -22,5 +22,6 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| analytics-refresh — карточка сессии до коммита (фикс регламентного скрипта) | `fix/analytics-refresh-card-82` | `.worktrees/analytics-refresh-card-82` | #1249 | ждёт ревью | 2026-12-24 |
 | Папки сессий — handoff-сессия не уезжает в чужую папку (session-folders 0.1.1) | `fix/session-folders-handoff-81` | `.worktrees/session-folders-handoff-81` | #1248 | ждёт ревью | 2026-12-24 |
 <!-- sessions:end -->
