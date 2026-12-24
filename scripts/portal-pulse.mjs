@@ -184,7 +184,8 @@ async function main() {
     if (diff.status !== 0) {
       run('git', ['-c', 'user.name=dsh-agent', '-c', 'user.email=agent@stratum.local', 'commit', '-q', '-m', `chore(portal): pulse ${today}`], { cwd: wt })
       run('git', ['-C', wt, 'push', '-q', '-u', 'origin', branch], { cwd: wt })
-      const pr = run(process.execPath, [join(ROOT, 'scripts', 'gh-pr.mjs'), '--auto', '--title', `chore(portal): pulse ${today}`, '--body', `Ежедневный пульс портала (systemd-таймер portal-pulse): ${status}. Проверки: ${notes.join('; ')}.`], { cwd: wt })
+      const reason = 'регламент portal-pulse без модели: автоматическая ветка, DSH-сессии нет'
+      const pr = run(process.execPath, [join(ROOT, 'scripts', 'gh-pr.mjs'), '--auto', '--title', `chore(portal): pulse ${today}`, '--allow-no-guards=' + reason, '--allow-no-preflight=' + reason, '--body', `Ежедневный пульс портала (systemd-таймер portal-pulse): ${status}. Проверки: ${notes.join('; ')}. Обход guards: ${reason}.\npreflight-bypass: ${reason}`], { cwd: wt })
       prUrl = (pr.out.split('\n').find((l) => l.includes('PR #')) || '').trim()
       console.log(prUrl || pr.out.slice(-200))
     }
