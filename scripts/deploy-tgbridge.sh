@@ -254,10 +254,10 @@ if [ "$NO_PORTAL" = 0 ]; then
       --field result=ok
     if [ "$ALLOW_SAME_VERSION" = "1" ]; then
       echo "   тег portal-v$PORTAL_VERSION не двигаю: повторная выкладка статусов с той же версией (--allow-same-version)"
-    elif node "$ROOT/scripts/release-tag.mjs" --project portal --commit "$PCOMMIT" --check >/dev/null 2>&1; then
+    elif node "$ROOT/scripts/release-tag.mjs" --project portal --version "$PORTAL_VERSION" --commit "$PCOMMIT" --check >/dev/null 2>&1; then
       :
     else
-      node "$ROOT/scripts/release-tag.mjs" --project portal --commit "$PCOMMIT" --apply --push \
+      node "$ROOT/scripts/release-tag.mjs" --project portal --version "$PORTAL_VERSION" --commit "$PCOMMIT" --apply --push \
         || echo "   ВНИМАНИЕ: тег портала не поставлен — scripts/release-tag.mjs --project portal --apply --push" >&2
     fi
   else

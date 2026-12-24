@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T19:26:17.928Z",
-  "commit": "7e46d53b",
+  "generatedAt": "2026-12-24T19:27:17.539Z",
+  "commit": "1cfc602e",
   "totals": {
-    "files": 2717,
-    "bytes": 25018741,
+    "files": 2718,
+    "bytes": 25022947,
     "byType": {
-      "docs": 1291,
+      "docs": 1292,
       "other": 37,
       "config": 312,
       "code": 537,
@@ -16,14 +16,14 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9357946,
+      "docs": 9361280,
       "other": 227610,
-      "config": 915509,
-      "code": 6139915,
-      "tests": 1920874,
+      "config": 915675,
+      "code": 6140026,
+      "tests": 1921413,
       "assets": 5820420,
       "data": 177676,
-      "shell": 458791
+      "shell": 458847
     },
     "modules": 41,
     "codeModules": 32,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "cc921ad064eaad9691b869bee52984e0f4018abd2e6817f8b48a994012a15f8b"
+    "hash": "0af3ccdc791fd3ec88401c125f995681e0a7b16e70d1a5d4c60c699ba6d8787c"
   },
   "modules": [
     {
@@ -4205,8 +4205,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 118769,
-      "sha256": "6c952a32e0ea298dd412f2c4900efc1dc36e0c48b20aad27db1e73611ae045a0"
+      "bytes": 118935,
+      "sha256": "7b12fcf5d911a99920cf964ad0754f5fdf3b73ff4e74512cfb2ef202996b5c0c"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -6997,6 +6997,12 @@
       "type": "docs",
       "bytes": 3299,
       "sha256": "e3f2cb82441723294448ab49bf059d83e3ef13a8174ecdacb8bd4a849a935973"
+    },
+    {
+      "path": "docs/sessions/2026-12-24-portal-release-version.md",
+      "type": "docs",
+      "bytes": 3334,
+      "sha256": "b00ba4fba772c9065b6e1cd60dc4ec871a91fec5a9bc41647a2602f68f36df07"
     },
     {
       "path": "docs/sessions/2026-12-24-portal-same-version.md",
@@ -14657,8 +14663,8 @@
     {
       "path": "scripts/deploy-tgbridge.sh",
       "type": "shell",
-      "bytes": 19892,
-      "sha256": "259fba485b9ee0bd1ba5ce2a7e709fa7feb70d542a0d01f2bfccca59720017ea"
+      "bytes": 19948,
+      "sha256": "0fa73e0fcfc5bdd8fd4cd9fc315d99772800cf7c72d49f54ee211b30ead628f9"
     },
     {
       "path": "scripts/dgs-snapshot.ps1",
@@ -16271,14 +16277,14 @@
     {
       "path": "scripts/release-tag.mjs",
       "type": "code",
-      "bytes": 7675,
-      "sha256": "0d409c7fb221afe09ea51b9001125d4cd1195f729cdb8f794bbf89f6e69df372"
+      "bytes": 7786,
+      "sha256": "187dff58626a779c3dbab2195bb4a4e120ab0e6e68657d78c113dae3fd9880d3"
     },
     {
       "path": "scripts/release-tag.test.mjs",
       "type": "tests",
-      "bytes": 4827,
-      "sha256": "33fb009088323cfcd84c0b0fc269ff80608696f14268d738e214f9f4206a606e"
+      "bytes": 5366,
+      "sha256": "554b4d224ce45060c541b1f75527176231d05f4c1784cf98b336b2573948c8c1"
     },
     {
       "path": "scripts/releases.mjs",
