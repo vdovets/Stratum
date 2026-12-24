@@ -2,9 +2,9 @@
 topic: analytics-refresh: снимок портала без бампа VERSION (--allow-same-version)
 branch: fix/analytics-same-version-104
 worktree: .worktrees/analytics-same-version-104
-pr: —
-status: в работе
-state: active
+pr: #1269
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
@@ -27,7 +27,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `bash -n scripts/analytics-refresh-run.sh`; `node --test scripts/analytics-refresh-run.test.mjs` (1/1).
 ## Публикация
-нет
+7e693be2
 ## Дифф
 scripts/analytics-refresh-run.sh; scripts/analytics-refresh-run.test.mjs; карточка; закрытие карточек ai-proxy и portal-same-version (влиты ранее).
 ## Долги

@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T19:27:17.539Z",
-  "commit": "1cfc602e",
+  "generatedAt": "2026-12-24T19:32:01.850Z",
+  "commit": "7e693be2",
   "totals": {
-    "files": 2718,
-    "bytes": 25022947,
+    "files": 2719,
+    "bytes": 25028113,
     "byType": {
-      "docs": 1292,
+      "docs": 1293,
       "other": 37,
       "config": 312,
       "code": 537,
@@ -16,11 +16,11 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9361280,
+      "docs": 9364667,
       "other": 227610,
       "config": 915675,
-      "code": 6140026,
-      "tests": 1921413,
+      "code": 6140579,
+      "tests": 1922639,
       "assets": 5820420,
       "data": 177676,
       "shell": 458847
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "0af3ccdc791fd3ec88401c125f995681e0a7b16e70d1a5d4c60c699ba6d8787c"
+    "hash": "c4a09455742a080155a970bf7cc66388a8e1c578d31ac36719eef719f9a542d4"
   },
   "modules": [
     {
@@ -4265,8 +4265,8 @@
     {
       "path": "docs/sessions/_template.md",
       "type": "docs",
-      "bytes": 2250,
-      "sha256": "60b15611b60b7412772c93481b4726ef4b00e1627ae1395471bc84c05fd48869"
+      "bytes": 2379,
+      "sha256": "db1e56266bae0966b26846bb00033757df34dd7d0374569e8ecc22ebfd59442e"
     },
     {
       "path": "docs/sessions/2026-12-05-dsh-2-panel.md",
@@ -6917,8 +6917,8 @@
     {
       "path": "docs/sessions/2026-12-24-analytics-same-version.md",
       "type": "docs",
-      "bytes": 3381,
-      "sha256": "356447df3e93dd5d2b7d7f4eba6018e29c3cb10e1547fed379388dec365e1801"
+      "bytes": 3382,
+      "sha256": "c9c68ac0baaa3a766a4e7ee7410b5ce744ef87a38447300e90958f595cf997cc"
     },
     {
       "path": "docs/sessions/2026-12-24-api-v1-version-next.md",
@@ -7017,6 +7017,12 @@
       "sha256": "44692087b6a83247e0ad3483cdbc6881b6834f241974ce0f1a4bffd9909f8326"
     },
     {
+      "path": "docs/sessions/2026-12-24-session-card-plan.md",
+      "type": "docs",
+      "bytes": 3238,
+      "sha256": "7ea0b2ecc9381343dba75668d5dc4aff3963e4810bafb9e9b3c9295bdc6e0dd2"
+    },
+    {
       "path": "docs/sessions/2026-12-24-session-folders-012-close.md",
       "type": "docs",
       "bytes": 3626,
@@ -7055,8 +7061,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2045,
-      "sha256": "8aab9684c755f532834ba514f9edfe4ae0036b8e257a1f71a0b5055990cbac32"
+      "bytes": 2064,
+      "sha256": "205fee1d2ddfb90971b1c1bd763b227e0de16a86d6d9249e7f0ccb9982b3e708"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -14387,14 +14393,14 @@
     {
       "path": "scripts/check-session-card.mjs",
       "type": "code",
-      "bytes": 7667,
-      "sha256": "0ca09227c79ccedb4f2b11d9b0f8cb7d691da1d36244997683679a5a4aa8e991"
+      "bytes": 8220,
+      "sha256": "85a5b505c7ec1241df2d43e10d3d57565761f254166e81c0d80537655b22cf31"
     },
     {
       "path": "scripts/check-session-card.test.mjs",
       "type": "tests",
-      "bytes": 7838,
-      "sha256": "2e4e096401e856590cc4db6e0cb35df8b7d5c8bc2889be9bc3aff4684b9c3015"
+      "bytes": 9064,
+      "sha256": "a23884dcc50808adf6fa7485e356f495bf0a04f7a863e1b75ed10edfb233b547"
     },
     {
       "path": "scripts/circle-metric.mjs",
