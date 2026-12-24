@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T10:41:12.090Z",
-  "commit": "1f83e448",
+  "generatedAt": "2026-12-24T10:41:48.795Z",
+  "commit": "11ad76dc",
   "totals": {
     "files": 2682,
-    "bytes": 24843966,
+    "bytes": 24843968,
     "byType": {
       "docs": 1268,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9245240,
+      "docs": 9245242,
       "other": 226715,
       "config": 910923,
       "code": 6109500,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "ce6eb14fa9a1326c6ed500c6f3e8cd9aadcadcacd479862023c86d75d425665a"
+    "hash": "48a7b977109ee6a805104a0e97b25d49ef98ce6384f1ba65099376415654694a"
   },
   "modules": [
     {
@@ -6893,8 +6893,8 @@
     {
       "path": "docs/sessions/2026-12-24-session-folders-api-close.md",
       "type": "docs",
-      "bytes": 3534,
-      "sha256": "d9d15bd737dbd6c6990887dc20646531c7c710ccc141ed48e68d86c621b9c461"
+      "bytes": 3536,
+      "sha256": "c916a631ebd5f23c8381b52d9f75b867a041bb82941c25e83323f1b020cd5a3b"
     },
     {
       "path": "docs/sessions/2026-12-24-session-folders-api.md",

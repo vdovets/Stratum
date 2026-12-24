@@ -2,7 +2,7 @@
 topic: Закрытие live-проверки session-folders 0.1.1 в Stratum API v1
 branch: docs/session-folders-api-close-86
 worktree: .worktrees/session-folders-api-close-86
-pr: —
+pr: #1254
 status: влито
 state: archived
 last-touched: 2026-12-24
