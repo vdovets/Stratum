@@ -129,6 +129,21 @@ test('--update: конфликт — код 1, список файлов, origin
   assert.equal(sh(work, 'status', '--porcelain'), '')
 })
 
+test('--update: конфликт сгенерированного снимка разрешается автоматически', (t) => {
+  const { work, other } = setup(t)
+  commit(other, 'scripts/sessions-index.mjs', 'import { writeFileSync } from "node:fs"\nwriteFileSync("docs/sessions/active.md", "sessions: v1\\n")\n', 'main: snapshot script')
+  commit(other, 'docs/sessions/active.md', 'sessions: v1\n', 'main: sessions snapshot')
+  sh(other, 'push', '-q', 'origin', 'main')
+  commit(work, 'docs/sessions/active.md', 'sessions: branch\n', 'feat: branch snapshot')
+  sh(work, 'push', '-q', 'origin', 'feat/x')
+  const { code, out, err } = run(work, ['--update', '--no-auto'])
+  assert.equal(code, 0, out + err)
+  assert.match(out, /конфликт снимков после rebase разрешён/)
+  assert.match(out, /снимки после rebase свежие/)
+  assert.equal(sh(work, 'status', '--porcelain'), '')
+  assert.equal(readFileSync(join(work, 'docs/sessions/active.md'), 'utf8'), 'sessions: v1\n')
+})
+
 test('--update: после rebase пересобирает и коммитит снимки', (t) => {
   const { bare, work, other } = setup(t)
   const snapshotScripts = {
