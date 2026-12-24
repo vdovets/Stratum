@@ -704,3 +704,7 @@ E6.22: консольные проверки четырёх обёрток пе�
 - `makeHandoff` передаёт полный последний ответ в `deriveNextStep` (и в legacy-`target: 'inbox'` пишет его в «Дальше»); тесты 19/19 (в т.ч. «текущая сессия вместо старого долга», явный next, метки в ответе, заголовок «Дальше», ответ длиннее 1200 символов, пропуск «продолжай»).
 - Live 24.12: установка `20261224-handoff-027` (бэкап 0.2.6), рестарт DSH 06:28:02Z, `verify ok` 06:28:45Z (spiral 0.22.0/state 0.22.0, plugin 0.2.4, apiPlugins 6, apiPaths 14=expectedPaths 14, apiProxies 4); `/api/stratum/v1/plugins` → session-handoff 0.2.7; `/state` 200 ok; история — docs/history/2026-12-24-handoff-next-step.md.
 
+
+- DSH 0.3 фаза 0 (24.12): снимок `0.3.0-rc.4`, карта кода, инвентарь модификаций «зачем → тест → откат» и черновик образа/compose `infra/dsh-next/` — в `docs/dsh-next/`; прод, DNS, Portainer и профиль не тронуты.
+- DSH 0.3 фаза 0: каталог `infra/dsh-next/` приписан к области плагинов в `scripts/portal-sync.mjs`; тест `portal-sync.test.mjs` — 21/21.
+- DSH 0.3 фаза 0: фаза 1 (сборка образа, отдельный стек, DNS/NPM/Portainer, cutover) — после отдельного «да» владельца.
