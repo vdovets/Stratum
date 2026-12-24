@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T19:29:35.268Z",
-  "commit": "8b0a8be8",
+  "generatedAt": "2026-12-24T19:35:13.079Z",
+  "commit": "4bb59bee",
   "totals": {
-    "files": 2720,
-    "bytes": 25027997,
+    "files": 2721,
+    "bytes": 25033144,
     "byType": {
-      "docs": 1293,
+      "docs": 1294,
       "other": 37,
       "config": 312,
       "code": 537,
@@ -16,11 +16,11 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9364661,
+      "docs": 9368029,
       "other": 227610,
       "config": 915946,
-      "code": 6140026,
-      "tests": 1922284,
+      "code": 6140579,
+      "tests": 1923510,
       "assets": 5820420,
       "data": 177676,
       "shell": 459374
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "cafbf947f6355421ecc5740274b69c36f54e880c2c9516f8e2929e3ee19c90fa"
+    "hash": "62b491baa0cdcf09c9d70421aa2f740c18a2403acf6c3bf13dbb286c03d74f25"
   },
   "modules": [
     {
@@ -4265,8 +4265,8 @@
     {
       "path": "docs/sessions/_template.md",
       "type": "docs",
-      "bytes": 2250,
-      "sha256": "60b15611b60b7412772c93481b4726ef4b00e1627ae1395471bc84c05fd48869"
+      "bytes": 2379,
+      "sha256": "db1e56266bae0966b26846bb00033757df34dd7d0374569e8ecc22ebfd59442e"
     },
     {
       "path": "docs/sessions/2026-12-05-dsh-2-panel.md",
@@ -7021,6 +7021,12 @@
       "type": "docs",
       "bytes": 3779,
       "sha256": "44692087b6a83247e0ad3483cdbc6881b6834f241974ce0f1a4bffd9909f8326"
+    },
+    {
+      "path": "docs/sessions/2026-12-24-session-card-plan.md",
+      "type": "docs",
+      "bytes": 3239,
+      "sha256": "a81c19b4ef44c6e466386538c83797fe0fa663cd1682cad6cfaa784c432dbb3d"
     },
     {
       "path": "docs/sessions/2026-12-24-session-folders-012-close.md",
@@ -14393,14 +14399,14 @@
     {
       "path": "scripts/check-session-card.mjs",
       "type": "code",
-      "bytes": 7667,
-      "sha256": "0ca09227c79ccedb4f2b11d9b0f8cb7d691da1d36244997683679a5a4aa8e991"
+      "bytes": 8220,
+      "sha256": "85a5b505c7ec1241df2d43e10d3d57565761f254166e81c0d80537655b22cf31"
     },
     {
       "path": "scripts/check-session-card.test.mjs",
       "type": "tests",
-      "bytes": 7838,
-      "sha256": "2e4e096401e856590cc4db6e0cb35df8b7d5c8bc2889be9bc3aff4684b9c3015"
+      "bytes": 9064,
+      "sha256": "a23884dcc50808adf6fa7485e356f495bf0a04f7a863e1b75ed10edfb233b547"
     },
     {
       "path": "scripts/circle-metric.mjs",
