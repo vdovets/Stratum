@@ -1,0 +1,10 @@
+[Unit]
+Description=Quarterly offsite verify: Jan/Apr/Jul/Oct 1 at 06:00 MSK
+
+[Timer]
+OnCalendar=*-01,04,07,10-01 06:00:00 Europe/Moscow
+Persistent=true
+Unit=stratum-offsite-verify.service
+
+[Install]
+WantedBy=timers.target

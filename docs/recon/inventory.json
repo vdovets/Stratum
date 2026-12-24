@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T19:48:17.954Z",
-  "commit": "83515048",
+  "generatedAt": "2026-12-24T20:15:53.850Z",
+  "commit": "0b5be533",
   "totals": {
-    "files": 2724,
-    "bytes": 25046229,
+    "files": 2735,
+    "bytes": 25073885,
     "byType": {
-      "docs": 1297,
+      "docs": 1301,
       "other": 37,
-      "config": 312,
+      "config": 314,
       "code": 537,
-      "tests": 336,
+      "tests": 340,
       "assets": 98,
       "data": 2,
-      "shell": 105
+      "shell": 106
     },
     "typeBytes": {
-      "docs": 9378266,
+      "docs": 9393727,
       "other": 227610,
-      "config": 915946,
-      "code": 6141501,
-      "tests": 1925436,
+      "config": 917571,
+      "code": 6142871,
+      "tests": 1931825,
       "assets": 5820420,
       "data": 177676,
-      "shell": 459374
+      "shell": 462185
     },
     "modules": 41,
     "codeModules": 32,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "ed552ce0a48090cf886c31b2ac30070167d2f5f201d925c986a00c41fddac1f3"
+    "hash": "91fc321c8335c719b9ac528854aa1bd459ffa6c10c97dbe689bee2ef124ac8bb"
   },
   "modules": [
     {
@@ -731,8 +731,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 37331,
-      "sha256": "88a8238545bfdc37e6757e42a09eabcb9a3e97bf6d2c7175bc9b0595349ff78b"
+      "bytes": 37169,
+      "sha256": "c625adf11f9032a6b4fd893ebe7197131576c4313ba4878b473da2d0ff140fd9"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -851,8 +851,8 @@
     {
       "path": "docs/backup-checks.md",
       "type": "docs",
-      "bytes": 31762,
-      "sha256": "16ee2963242c1bed7eeb80dfae706d2ec8949009dcd72ca1feb95e8b0ab445b5"
+      "bytes": 32567,
+      "sha256": "61b28934af7b037974e1bee600e9d68986bd0ba064ea4787f0b59560d45648eb"
     },
     {
       "path": "docs/bitrix24-crm.md",
@@ -3551,8 +3551,8 @@
     {
       "path": "docs/portal/tasks_page.py",
       "type": "code",
-      "bytes": 3304,
-      "sha256": "f2d7bcde624448e4e11ee8b9c0dc1ac552ecaa571e5d67d0dd8b62b452db646a"
+      "bytes": 3815,
+      "sha256": "47ea5c10f7b5e9d3b7e229ef6e5d5813ae03cb2306b2f0813a2d410410bb1f5f"
     },
     {
       "path": "docs/portal/test_coordination_notes.py",
@@ -3587,8 +3587,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 49655,
-      "sha256": "61953e39a31a2d4bb1ed05fe9347dab0497147d8990ac735063ffbb28c47a5db"
+      "bytes": 49493,
+      "sha256": "90872842f5f9fc0f62efeafca6a041484ad80a7eb38f7fc5fe1939fd064b9545"
     },
     {
       "path": "docs/preflight.md",
@@ -4205,8 +4205,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 119206,
-      "sha256": "b6fe77ce501323bf2e29fc273a172caccbfab56ee565c96df33be219535de141"
+      "bytes": 120412,
+      "sha256": "e56d82afa6ec3712646fb24a5b2b1001802446735f373f75002417e85be11416"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -6921,6 +6921,12 @@
       "sha256": "c9c68ac0baaa3a766a4e7ee7410b5ce744ef87a38447300e90958f595cf997cc"
     },
     {
+      "path": "docs/sessions/2026-12-24-analytics-uptime.md",
+      "type": "docs",
+      "bytes": 3420,
+      "sha256": "84c3057e13064b55992dfca76b71628a34ae1a86c302ebe63e588ed16b093af6"
+    },
+    {
       "path": "docs/sessions/2026-12-24-api-v1-version-next.md",
       "type": "docs",
       "bytes": 4841,
@@ -7003,6 +7009,24 @@
       "type": "docs",
       "bytes": 3521,
       "sha256": "694c9d2bc8b216ec9d97b7899532347c3d5c0642667e93051e1e6cd680263140"
+    },
+    {
+      "path": "docs/sessions/2026-12-24-journal-slot-reuse.md",
+      "type": "docs",
+      "bytes": 4518,
+      "sha256": "e815e4f883924a1ec40c66e6c86a05bc27d1793976f019b2406c8a526e7644d1"
+    },
+    {
+      "path": "docs/sessions/2026-12-24-journal-slot-timer-tz.md",
+      "type": "docs",
+      "bytes": 3469,
+      "sha256": "9e5cc2dc822c488948aa2b1be91ea3457dfe0ec9419d10e706dbb690e8335b75"
+    },
+    {
+      "path": "docs/sessions/2026-12-24-offsite-verify-timer.md",
+      "type": "docs",
+      "bytes": 3541,
+      "sha256": "98dbf8321cffe3ffc9e993e3a1dfea81239bee2fe4c7700c6fe0ffea3d4f252d"
     },
     {
       "path": "docs/sessions/2026-12-24-plane-alert-name.md",
@@ -7253,8 +7277,8 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 20129,
-      "sha256": "40051892261f0af6cbc1a6ffde5171f100ee6d1f6663c1dc0d7ec558e6300c2b"
+      "bytes": 20161,
+      "sha256": "3a2f78e5f3d8c0cba8825a0d497ba4ce8a8ca28e2d364760354e34479db1cbcd"
     },
     {
       "path": "docs/tasks/registry.json",
@@ -7687,6 +7711,18 @@
       "type": "shell",
       "bytes": 7074,
       "sha256": "59df834aa8b7a2cd87885daebda5f1a0a9827befdb1bd642e851870545f00c12"
+    },
+    {
+      "path": "infra/backup/stratum-offsite-verify.service",
+      "type": "config",
+      "bytes": 183,
+      "sha256": "06d763a66975e1ccdbec5566415f28aded610c4e508c37d2694d9c332e1198b5"
+    },
+    {
+      "path": "infra/backup/stratum-offsite-verify.timer",
+      "type": "config",
+      "bytes": 222,
+      "sha256": "558e06d0270d955695f408418117800fb628ba9ea759bd2707e3d4ca33d03b4e"
     },
     {
       "path": "infra/backup/stratum-offsite.py",
@@ -10583,8 +10619,8 @@
     {
       "path": "infra/reglament/journal-slot-check.timer",
       "type": "config",
-      "bytes": 209,
-      "sha256": "462d0492f6a8a9fc1afc1a66eb31feb665036b4205870cc1912a2addeb4d9570"
+      "bytes": 223,
+      "sha256": "4d70bfd4b2b318a2d2a80e19d0afb8be8f657a972f61e924a492f7153c39d7cc"
     },
     {
       "path": "infra/reglament/log-watch.service",
@@ -14199,10 +14235,16 @@
       "sha256": "8cab89eda04b41c0158458b30dd6bfdb4966cfc36dc9bd8bcd2b7620c70858eb"
     },
     {
+      "path": "scripts/analytics-uptime.test.mjs",
+      "type": "tests",
+      "bytes": 1889,
+      "sha256": "336b361ac8e3d86124a38c3cd6fa051a59831a04693c29e7345b5f99880a262d"
+    },
+    {
       "path": "scripts/analytics.mjs",
       "type": "code",
-      "bytes": 10499,
-      "sha256": "d502ecac3189c6d37fca84cfebe56aa61308c8a4a61f274cd0d8e00e22d5596e"
+      "bytes": 10581,
+      "sha256": "96cc2a2fcff7b617c57ccfe8cb85371602452739a633a308f542b9ed3f9a79e3"
     },
     {
       "path": "scripts/antivirus-check-mark.sh",
@@ -15249,6 +15291,12 @@
       "sha256": "9832b9ef98661b74cb72cbb3eacdd9525322728b6be6d39e3c8e9d4efa640eaf"
     },
     {
+      "path": "scripts/install-offsite-verify-timer.sh",
+      "type": "shell",
+      "bytes": 2811,
+      "sha256": "5374db04ce54e59c4ab0e53ba686e574dc6519781c39860d1ebccdb28b439951"
+    },
+    {
       "path": "scripts/install-plane-data-backup.sh",
       "type": "shell",
       "bytes": 6907,
@@ -15347,14 +15395,26 @@
     {
       "path": "scripts/journal-slot-check.mjs",
       "type": "code",
-      "bytes": 23561,
-      "sha256": "3c80a0f06b18708babac4c2f5b6ebb017f71331e9561b014be2ede3bbd4bd3b2"
+      "bytes": 24338,
+      "sha256": "36d08d9721fc2badfa3a2fcb5b964992b7416fd512417398d8691ba8910110ad"
     },
     {
       "path": "scripts/journal-slot-check.test.mjs",
       "type": "tests",
       "bytes": 8257,
       "sha256": "f931b7f09f81ba8275c6bb8fc1e82c8db29de66ba6532df6fbac4cd3e5ccfeae"
+    },
+    {
+      "path": "scripts/journal-slot-reuse.test.mjs",
+      "type": "tests",
+      "bytes": 2919,
+      "sha256": "fcfa2ef7b1ad9b98fc2fb49fe05b99f4b1cf50421dba930b919eb613bbb3fb2b"
+    },
+    {
+      "path": "scripts/journal-slot-timer-tz.test.mjs",
+      "type": "tests",
+      "bytes": 651,
+      "sha256": "8f3259ae89f504387b8d03c2f9c2b721b8fce7642ff35685d32592e144df0920"
     },
     {
       "path": "scripts/journal-stage.sh",
@@ -15805,6 +15865,12 @@
       "type": "tests",
       "bytes": 12709,
       "sha256": "4fad8e3e4e4b8fbfe47867b91042eba926e105d05024d46ba9614f555f6f511c"
+    },
+    {
+      "path": "scripts/offsite-verify-timer.test.mjs",
+      "type": "tests",
+      "bytes": 930,
+      "sha256": "d9d2402c6011a3e6edad381da62a4b686bc838c5133b15cde304c2f44eced635"
     },
     {
       "path": "scripts/one-gate.mjs",

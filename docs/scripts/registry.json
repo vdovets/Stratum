@@ -309,6 +309,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/analytics-uptime.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Живость в снимке аналитики: кэш ищется и в рабочем дереве, и в основном.",
+      "switchIds": []
+    },
+    {
       "path": "scripts/analytics.mjs",
       "kind": "node",
       "group": "скрипт",
@@ -1558,6 +1565,13 @@
       ]
     },
     {
+      "path": "scripts/install-offsite-verify-timer.sh",
+      "kind": "bash",
+      "group": "страж",
+      "desc": "Установка квартальной проверки внешней копии (stratum-offsite.py --verify) на хост.",
+      "switchIds": []
+    },
+    {
       "path": "scripts/install-plane-data-backup.sh",
       "kind": "bash",
       "group": "скрипт",
@@ -1682,6 +1696,20 @@
     },
     {
       "path": "scripts/journal-slot-check.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/journal-slot-reuse.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Повторный запуск createSlotRowPr: существующая удалённая ветка слота переиспользуется,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/journal-slot-timer-tz.test.mjs",
       "kind": "node",
       "group": "тест",
       "desc": "тест",
@@ -2207,6 +2235,13 @@
     },
     {
       "path": "scripts/npm-upstream-keepalive.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/offsite-verify-timer.test.mjs",
       "kind": "node",
       "group": "тест",
       "desc": "тест",
