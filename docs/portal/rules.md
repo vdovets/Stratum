@@ -51,7 +51,7 @@
 | Раздел | Суть | Где описано |
 |---|---|---|
 | Язык | Русский — общение/доки; код, имена, ветки, коммиты/PR — английский; ветки `feat\|fix\|chore\|docs/<тема>-<номер>`. | `AGENTS.md` |
-| План и цель | Прямой ход: цель (`create_goal`) и план (`todo_write`, 3–7; предпоследний — «Итог сессии: ИИ/математика», последний — «Портал: …»); «Простыми словами» и «Без ИИ»; долги — `inbox/duty/ledger.md` — docs/plan-and-goal.md. | `AGENTS.md` |
+| План и цель | Прямой ход: цель (`create_goal`) и план (`todo_write`, 3–7; предпоследний — «Итог сессии: ИИ/математика», последний — «Портал: …»); «Простыми словами» и «Без ИИ»; долги — `inbox/duty/ledger.md` — docs/plan-and-goal.md; пополнение/закрытие — только дописыван… | `AGENTS.md` |
 | Карта знаний | «Где про X» — `node scripts/knowledge-map.mjs --query "X"`; новый документ — `--write`, `--accept`. | `AGENTS.md` |
 | Зодчий — архитектурный диспетчер | Идея — карточка/вердикт по docs/architecture/zodchy.md (`zodchy`, `docs/architecture/map.yaml`); без решения владельца архитектура не меняется; «Не ОС» — L0. | `AGENTS.md` |
 | Память проекта | Поиск — `node scripts/memory-search.mjs --query "…"`, `node scripts/memory.mjs "…"`; код 4 — `--allow-stale`. | `AGENTS.md` |
