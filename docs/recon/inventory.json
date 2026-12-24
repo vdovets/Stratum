@@ -1,34 +1,34 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T16:09:00.457Z",
-  "commit": "a04027f2",
+  "generatedAt": "2026-12-24T17:08:25.433Z",
+  "commit": "1d3e6d87",
   "totals": {
-    "files": 2689,
-    "bytes": 24879720,
+    "files": 2696,
+    "bytes": 24902360,
     "byType": {
-      "docs": 1272,
+      "docs": 1275,
       "other": 36,
-      "config": 309,
-      "code": 535,
-      "tests": 332,
+      "config": 311,
+      "code": 536,
+      "tests": 333,
       "assets": 98,
       "data": 2,
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9266409,
+      "docs": 9277436,
       "other": 226715,
-      "config": 911876,
-      "code": 6113249,
-      "tests": 1908263,
+      "config": 912720,
+      "code": 6118692,
+      "tests": 1913589,
       "assets": 5820420,
       "data": 175024,
       "shell": 457764
     },
-    "modules": 40,
-    "codeModules": 31,
+    "modules": 41,
+    "codeModules": 32,
     "pages": 69,
-    "entities": 390,
+    "entities": 391,
     "entityByType": {
       "ST": 23,
       "DM": 36,
@@ -41,11 +41,11 @@
       "PR": 76,
       "DC": 130,
       "EX": 12,
-      "PL": 40,
+      "PL": 41,
       "EN": 5,
       "RC": 10
     },
-    "hash": "5323b05b9ec8c22181da99aad909b0f5ca10399a8cf8fd84e9ca89efc696a717"
+    "hash": "ed82e0f397df024335e6c49fef8e82d38387d98c8f3285083c11b3d9744009e1"
   },
   "modules": [
     {
@@ -526,6 +526,18 @@
       "files": 75,
       "bytes": 1474319,
       "hash": "19a490ea7c90045890dda231596eb6272c4f2aa2a7a5099990722d4d73be5907",
+      "source": "package"
+    },
+    {
+      "id": "PL-41",
+      "name": "@stratum/ai-proxy",
+      "version": "0.1.0",
+      "path": "infra/dsh-ai-proxy",
+      "description": "E3.2 AI-proxy: deny policy, cache and per-module token accounting at the DSH llm/stream waterfall",
+      "status": "",
+      "files": 6,
+      "bytes": 13995,
+      "hash": "1b057809bafaf2330efd8d5e2cab2f5cf996eec25326531bda7e19bba0549a4b",
       "source": "package"
     }
   ],
@@ -1163,8 +1175,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 138236,
-      "sha256": "8cf2bb1648f98b946105b9cb3f0bcc393410195627f50b1c6fe15807a80bbd16"
+      "bytes": 138479,
+      "sha256": "436640d0cb1564e09e98ab4c4c674649db92ccec81fd6f2a2f7fa769f81b5c31"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -2831,8 +2843,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 189474,
-      "sha256": "12b1ec4827e7dade9235301b33a079b1696906956bed2480a84e17233f0b46f3"
+      "bytes": 191239,
+      "sha256": "2ff52477698d69a22bb7e1dac77cf70077bd5aa169344c9edd5540bfc782a2a9"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -3401,8 +3413,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 151366,
-      "sha256": "1064c6e1b42833431ad77a7bc87c5a5ab7f6809f9b2c3ba0b1613a296f042ae0"
+      "bytes": 152362,
+      "sha256": "616b8780c2961254fc0f05d80c9192ec6997e9d6f44b1dd8abf64933e379e785"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3857,8 +3869,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 53910,
-      "sha256": "d18a87f0c472ede6f840611dbcb67a75d1687b12c36dfcf368730c4bd141b688"
+      "bytes": 54138,
+      "sha256": "59aecdea5b740b6e2b2973c26780f018742f6c1977bfd0ff9bb59bf5f5fe744e"
     },
     {
       "path": "docs/recon/notify.json",
@@ -3899,8 +3911,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 85985,
-      "sha256": "d7f682987ce9c825b684d06e67791e13df75e1a410ab563a69c9ee196ed9b95a"
+      "bytes": 86550,
+      "sha256": "5ce4fa9612021e61d995b431d09f5dfffa1be0d0cacc60ec249907c9f3323b85"
     },
     {
       "path": "docs/recon/run-report.md",
@@ -6855,6 +6867,12 @@
       "sha256": "e119c8cc3ed99c65fd0d266d8e7a9b8a0a064db292e8a244c21d8190ae04c8e0"
     },
     {
+      "path": "docs/sessions/2026-12-24-ai-proxy-e3-2.md",
+      "type": "docs",
+      "bytes": 4619,
+      "sha256": "417e9fff0a09bb79ed4526b1eec44befc4f453b9a044dee1d93d8cb07979594f"
+    },
+    {
       "path": "docs/sessions/2026-12-24-analytics-refresh-card.md",
       "type": "docs",
       "bytes": 2465,
@@ -6935,8 +6953,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2051,
-      "sha256": "44e367efc1b453711e43f5d5ff2b52e3f6b5eac420a2db3305a1eebf11efe012"
+      "bytes": 2257,
+      "sha256": "36177b5211db5ed22c86804721bc2f303c0dbac77bbca52d6a391d64e3410963"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -7699,6 +7717,42 @@
       "type": "tests",
       "bytes": 786,
       "sha256": "d0c4ee0bc12ca1d6256761efe8684de71b91914c7f0e406816dd1b00b4bffdb1"
+    },
+    {
+      "path": "infra/dsh-ai-proxy/CHANGELOG.md",
+      "type": "docs",
+      "bytes": 536,
+      "sha256": "efd3b49c265e9dd1c9998dd0e49c9c15bd6a03c84cf5ae676e6ae5a462c15403"
+    },
+    {
+      "path": "infra/dsh-ai-proxy/cordis.patch.yml",
+      "type": "config",
+      "bytes": 316,
+      "sha256": "0a0d37efb4943a173c03c9978f9693a9f7e1343521b86131935013c2abefd293"
+    },
+    {
+      "path": "infra/dsh-ai-proxy/index.js",
+      "type": "code",
+      "bytes": 5420,
+      "sha256": "e0ee9bc0601ff6ba0d8169c5d2cac8df7c4964d415ee3a0d365908edfd72ea2f"
+    },
+    {
+      "path": "infra/dsh-ai-proxy/package.json",
+      "type": "config",
+      "bytes": 528,
+      "sha256": "e24d46cb91207cbf685e2251e1961c336a932d12d67ef6af49c9c00a68997d37"
+    },
+    {
+      "path": "infra/dsh-ai-proxy/README.md",
+      "type": "docs",
+      "bytes": 1869,
+      "sha256": "8361632305ca81393b277d03056905521429f13540408a3cd556e606d8e02e43"
+    },
+    {
+      "path": "infra/dsh-ai-proxy/test/ai-proxy.test.mjs",
+      "type": "tests",
+      "bytes": 5326,
+      "sha256": "28f5264eee33647d0204924f9934aa9b39984302da306b180cd10c41c626954a"
     },
     {
       "path": "infra/dsh-control/CHANGELOG.md",
@@ -15875,8 +15929,8 @@
     {
       "path": "scripts/portal-sync.mjs",
       "type": "code",
-      "bytes": 18072,
-      "sha256": "18d492faa54aa5c9f656d998ac728c5a4cbd811462fa50f657e41220e47952b8"
+      "bytes": 18095,
+      "sha256": "304c1c13448c91c3a72f8901dff0c0990b8527eb428f0320d81255295efb7b79"
     },
     {
       "path": "scripts/portal-sync.test.mjs",
