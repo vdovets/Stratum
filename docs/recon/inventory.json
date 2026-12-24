@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T20:06:21.709Z",
-  "commit": "b6a5183e",
+  "generatedAt": "2026-12-24T20:10:16.510Z",
+  "commit": "e142a990",
   "totals": {
-    "files": 2730,
-    "bytes": 25054359,
+    "files": 2732,
+    "bytes": 25063120,
     "byType": {
-      "docs": 1298,
+      "docs": 1299,
       "other": 37,
       "config": 314,
       "code": 537,
-      "tests": 338,
+      "tests": 339,
       "assets": 98,
       "data": 2,
       "shell": 106
     },
     "typeBytes": {
-      "docs": 9382126,
+      "docs": 9386888,
       "other": 227610,
-      "config": 916986,
-      "code": 6141184,
-      "tests": 1926172,
+      "config": 917289,
+      "code": 6141961,
+      "tests": 1929091,
       "assets": 5820420,
       "data": 177676,
       "shell": 462185
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "ee3adb2be1ca2500a9607a72de990fa527f3ff6c67c58b4a189d92e578739370"
+    "hash": "6120c38acfe85ce92c643532a17e24ebe5b956d4fef59cc281990f7cf3a7f159"
   },
   "modules": [
     {
@@ -4205,8 +4205,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 119827,
-      "sha256": "68f2be99dcbc0a34623056d99837d5121d65b394d8b6bc6f8e52a4d254fa9189"
+      "bytes": 120130,
+      "sha256": "c4813ff2c1beda69275a3165a27c204d53419de5e1696760a03403d32dc08e9d"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -6999,6 +6999,12 @@
       "sha256": "694c9d2bc8b216ec9d97b7899532347c3d5c0642667e93051e1e6cd680263140"
     },
     {
+      "path": "docs/sessions/2026-12-24-journal-slot-reuse.md",
+      "type": "docs",
+      "bytes": 4517,
+      "sha256": "b0f89e43de81718a5ef6e3dee3ea6697028765f880e156cae01fc43f1e4c5089"
+    },
+    {
       "path": "docs/sessions/2026-12-24-journal-slot-timer-tz.md",
       "type": "docs",
       "bytes": 3469,
@@ -7091,8 +7097,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2049,
-      "sha256": "adbfe2beedca19c10cde58ec8f12f45d65d9f289887d019e549c01fdaedcd7e8"
+      "bytes": 2294,
+      "sha256": "565acaaf010e9f543f3e5aa2137d0e8cf8cdde0b66bbf89067318de61f2c56bc"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -15371,14 +15377,20 @@
     {
       "path": "scripts/journal-slot-check.mjs",
       "type": "code",
-      "bytes": 23561,
-      "sha256": "3c80a0f06b18708babac4c2f5b6ebb017f71331e9561b014be2ede3bbd4bd3b2"
+      "bytes": 24338,
+      "sha256": "36d08d9721fc2badfa3a2fcb5b964992b7416fd512417398d8691ba8910110ad"
     },
     {
       "path": "scripts/journal-slot-check.test.mjs",
       "type": "tests",
       "bytes": 8257,
       "sha256": "f931b7f09f81ba8275c6bb8fc1e82c8db29de66ba6532df6fbac4cd3e5ccfeae"
+    },
+    {
+      "path": "scripts/journal-slot-reuse.test.mjs",
+      "type": "tests",
+      "bytes": 2919,
+      "sha256": "fcfa2ef7b1ad9b98fc2fb49fe05b99f4b1cf50421dba930b919eb613bbb3fb2b"
     },
     {
       "path": "scripts/journal-slot-timer-tz.test.mjs",
