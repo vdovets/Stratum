@@ -19,7 +19,7 @@ J-52/J-53 флапали из-за фиксированных `waitForTimeout` �
 - [x] J-53: ждать фокус/результаты после `/` и ввода, ждать очистку после Esc.
 - [x] Syntax-check и тесты `journal-check.test.mjs`.
 - [ ] Проверки, PR; живой Playwright-прогон — на стенде с браузером.
-Портал: правка скрипта проверки журнала, отдельная страница не меняется.
+Портал: docs/journal-tests.md обновлён (детерминизм J-52/J-53).
 ## Сделано
 - `scripts/journal-check.mjs`: в блоке J-52 (ширины 390/1024/1440) и J-53 `waitForTimeout` заменены на `waitForSelector`/`waitForFunction` с таймаутом 15 c и `.catch(() => {})`; условия — наличие `#search-results li` или видимый `#search-empty`, после Esc — пустое поле и 0 результатов.
 - `node --check scripts/journal-check.mjs` — ок; `scripts/journal-check.test.mjs` — 2/2 (summarize без изменений).
@@ -30,7 +30,7 @@ J-52/J-53 флапали из-за фиксированных `waitForTimeout` �
 ## Публикация
 нет
 ## Дифф
-scripts/journal-check.mjs; карточка.
+scripts/journal-check.mjs; docs/journal-tests.md; карточка.
 ## Долги
 - нет
 проверено: 2026-12-24, syntax-check и тесты 2/2; Playwright-прогон — на стенде
