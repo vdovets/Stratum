@@ -73,7 +73,8 @@ git add -A
 git -c user.name="dsh-agent" -c user.email="agent@stratum.local" commit -q -m "chore(portal): refresh analytics and maps $TODAY"
 git push -q -u origin "$BRANCH"
 REASON="регламент analytics-refresh без модели: автоматическая ветка, стражи не запускались"
-PR_OUT="$(node "$ROOT/scripts/gh-pr.mjs" --auto --title "chore(portal): refresh analytics and maps $TODAY" --allow-no-guards="$REASON" --body "Автоматическое обновление снимка аналитики и карт портала за $TODAY (systemd-таймер analytics-refresh). Обновлены docs/portal/analytics.json, карты tools/rules/admin-scripts, версия портала не бампается (--allow-same-version), инвентарь. Причина обхода: $REASON." 2>&1 || true)"
+PR_OUT="$(node "$ROOT/scripts/gh-pr.mjs" --auto --title "chore(portal): refresh analytics and maps $TODAY" --allow-no-guards="$REASON" --allow-no-preflight="$REASON" --body "Автоматическое обновление снимка аналитики и карт портала за $TODAY (systemd-таймер analytics-refresh). Обновлены docs/portal/analytics.json, карты tools/rules/admin-scripts, версия портала не бампается (--allow-same-version), инвентарь. Обход guards: $REASON.
+preflight-bypass: $REASON" 2>&1 || true)"
 echo "$PR_OUT" | tail -3
 PR_NUM="$(printf '%s' "$PR_OUT" | grep -oE 'PR #[0-9]+' | grep -oE '[0-9]+' | head -1)"
 if [ -z "$PR_NUM" ]; then echo "PR не создан — нужен ручной разбор"; exit 1; fi

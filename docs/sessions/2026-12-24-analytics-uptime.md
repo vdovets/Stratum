@@ -2,9 +2,9 @@
 topic: analytics collectUptime и tasks_page: кэш host-status и в основном дереве
 branch: fix/analytics-uptime-main-111
 worktree: .worktrees/analytics-uptime-main-111
-pr: —
-status: в работе
-state: active
+pr: #1276
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
@@ -28,7 +28,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `node --test scripts/analytics-uptime.test.mjs` (2/2); `node --check scripts/analytics.mjs`.
 ## Публикация
-нет
+7f502310
 ## Дифф
 scripts/analytics.mjs; scripts/analytics-uptime.test.mjs; docs/portal/tasks_page.py; карточка; закрытие карточки plane-report-sub (влита).
 ## Долги
