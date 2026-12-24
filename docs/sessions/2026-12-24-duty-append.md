@@ -2,9 +2,9 @@
 topic: append-only пополнение ledger скриптом с flock, бэкапом и защитой от дублей
 branch: fix/duty-append-118
 worktree: .worktrees/duty-append-118
-pr: —
-status: в работе
-state: active
+pr: #1284
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
@@ -29,7 +29,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `node --test scripts/duty-append.test.mjs` — 3/3; ручной CLI на временном ledger: строка добавлена, бэкап создан; `node scripts/agents-diet.mjs`.
 ## Публикация
-нет
+34f7f13d
 ## Дифф
 scripts/duty-append.mjs; scripts/duty-append.test.mjs; AGENTS.md; карточка; снимки.
 ## Долги

@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T20:34:22.201Z",
-  "commit": "1bb15584",
+  "generatedAt": "2026-12-24T20:38:44.191Z",
+  "commit": "0ca95179",
   "totals": {
-    "files": 2746,
-    "bytes": 25112169,
+    "files": 2747,
+    "bytes": 25115780,
     "byType": {
-      "docs": 1307,
+      "docs": 1308,
       "other": 37,
       "config": 314,
       "code": 539,
@@ -16,11 +16,11 @@
       "shell": 106
     },
     "typeBytes": {
-      "docs": 9416940,
+      "docs": 9420428,
       "other": 227610,
       "config": 919192,
-      "code": 6148961,
-      "tests": 1938895,
+      "code": 6148999,
+      "tests": 1938980,
       "assets": 5820420,
       "data": 177676,
       "shell": 462475
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "9ee4f1997073d4a789dcc268c7c9ecac27ec5e3c5f53132869d676d1cb07eba5"
+    "hash": "ecc5817f85a86b66478570c5b23a76777778c4595cb240171848717db3f086f5"
   },
   "modules": [
     {
@@ -3461,8 +3461,8 @@
     {
       "path": "docs/portal/README.md",
       "type": "docs",
-      "bytes": 35616,
-      "sha256": "8fbcb35bec51be8330988285f6363d93ee40a2d5fbbafe348c3c54bd0c54a2ea"
+      "bytes": 35979,
+      "sha256": "c8a6cdc7f4328831d9e09c6e4463bb01e59c02dec53ce1eb09f0b21a2194bf39"
     },
     {
       "path": "docs/portal/registry_page.py",
@@ -6983,8 +6983,8 @@
     {
       "path": "docs/sessions/2026-12-24-duty-append.md",
       "type": "docs",
-      "bytes": 3859,
-      "sha256": "7ea2c7b7138821c9f7165209c2ae95a281d179e36782b521bb64e964ac99c742"
+      "bytes": 3860,
+      "sha256": "84c19b61fa80b711d712c591f5be318d9460f6c63de803c6c74cb1a30f86de56"
     },
     {
       "path": "docs/sessions/2026-12-24-folders-dispatcher-close.md",
@@ -7067,8 +7067,8 @@
     {
       "path": "docs/sessions/2026-12-24-portal-block-helper.md",
       "type": "docs",
-      "bytes": 3571,
-      "sha256": "fcc3f5fa1742a00a0908d4a182737c75628d6d314badf3dc57dfab6e5ebd33dc"
+      "bytes": 3572,
+      "sha256": "da47eb875b6a297e53a47586685f776a9f1ac7eaaa04be2768487d38d5552047"
     },
     {
       "path": "docs/sessions/2026-12-24-portal-pulse-upsert.md",
@@ -7087,6 +7087,12 @@
       "type": "docs",
       "bytes": 3839,
       "sha256": "a4dedd3a3ae2910f97cccd6bba4f23c749d7c2feaee10007d47fef64c91f70d6"
+    },
+    {
+      "path": "docs/sessions/2026-12-24-portal-sync-selfpage.md",
+      "type": "docs",
+      "bytes": 3309,
+      "sha256": "86bc553df595ac5c5f0bd6a85638ba26e0f689988cbaf731de62b703ce57b099"
     },
     {
       "path": "docs/sessions/2026-12-24-reglament-autopr.md",
@@ -7145,8 +7151,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2247,
-      "sha256": "ea6c383b9070e4c425637ed2ece4b820ae49098bdbe3a2e312fb8014c78cfa9a"
+      "bytes": 2061,
+      "sha256": "0ccd4f66b9d370e99ed8bbbfd6ee870179195f162d07fca58956e90bd976a5a2"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -16223,14 +16229,14 @@
     {
       "path": "scripts/portal-sync.mjs",
       "type": "code",
-      "bytes": 18114,
-      "sha256": "508a0cf6ce0a4ae9eafb224020990c55367eb1dc4172d1a3c6f52217cc43c3fc"
+      "bytes": 18152,
+      "sha256": "6f2b15f6084eebbca68b5af2b5955760e39e884fd37cfbf3a1c2d55e4fd3ce9b"
     },
     {
       "path": "scripts/portal-sync.test.mjs",
       "type": "tests",
-      "bytes": 10946,
-      "sha256": "c807ad90879e95a5d5dff7091ab9862f137c0798abcc8b42693c62bd163140ad"
+      "bytes": 11031,
+      "sha256": "6cc85bbff3a3c52d3ac3a6cb20f11fb7d5ef5364eb87cacb126b9d772f46bb28"
     },
     {
       "path": "scripts/portal-table-stats.mjs",

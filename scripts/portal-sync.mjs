@@ -103,7 +103,7 @@ export const AREAS = [
     paths: ['docs/knowledge-map.md', 'scripts/knowledge-map.mjs'],
     pages: ['docs/knowledge-map.md'],
     // Карта сама страница: изменение втч. удаление строки — обновление.
-    minLines: 0,
+    selfPage: true,
     hint: 'страница «Карта знаний» (knowledge.html) собирается из docs/knowledge-map.md — обновите карту: docs/knowledge-map.md',
   },
   {
@@ -222,9 +222,10 @@ export function checkPortal({ files = [], stats = null, contents = null, body = 
       const missingSections = area.sections.filter((section) => !text.includes(section))
       if (missingSections.length) return false
     }
+    if (area.selfPage) return true
     if (!stats) return true
     const added = pages.reduce((n, file) => n + (Number(stats[file] && stats[file].added) || 0), 0)
-    return added >= (area.minLines || 0)
+    return added >= (area.minLines ?? 1)
   }
   const missing = product.filter((area) => !covered(area))
   const shallow = missing.filter((area) => {
