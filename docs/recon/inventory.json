@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T20:08:52.036Z",
-  "commit": "7402f30a",
+  "generatedAt": "2026-12-24T20:10:16.510Z",
+  "commit": "e142a990",
   "totals": {
     "files": 2732,
-    "bytes": 25062817,
+    "bytes": 25063120,
     "byType": {
       "docs": 1299,
       "other": 37,
@@ -18,7 +18,7 @@
     "typeBytes": {
       "docs": 9386888,
       "other": 227610,
-      "config": 916986,
+      "config": 917289,
       "code": 6141961,
       "tests": 1929091,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "391a99edc5464ce372106f06105b7ca2bbe92d5eddeab843d8068516aadc070c"
+    "hash": "6120c38acfe85ce92c643532a17e24ebe5b956d4fef59cc281990f7cf3a7f159"
   },
   "modules": [
     {
@@ -4205,8 +4205,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 119827,
-      "sha256": "68f2be99dcbc0a34623056d99837d5121d65b394d8b6bc6f8e52a4d254fa9189"
+      "bytes": 120130,
+      "sha256": "c4813ff2c1beda69275a3165a27c204d53419de5e1696760a03403d32dc08e9d"
     },
     {
       "path": "docs/scripts/switches.json",
