@@ -2,8 +2,8 @@
 topic: Диспетчерская — серверный поиск/фильтр/пагинация каталога и виртуализация строк
 branch: feat/dispatcher-catalog-83
 worktree: .worktrees/dispatcher-catalog-83
-pr: —
-status: в работе
+pr: #1250
+status: ждёт ревью
 state: active
 last-touched: 2026-12-24
 date: 2026-12-24
