@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T18:39:45.116Z",
-  "commit": "f2a480ef",
+  "generatedAt": "2026-12-24T18:39:53.390Z",
+  "commit": "77d68ef1",
   "totals": {
     "files": 2701,
-    "bytes": 24951751,
+    "bytes": 24951813,
     "byType": {
       "docs": 1282,
       "other": 37,
@@ -16,13 +16,13 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9324082,
+      "docs": 9323690,
       "other": 227610,
-      "config": 913740,
+      "config": 913755,
       "code": 6120893,
       "tests": 1910478,
       "assets": 5820420,
-      "data": 176764,
+      "data": 177203,
       "shell": 457764
     },
     "modules": 40,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "e009aaea0b94acef02605f025d5c52d2593449e4552f3127326779981e65be5d"
+    "hash": "fda2cb80c4d32d973c8a652b94f8ac93ccb8577b8a7a13d6642c997ef882cc2c"
   },
   "modules": [
     {
@@ -3593,14 +3593,14 @@
     {
       "path": "docs/program/log.jsonl",
       "type": "data",
-      "bytes": 18453,
-      "sha256": "dd409ddfb3644cf88cc91dfbf75dd2de8ea15cae01fbcbe663bf4734e5aef6e4"
+      "bytes": 18892,
+      "sha256": "c15cd73e7b440316a2b2a244781cb88cc0365b90907b3ede1bf12ac6114ae1e8"
     },
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 106674,
-      "sha256": "6f53c97204e3f2fdb91443477fbd11a9153ddd0f2e7c753fc453bc74426718c8"
+      "bytes": 106689,
+      "sha256": "10451e36fbb2e834d646ac46de6dba8cdc3e0a946897640d0ebed7be4169b59b"
     },
     {
       "path": "docs/program/README.md",
@@ -6917,8 +6917,8 @@
     {
       "path": "docs/sessions/2026-12-24-dsh-phase0.md",
       "type": "docs",
-      "bytes": 4227,
-      "sha256": "23da9ac9f5e5a278c15b093b026703c44f6e1d323dc6c15c735e76b01fa26be3"
+      "bytes": 4228,
+      "sha256": "faf312dabea5491a56cc2034ac1aa50cfca6865bff176f6e01aac6f5d6ad2480"
     },
     {
       "path": "docs/sessions/2026-12-24-folders-dispatcher-close.md",
@@ -6983,8 +6983,8 @@
     {
       "path": "docs/sessions/2026-12-24-token-incident-e4.md",
       "type": "docs",
-      "bytes": 3667,
-      "sha256": "d0fe9e8b22b8dd9247fb2f67a0c1e2aee269c317bdddd28680d2e15def1d4c8a"
+      "bytes": 3668,
+      "sha256": "66ea6ce96944a7413a2f9e820fed4b6ebcabc5d4555ef4d7a108461b2dfd1ead"
     },
     {
       "path": "docs/sessions/2026-12-24-voice-notes-e6-10.md",
@@ -6995,8 +6995,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2467,
-      "sha256": "04b99367b5069f6583dd636de2ea9d791c93ab59e118449d25352023bb1f4258"
+      "bytes": 2073,
+      "sha256": "d4690aeafbae6b136e00f0f350d9a39245c90817e84d317abe30f9af78ef480b"
     },
     {
       "path": "docs/share-sheet-ios.md",

@@ -2,9 +2,9 @@
 topic: Инцидент PAT в выводе git + факт E4 (пуш 403)
 branch: docs/token-incident-e4-92
 worktree: .worktrees/token-incident-e4-92
-pr: —
-status: в работе
-state: active
+pr: #1260
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
@@ -29,7 +29,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `program.mjs check` чисто; `check-session-card`, `portal-sync --check`, `pr-ready --scope=own`, `check-secrets.sh`.
 ## Публикация
-нет
+f1a096f6
 ## Дифф
 docs/incidents.md; journal/incidents.json; docs/e4-map.md; docs/program/plan.json; docs/program/log.jsonl; карточка.
 ## Долги
