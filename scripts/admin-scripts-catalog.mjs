@@ -5,6 +5,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { escapeCell, checkBlock, replaceBlock, cliFail, cliUsage } from './lib/portal-block.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SRC = path.join(ROOT, 'docs/admin-scripts.md')
@@ -61,7 +62,6 @@ export function validate(entries) {
 }
 
 export function render(entries) {
-  const esc = (s) => String(s).replace(/\|/g, '\\|')
   const lines = [
     START,
     '## Админ-скрипты (каталог только для чтения)',
@@ -72,7 +72,7 @@ export function render(entries) {
     '|---|---|---|---|',
   ]
   for (const e of entries) {
-    lines.push(`| ${esc(e.operation)} | ${esc(e.entry)} | ${esc(e.check)} | ${esc(e.rollback)} |`)
+    lines.push(`| ${escapeCell(e.operation)} | ${escapeCell(e.entry)} | ${escapeCell(e.check)} | ${escapeCell(e.rollback)} |`)
   }
   lines.push(END)
   return lines.join('\n')
@@ -80,21 +80,19 @@ export function render(entries) {
 
 /** Проверяет блок в странице; пустая строка — всё актуально. */
 export function checkCatalog(page, entries) {
-  const blockStart = page.indexOf(START)
-  const blockEnd = page.indexOf(END)
-  if (blockStart < 0 || blockEnd < blockStart) return 'в docs/portal/tools.md нет маркеров admin-scripts'
-  if (page.slice(blockStart, blockEnd + END.length) !== render(entries)) {
-    return 'каталог админ-скриптов устарел: выполните node scripts/admin-scripts-catalog.mjs --write'
-  }
-  return ''
+  return checkBlock(page, {
+    start: START, end: END, block: render(entries),
+    missing: 'в docs/portal/tools.md нет маркеров admin-scripts',
+    stale: 'каталог админ-скриптов устарел: выполните node scripts/admin-scripts-catalog.mjs --write',
+  })
 }
 
 /** Заменяет блок; без маркеров падает, чтобы не дописать вторую секцию. */
 export function writeCatalog(page, entries) {
-  const blockStart = page.indexOf(START)
-  const blockEnd = page.indexOf(END)
-  if (blockStart < 0 || blockEnd < blockStart) throw new Error('в docs/portal/tools.md нет маркеров admin-scripts')
-  return page.slice(0, blockStart) + render(entries) + page.slice(blockEnd + END.length)
+  return replaceBlock(page, {
+    start: START, end: END, block: render(entries), append: false,
+    missingError: 'в docs/portal/tools.md нет маркеров admin-scripts',
+  })
 }
 
 function main() {
@@ -103,26 +101,19 @@ function main() {
   try {
     entries = parseAdminScripts(fs.readFileSync(SRC, 'utf8'))
   } catch (e) {
-    console.error('✗ ' + e.message)
-    process.exit(1)
+    process.exit(cliFail(e.message))
   }
   const errors = validate(entries)
   if (args[0] === '--check' || args[0] === '--write') {
     if (errors.length) {
-      for (const e of errors) console.error('✗ ' + e)
+      for (const e of errors) cliFail(e)
       process.exit(1)
     }
-    if (!fs.existsSync(PAGE)) {
-      console.error('✗ нет ' + PAGE)
-      process.exit(1)
-    }
+    if (!fs.existsSync(PAGE)) process.exit(cliFail('нет ' + PAGE))
     const page = fs.readFileSync(PAGE, 'utf8')
     if (args[0] === '--check') {
       const error = checkCatalog(page, entries)
-      if (error) {
-        console.error('✗ ' + error)
-        process.exit(1)
-      }
+      if (error) process.exit(cliFail(error))
       console.log(`admin-scripts-catalog: ${entries.length} операций, каталог актуален`)
       return
     }
@@ -130,15 +121,13 @@ function main() {
     try {
       next = writeCatalog(page, entries)
     } catch (e) {
-      console.error('✗ ' + e.message)
-      process.exit(1)
+      process.exit(cliFail(e.message))
     }
     fs.writeFileSync(PAGE, next)
     console.log(`admin-scripts-catalog: записано ${entries.length} операций в docs/portal/tools.md`)
     return
   }
-  console.log('Использование: node scripts/admin-scripts-catalog.mjs --check | --write')
-  process.exit(args.length ? 1 : 0)
+  process.exit(cliUsage('node scripts/admin-scripts-catalog.mjs --check | --write', args.length > 0))
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main()

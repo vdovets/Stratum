@@ -1884,6 +1884,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/lib/portal-block.mjs",
+      "kind": "node",
+      "group": "помощник",
+      "desc": "Общий helper генераторов блоков docs/portal/tools.md: маркеры, экранирование ячеек,",
+      "switchIds": []
+    },
+    {
       "path": "scripts/lib/pr-limit.mjs",
       "kind": "node",
       "group": "помощник",
@@ -2497,6 +2504,13 @@
       "kind": "node",
       "group": "скрипт",
       "desc": "Стеки Portainer через API: список, развёртывание, удаление, логи контейнера.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/portal-block.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Тесты общего helper блоков портала: экранирование, поиск/замена/проверка, CLI-выход.",
       "switchIds": []
     },
     {
