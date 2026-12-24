@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Обновление снимка аналитики портала без ИИ (systemd-таймер analytics-refresh, 09:00).
 # Короткое дерево от origin/main → node scripts/analytics.mjs. Если снимок не изменился —
-# тишина (дерево убирается). Если изменился — patch-бамп версии портала, CHANGELOG,
+# тишина (дерево убирается). Если изменился —
 # sessions-index, links-check, inventory, PR (авто-мерж), после мержа — деплой портала.
 #   bash scripts/analytics-refresh-run.sh --dry   # только проверка, без PR/деплоя
 set -euo pipefail
@@ -28,23 +28,6 @@ if [ -z "$(git status --porcelain -- docs/portal/analytics.json docs/portal/tool
   echo "снимок и карты без изменений"; exit 0
 fi
 if [ "$DRY" = "1" ]; then echo "снимок или карты изменились (dry — PR не создаю)"; git diff --stat -- docs/portal/analytics.json docs/portal/tools.md docs/portal/rules.md; exit 0; fi
-# patch-бамп версии портала и запись в CHANGELOG
-node - <<'NODE'
-const fs = require('fs')
-let b = fs.readFileSync('docs/portal/build.py', 'utf8')
-const m = /VERSION = '(\d+)\.(\d+)\.(\d+)'/.exec(b)
-if (!m) { console.error('VERSION не найден'); process.exit(1) }
-const next = `${m[1]}.${m[2]}.${Number(m[3]) + 1}`
-b = b.replace(m[0], `VERSION = '${next}'`)
-fs.writeFileSync('docs/portal/build.py', b)
-const today = new Date(Date.now() + 3 * 3600 * 1000).toISOString().slice(0, 10)
-let c = fs.readFileSync('docs/portal/CHANGELOG.md', 'utf8')
-const heading = `## ${next} — ${today}\n\nСнимок аналитики и карт портала (инструменты, правила, каталог админ-скриптов) за ${today} (systemd-таймер analytics-refresh).\n\n`
-const first = /^## \d+\.\d+\.\d+/m.exec(c)
-c = first ? c.slice(0, first.index) + heading + c.slice(first.index) : c + '\n' + heading
-fs.writeFileSync('docs/portal/CHANGELOG.md', c)
-console.log('portal ->', next)
-NODE
 node scripts/sessions-index.mjs >/dev/null 2>&1 || true
 node scripts/links-check.mjs >/dev/null
 bash scripts/check-secrets.sh >/dev/null
@@ -68,10 +51,10 @@ state: archived
 Контракт: обновить снимок аналитики и карты портала без модели; готово, когда изменённые файлы закоммичены и PR открыт.
 ## План
 1. analytics.mjs и maps-sync — выполнено
-2. patch-версия портала, CHANGELOG, проверки — выполнено
+2. проверки выполнены; версия портала не бампается (--allow-same-version)
 3. Портал: docs/portal/analytics.json и карты обновлены — выполнено
 ## Сделано
-- Обновлены docs/portal/analytics.json, карты tools/rules/admin-scripts, версия портала (patch).
+- Обновлены docs/portal/analytics.json, карты tools/rules/admin-scripts; версия портала не бампается.
 ## Проверки
 - analytics.mjs, maps-sync, links-check, check-secrets, sessions-index, inventory — выполнены скриптом.
 ## Сомнения
@@ -79,7 +62,7 @@ state: archived
 ## Публикация
 нет
 ## Дифф
-docs/portal/*, docs/sessions/$TODAY-analytics-refresh.md, docs/recon/inventory*
+docs/portal/analytics.json, docs/portal/tools.md, docs/portal/rules.md, docs/sessions/$TODAY-analytics-refresh.md, docs/recon/inventory*
 ## Долги
 - нет
 проверено: $TODAY, scripts/analytics-refresh-run.sh
@@ -90,7 +73,7 @@ git add -A
 git -c user.name="dsh-agent" -c user.email="agent@stratum.local" commit -q -m "chore(portal): refresh analytics and maps $TODAY"
 git push -q -u origin "$BRANCH"
 REASON="регламент analytics-refresh без модели: автоматическая ветка, стражи не запускались"
-PR_OUT="$(node "$ROOT/scripts/gh-pr.mjs" --auto --title "chore(portal): refresh analytics and maps $TODAY" --allow-no-guards="$REASON" --body "Автоматическое обновление снимка аналитики и карт портала за $TODAY (systemd-таймер analytics-refresh). Обновлены docs/portal/analytics.json, карты tools/rules/admin-scripts, версия портала (patch), CHANGELOG, инвентарь. Причина обхода: $REASON." 2>&1 || true)"
+PR_OUT="$(node "$ROOT/scripts/gh-pr.mjs" --auto --title "chore(portal): refresh analytics and maps $TODAY" --allow-no-guards="$REASON" --body "Автоматическое обновление снимка аналитики и карт портала за $TODAY (systemd-таймер analytics-refresh). Обновлены docs/portal/analytics.json, карты tools/rules/admin-scripts, версия портала не бампается (--allow-same-version), инвентарь. Причина обхода: $REASON." 2>&1 || true)"
 echo "$PR_OUT" | tail -3
 PR_NUM="$(printf '%s' "$PR_OUT" | grep -oE 'PR #[0-9]+' | grep -oE '[0-9]+' | head -1)"
 if [ -z "$PR_NUM" ]; then echo "PR не создан — нужен ручной разбор"; exit 1; fi
@@ -103,4 +86,4 @@ for i in $(seq 1 12); do
 done
 if [ "$MERGED" != "1" ]; then echo "PR #$PR_NUM создан, но ещё не влит — деплой портала отложен до следующего прогона/ручного"; exit 0; fi
 git -C "$ROOT" pull -q --ff-only || true
-bash "$ROOT/scripts/deploy-tgbridge.sh" --portal-only >/tmp/analytics-refresh-deploy.log 2>&1 && echo "портал выложен (PR #$PR_NUM)" || { echo "деплой портала не удался — см. /tmp/analytics-refresh-deploy.log"; tail -3 /tmp/analytics-refresh-deploy.log; exit 1; }
+bash "$ROOT/scripts/deploy-tgbridge.sh" --portal-only --allow-same-version >/tmp/analytics-refresh-deploy.log 2>&1 && echo "портал выложен (PR #$PR_NUM)" || { echo "деплой портала не удался — см. /tmp/analytics-refresh-deploy.log"; tail -3 /tmp/analytics-refresh-deploy.log; exit 1; }

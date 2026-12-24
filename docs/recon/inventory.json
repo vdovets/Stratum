@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T19:23:20.628Z",
-  "commit": "5eeb4d9f",
+  "generatedAt": "2026-12-24T19:26:17.928Z",
+  "commit": "7e46d53b",
   "totals": {
-    "files": 2715,
-    "bytes": 25015860,
+    "files": 2717,
+    "bytes": 25018741,
     "byType": {
-      "docs": 1290,
+      "docs": 1291,
       "other": 37,
       "config": 312,
       "code": 537,
-      "tests": 334,
+      "tests": 335,
       "assets": 98,
       "data": 2,
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9354770,
+      "docs": 9357946,
       "other": 227610,
       "config": 915509,
       "code": 6139915,
-      "tests": 1920223,
+      "tests": 1920874,
       "assets": 5820420,
       "data": 177676,
-      "shell": 459737
+      "shell": 458791
     },
     "modules": 41,
     "codeModules": 32,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "4a3ba4040451a77418f83c33c96f3bda02ccef6d26adad8e2ae835c4363fd4e6"
+    "hash": "cc921ad064eaad9691b869bee52984e0f4018abd2e6817f8b48a994012a15f8b"
   },
   "modules": [
     {
@@ -6905,14 +6905,20 @@
     {
       "path": "docs/sessions/2026-12-24-ai-proxy-e3-2.md",
       "type": "docs",
-      "bytes": 4619,
-      "sha256": "417e9fff0a09bb79ed4526b1eec44befc4f453b9a044dee1d93d8cb07979594f"
+      "bytes": 4620,
+      "sha256": "62a971e1bcb40aea26da1cd37e487de363adad880f8bda03e49eb18eee82f827"
     },
     {
       "path": "docs/sessions/2026-12-24-analytics-refresh-card.md",
       "type": "docs",
       "bytes": 2465,
       "sha256": "8c1a76b7789e19315ffc1fd02a735fdb6651a3c29847b355195928cdfae3412d"
+    },
+    {
+      "path": "docs/sessions/2026-12-24-analytics-same-version.md",
+      "type": "docs",
+      "bytes": 3381,
+      "sha256": "356447df3e93dd5d2b7d7f4eba6018e29c3cb10e1547fed379388dec365e1801"
     },
     {
       "path": "docs/sessions/2026-12-24-api-v1-version-next.md",
@@ -6995,8 +7001,8 @@
     {
       "path": "docs/sessions/2026-12-24-portal-same-version.md",
       "type": "docs",
-      "bytes": 3838,
-      "sha256": "85855e54f4695c0f8584013e53fbe4b70068b19bc5dbc0bdbf8dfed7fc9b5b4d"
+      "bytes": 3839,
+      "sha256": "a4dedd3a3ae2910f97cccd6bba4f23c749d7c2feaee10007d47fef64c91f70d6"
     },
     {
       "path": "docs/sessions/2026-12-24-reglament-autopr.md",
@@ -7043,8 +7049,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2252,
-      "sha256": "14656a9181e63f8d765354271f0db80e7648d3aa185d10efa55d02030e47f8b5"
+      "bytes": 2045,
+      "sha256": "8aab9684c755f532834ba514f9edfe4ae0036b8e257a1f71a0b5055990cbac32"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -14147,8 +14153,14 @@
     {
       "path": "scripts/analytics-refresh-run.sh",
       "type": "shell",
-      "bytes": 7343,
-      "sha256": "c4eb62d69a7172a7c9aeb1dce006644fc3c983a46cffc3d4a5cec02ae115d700"
+      "bytes": 6397,
+      "sha256": "bcf100118fb7b108e3cf6f0a91d60da6742f6dc4816349d711443f847d7fbef8"
+    },
+    {
+      "path": "scripts/analytics-refresh-run.test.mjs",
+      "type": "tests",
+      "bytes": 651,
+      "sha256": "8cab89eda04b41c0158458b30dd6bfdb4966cfc36dc9bd8bcd2b7620c70858eb"
     },
     {
       "path": "scripts/analytics.mjs",

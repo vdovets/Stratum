@@ -22,6 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| E3.2 AI-прокси — политика отказа, кэш, токены на модуль, отчёт | `feat/ai-proxy-e3-2-95` | `.worktrees/ai-proxy-e3-2-95` | — | в работе | 2026-12-24 |
-| Выкладка статусов портала без бампа версии (--allow-same-version) | `fix/portal-same-version-102` | `.worktrees/portal-same-version-102` | — | в работе | 2026-12-24 |
+| analytics-refresh: снимок портала без бампа VERSION (--allow-same-version) | `fix/analytics-same-version-104` | `.worktrees/analytics-same-version-104` | — | в работе | 2026-12-24 |
 <!-- sessions:end -->
