@@ -124,6 +124,19 @@ test('verdict: сводка очереди сама по себе не даёт 
   assert.equal(verdict(result).circle, 'no', 'переносить очередь — не круг')
 })
 
+test('countLines: свод с двоеточием узнаётся; нераспознанный свод считается и печатается', () => {
+  const ok = ['## Долги сессии «X»: свод (2026-12-13)', '- [ ] **P2. из свода** — (2026-12-12)'].join('\n')
+  const r = countLines(ok, '2026-12-06')
+  assert.equal(r.imported, 1)
+  assert.equal(r.unknownSections, 0)
+  const unknown = ['## Итог. Свод долгов', '- [ ] P2. новый — (2026-12-12)'].join('\n')
+  const u = countLines(unknown, '2026-12-06')
+  assert.equal(u.unknownSections, 1)
+  const result = measure({ backlog: unknown, incidents: [], days: 7, now: new Date('2026-12-13T12:00:00Z') })
+  const text = telegramText(result, { circle: 'no', reasons: [] })
+  assert.match(text, /разделов не распознано: 1/)
+})
+
 test('countLines: слово «перенесено» в строке не прячет настоящий долг', () => {
   const text = ['## Долги сессии', '- [ ] P3. снимок Hostkey перенесено на вечер — (2026-12-09, своя строка)'].join('\n')
   const r = countLines(text, '2026-12-06')

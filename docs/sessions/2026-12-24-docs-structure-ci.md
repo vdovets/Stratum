@@ -2,9 +2,9 @@
 topic: CI: тесты структуры документов и portal-live-check в plugins-ci
 branch: fix/docs-structure-portal-live-112
 worktree: .worktrees/docs-structure-ci-112
-pr: —
-status: в работе
-state: active
+pr: #1280
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
@@ -27,7 +27,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `node --test scripts/docs-structure.test.mjs scripts/portal-live-check.test.mjs` (10/10); `node scripts/check-docs-structure.mjs --quiet`; `node --check`.
 ## Публикация
-нет
+c80620d3
 ## Дифф
 .github/workflows/plugins-ci.yml; карточка; закрытие карточки plane-report-sub (влита).
 ## Долги

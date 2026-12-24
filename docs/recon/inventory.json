@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T20:18:56.040Z",
-  "commit": "02ac6ea6",
+  "generatedAt": "2026-12-24T20:21:20.121Z",
+  "commit": "dd2c6395",
   "totals": {
-    "files": 2737,
-    "bytes": 25080494,
+    "files": 2738,
+    "bytes": 25085330,
     "byType": {
-      "docs": 1302,
+      "docs": 1303,
       "other": 37,
       "config": 314,
       "code": 537,
@@ -16,11 +16,11 @@
       "shell": 106
     },
     "typeBytes": {
-      "docs": 9399106,
+      "docs": 9402780,
       "other": 227610,
       "config": 918077,
-      "code": 6143159,
-      "tests": 1931971,
+      "code": 6143476,
+      "tests": 1932816,
       "assets": 5820420,
       "data": 177676,
       "shell": 462475
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "0f1e7e3e0dcb70b116ed4189306360daeba72d6392714b6c783e8f8b5e9f9b12"
+    "hash": "8576eab4a74cea539b5f61cd85739fa4c4241f74af137b002eda56ca6686c0b7"
   },
   "modules": [
     {
@@ -6933,6 +6933,12 @@
       "sha256": "76dfe0638462981eec953b88694eb0cd161fc02ac18860c0a2e02a987f75aa4c"
     },
     {
+      "path": "docs/sessions/2026-12-24-circle-metric-summary.md",
+      "type": "docs",
+      "bytes": 3635,
+      "sha256": "090bd59f190008f37e1cd59ddb348ca6f88e26915790936e7029d7f299eea5ce"
+    },
+    {
       "path": "docs/sessions/2026-12-24-deploy-portal-live.md",
       "type": "docs",
       "bytes": 3377,
@@ -6959,8 +6965,8 @@
     {
       "path": "docs/sessions/2026-12-24-docs-structure-ci.md",
       "type": "docs",
-      "bytes": 3510,
-      "sha256": "c6afe0687fb17168e5f86dea69e0318499560d5af7762323daeb504735d65b46"
+      "bytes": 3511,
+      "sha256": "019149fce0ac3f7dd05540023766224772f18446c3f7f9cbe254e66fe02ad0a9"
     },
     {
       "path": "docs/sessions/2026-12-24-dsh-phase0.md",
@@ -7115,8 +7121,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2038,
-      "sha256": "4e16629fabfb394000b2ff686f46e0d78c56ec6fedba8af61d6411129c7e413a"
+      "bytes": 2076,
+      "sha256": "903a5653f4061908b2e63128923fc153ac96f2abe2fcf37dea38d29aa642090f"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -14477,14 +14483,14 @@
     {
       "path": "scripts/circle-metric.mjs",
       "type": "code",
-      "bytes": 13147,
-      "sha256": "112b547cd8bcd88928b7ba51d4b7aa2d012182ffe4ca6dd5484fef598c5c6567"
+      "bytes": 13464,
+      "sha256": "ef4ec742098b8e2a8ff900a7ee03adf60bc9964bb5dbd78259327f041245ca30"
     },
     {
       "path": "scripts/circle-metric.test.mjs",
       "type": "tests",
-      "bytes": 9306,
-      "sha256": "c48024f69ce5d2920f2ef448896590393e1fd42f2c9a18f3997143c1085afda6"
+      "bytes": 10151,
+      "sha256": "1d5a108ea1642906994d8b594bf5ba5208f7e9c32f8e73c34667b50d6af3e2f9"
     },
     {
       "path": "scripts/claim-evidence.mjs",
