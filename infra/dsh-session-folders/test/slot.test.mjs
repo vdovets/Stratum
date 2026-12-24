@@ -77,3 +77,11 @@ test('client.js has no host package value imports', async () => {
   const source = readFileSync(new URL('../client.js', import.meta.url), 'utf8')
   assert.ok(!/require\(['"]@deepseek-ai\//.test(source), 'client must not require host packages')
 })
+
+test('new-session-in-folder assigns the exact session id and keeps pending short', async () => {
+  const { readFileSync } = await import('node:fs')
+  const source = readFileSync(new URL('../client.js', import.meta.url), 'utf8')
+  assert.match(source, /uiWorkspace\.openWorkspace\(folder\.workspaceId, \(sessionId\)/)
+  assert.match(source, /PENDING_TTL_MS = 20 \* 1000/)
+  assert.ok(!/30 \* 60 \* 1000/.test(source), 'old 30-minute pending window must be gone')
+})

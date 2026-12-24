@@ -310,6 +310,7 @@ window.__ModuleLoader__.load({
         }
 
         const PENDING_KEY = 'stratum-folders-pending-session'
+        const PENDING_TTL_MS = 20 * 1000
         function readPending() {
           try { const parsed = JSON.parse(localStorage.getItem(PENDING_KEY) || '[]'); return Array.isArray(parsed) ? parsed : [] } catch { return [] }
         }
@@ -323,7 +324,7 @@ window.__ModuleLoader__.load({
           const keep = []
           let changed = false
           for (const item of pending) {
-            if (!item || !item.folderId || Date.now() - Number(item.at || 0) > 30 * 60 * 1000) { changed = true; continue }
+            if (!item || !item.folderId || Date.now() - Number(item.at || 0) > PENDING_TTL_MS) { changed = true; continue }
             const seen = new Set(item.seen || [])
             const fresh = ids.find(id => !seen.has(id) && (() => {
               const owner = workspaceForSession(id)
@@ -342,6 +343,21 @@ window.__ModuleLoader__.load({
         function startSessionInFolder(folder) {
           const uiWorkspace = ctx.get('uiWorkspace')
           if (!uiWorkspace || typeof uiWorkspace.startSession !== 'function') return
+          // Штатный путь: DSH сам создаёт/открывает сессию в нужном workspace и отдаёт точный id
+          // в beforeOpen. Pending «по любой новой сессии» больше не нужен и не ловит чужие handoff-сессии.
+          if (typeof uiWorkspace.openWorkspace === 'function') {
+            try {
+              Promise.resolve(uiWorkspace.openWorkspace(folder.workspaceId, (sessionId) => {
+                if (!sessionId) return
+                void apiAction({ action: 'assign', sessionId, folderId: folder.id })
+                  .catch(error => console.warn('[stratum-folders] assign new session failed:', String(error)))
+              })).catch(error => console.warn('[stratum-folders] openWorkspace failed:', String(error)))
+              return
+            } catch (error) {
+              console.warn('[stratum-folders] openWorkspace failed:', String(error))
+            }
+          }
+          // Старый DSH без openWorkspace: короткое окно (20 с), а не 30 минут.
           const seen = Object.keys(state.sessionsById || {})
           const pending = readPending()
           pending.push({ folderId: folder.id, workspaceId: folder.workspaceId, seen, at: Date.now() })
