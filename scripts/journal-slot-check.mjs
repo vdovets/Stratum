@@ -385,10 +385,19 @@ export function createSlotRowPr({ slot, row, reason = '', root = ROOT }) {
     if (!hadRow) writeFileSync(logPath, insertEditorialRow(logText, row))
     const cardRel = path.join('docs', 'sessions', `${slot.date}-journal-slot-${slot.time.slice(0, 2)}.md`)
     writeFileSync(path.join(wt, cardRel), slotCard({ slot, reason }))
+    const snapshots = [
+      ['scripts/sessions-index.mjs', []],
+      ['scripts/maps-sync.mjs', ['--write']],
+      ['scripts/knowledge-map.mjs', ['--write']],
+      ['scripts/inventory.mjs', ['--write']],
+    ]
+    for (const [script, args] of snapshots) {
+      if (existsSync(path.join(wt, script))) run(process.execPath, [path.join(wt, script), ...args], { cwd: wt })
+    }
     const changed = run('git', ['-C', wt, 'status', '--porcelain']).out.trim()
     if (changed) {
       const gitOnce = ['-c', 'user.name=dsh-agent', '-c', 'user.email=agent@stratum.local']
-      run('git', [...gitOnce, 'add', 'journal/editorial-log.md', cardRel], { cwd: wt })
+      run('git', [...gitOnce, 'add', '-A'], { cwd: wt })
       run('git', [...gitOnce, 'commit', '-q', '-m', `docs(journal): record missed slot ${slot.date} ${slot.time}`], { cwd: wt })
     }
     const push = run('git', ['-C', wt, 'push', '-q', '-u', 'origin', branch])

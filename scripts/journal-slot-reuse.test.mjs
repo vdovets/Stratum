@@ -26,6 +26,9 @@ test('createSlotRowPr: старая удалённая ветка слота б�
   mkdirSync(join(seed, 'journal'), { recursive: true })
   mkdirSync(join(seed, 'docs', 'sessions'), { recursive: true })
   writeFileSync(join(seed, 'docs', 'sessions', '.keep'), '')
+  mkdirSync(join(seed, 'scripts'), { recursive: true })
+  for (const name of ['sessions-index', 'maps-sync', 'knowledge-map']) writeFileSync(join(seed, 'scripts', name + '.mjs'), 'process.exit(0)\n')
+  writeFileSync(join(seed, 'scripts', 'inventory.mjs'), 'import { mkdirSync, writeFileSync } from "node:fs"; mkdirSync("docs/recon", { recursive: true }); writeFileSync("docs/recon/inventory.json", "{}");\n')
   writeFileSync(join(seed, 'journal', 'editorial-log.md'),
     '| Дата | Время | Выпуск | Темы | Ссылки | Проверки |\n|---|---|---|---|---|---|\n| 2026-12-19 | 00:00 | ночной | тест | - | 0 |\n')
   g(seed, 'add', '-A')
@@ -52,6 +55,8 @@ test('createSlotRowPr: старая удалённая ветка слота б�
   g(root, 'fetch', 'origin')
   const log = g(root, 'show', 'origin/docs/journal-slot-2026-12-20-00:journal/editorial-log.md')
   assert.match(log, /2026-12-20 \| 00:00 \| пропуск/)
+  const snap = g(root, 'show', 'origin/docs/journal-slot-2026-12-20-00:docs/recon/inventory.json')
+  assert.equal(snap, '{}')
   const card = g(root, 'show', 'origin/docs/journal-slot-2026-12-20-00:docs/sessions/2026-12-20-journal-slot-00.md')
   assert.match(card, /## План/)
 })
