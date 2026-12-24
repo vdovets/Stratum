@@ -22,5 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| deploy-tgbridge: живая HTTP-проверка страниц портала после выкладки | `fix/deploy-portal-live-105` | `.worktrees/deploy-portal-live-105` | — | в работе | 2026-12-24 |
+| plane-reconcile reportText: строка вычета совпавших по названию (как в алерте) | `fix/plane-report-subtraction-109` | `.worktrees/plane-report-sub-109` | — | в работе | 2026-12-24 |
 <!-- sessions:end -->

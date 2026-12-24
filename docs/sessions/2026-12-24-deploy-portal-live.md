@@ -2,9 +2,9 @@
 topic: deploy-tgbridge: живая HTTP-проверка страниц портала после выкладки
 branch: fix/deploy-portal-live-105
 worktree: .worktrees/deploy-portal-live-105
-pr: —
-status: в работе
-state: active
+pr: #1270
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
@@ -27,7 +27,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `bash -n scripts/deploy-tgbridge.sh`; `node --test scripts/deploy-portal-live.test.mjs scripts/portal-live-check.test.mjs` (3/3).
 ## Публикация
-нет
+d36ade71
 ## Дифф
 scripts/deploy-tgbridge.sh; scripts/deploy-portal-live.test.mjs; карточка; закрытие карточки portal-release-version (влита).
 ## Долги
