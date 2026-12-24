@@ -34,6 +34,48 @@ function findItem(plan, id) {
   return null
 }
 
+function openStage(stage) {
+  return Boolean(stage) && stage.status !== 'done' && stage.status !== 'waived'
+}
+
+function openItem(item) {
+  return Boolean(item) && item.status !== 'done' && item.status !== 'waived'
+}
+
+function formatLine(node) {
+  return `${node.id} · ${node.title} · ${node.status} · ${node.gate}`
+}
+
+/**
+ * Следующий пункт плана: сначала идущая работа (`doing`), затем этап из
+ * `plan.next`, затем первый открытый пункт в порядке этапов. Раньше выбирался
+ * первый `todo` по порядку, поэтому E3.1 перебивал активный E4.1.
+ */
+export function nextLine(plan) {
+  const stages = Array.isArray(plan?.stages) ? plan.stages : []
+  for (const stage of stages) {
+    if (!openStage(stage)) continue
+    for (const item of stage.items || []) {
+      if (item.status === 'doing') return formatLine(item)
+    }
+  }
+  const next = stages.find(stage => stage.id === plan?.next)
+  if (openStage(next)) {
+    for (const item of next.items || []) {
+      if (openItem(item)) return formatLine(item)
+    }
+    return formatLine(next)
+  }
+  for (const stage of stages) {
+    if (!openStage(stage)) continue
+    for (const item of stage.items || []) {
+      if (openItem(item)) return formatLine(item)
+    }
+    return formatLine(stage)
+  }
+  return ''
+}
+
 function writePlan(plan) {
   writeFileSync(PLAN, JSON.stringify(plan, null, 2) + '\n')
 }
@@ -105,19 +147,7 @@ function main() {
     return 0
   }
   if (opts.mode === 'next') {
-    const plan = loadPlan()
-    for (const stage of plan.stages || []) {
-      if (stage.status === 'done') continue
-      for (const item of stage.items || []) {
-        if (item.status !== 'done' && item.status !== 'waived') {
-          console.log(`${item.id} · ${item.title} · ${item.status} · ${item.gate}`)
-          return 0
-        }
-      }
-      console.log(`${stage.id} · ${stage.title} · ${stage.status} · ${stage.gate}`)
-      return 0
-    }
-    console.log('все пункты закрыты')
+    console.log(nextLine(loadPlan()) || 'все пункты закрыты')
     return 0
   }
   if (opts.mode === 'set') {

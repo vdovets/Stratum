@@ -1,28 +1,28 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T10:41:48.795Z",
-  "commit": "11ad76dc",
+  "generatedAt": "2026-12-24T15:21:07.422Z",
+  "commit": "77a8fa4b",
   "totals": {
-    "files": 2682,
-    "bytes": 24843968,
+    "files": 2686,
+    "bytes": 24861345,
     "byType": {
-      "docs": 1268,
+      "docs": 1269,
       "other": 36,
       "config": 309,
       "code": 535,
-      "tests": 329,
+      "tests": 332,
       "assets": 98,
       "data": 2,
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9245242,
+      "docs": 9253145,
       "other": 226715,
-      "config": 910923,
-      "code": 6109500,
-      "tests": 1899235,
+      "config": 911876,
+      "code": 6110513,
+      "tests": 1905888,
       "assets": 5820420,
-      "data": 174169,
+      "data": 175024,
       "shell": 457764
     },
     "modules": 40,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "48a7b977109ee6a805104a0e97b25d49ef98ce6384f1ba65099376415654694a"
+    "hash": "635b35f18a445ccfe6fc00e4575ae658109f32f024a105574d893cf519998249"
   },
   "modules": [
     {
@@ -267,13 +267,13 @@
     {
       "id": "PL-19",
       "name": "@stratum/session-folders",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "path": "infra/dsh-session-folders",
       "description": "Virtual folders for DSH sessions: group and collapse any session (including live ones) under named folders inside a workspace",
       "status": "✅ 14.12: установлен в профиль (`application: applied`), живой GUI проверен (Playwright), PR #797 ждёт мержа владельца",
-      "files": 12,
-      "bytes": 62549,
-      "hash": "bae33050a4c915427e59323064a1dce827bcdbea0f400d2de22deecc523d9257",
+      "files": 13,
+      "bytes": 65455,
+      "hash": "4a2ad0c9ca1b1aac688bf9dc56d5c10c12691b073987852be11d698e4eecc1e6",
       "source": "package"
     },
     {
@@ -524,8 +524,8 @@
       "description": "Диспетчерская DSH: очередь работ и консоль сессий (активные, архив, избранное, очистка, осмотр) на MIT-скелете dsh-manage-session; 0 токенов ИИ.",
       "status": "✅ 2026-12-22: live (рестарт verify ok ts 00:06:26Z pub 401); state 0.12.0, catalog 200/items 1203, favorites/health 200, старый API 405, works 5; `dsh-manage-session` удалён из профиля web; тесты 6/6 (Spiral 110/110, session-dispatcher 12/12 — 128/128)",
       "files": 75,
-      "bytes": 1474199,
-      "hash": "3a3293d8d8596eba11eb97b301617e7c8125e1f3f61692f4a4b00e86b1e963bf",
+      "bytes": 1474319,
+      "hash": "19a490ea7c90045890dda231596eb6272c4f2aa2a7a5099990722d4d73be5907",
       "source": "package"
     }
   ],
@@ -833,8 +833,8 @@
     {
       "path": "docs/backlog.md",
       "type": "docs",
-      "bytes": 292627,
-      "sha256": "c834afaaf802c4806112cf392aa5f2f922faa6cf6220c8ffe0fe138521da89e5"
+      "bytes": 293461,
+      "sha256": "7a538749c3c5e7838b554f9382f6201898c1f844b253ea386a544c5b9eb3cbd0"
     },
     {
       "path": "docs/backup-checks.md",
@@ -1163,8 +1163,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 137263,
-      "sha256": "f19a343416958105c263dbc5d58dfae62014c805208665331edb39bcef10f474"
+      "bytes": 137707,
+      "sha256": "09fa142b180f1865f816a15eddc117c7bef853742f33240249912f15aaf2a876"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -1211,8 +1211,8 @@
     {
       "path": "docs/e4-map.md",
       "type": "docs",
-      "bytes": 3210,
-      "sha256": "a31569dd8ea8c949e3e88e7b8563a48be410ac466ec8de8742dd0ebcdd4fb255"
+      "bytes": 3350,
+      "sha256": "f62a7f8097699a1dea20038cce4ab5c1fce2bb2d04ec0f3c4857ab7124311cc1"
     },
     {
       "path": "docs/e4-map/example-manifest.json",
@@ -3401,8 +3401,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 149913,
-      "sha256": "fb5e3975e4bbd3af9317ac5d9936b6d73f0267f75826197a782f07a587693a38"
+      "bytes": 150792,
+      "sha256": "e9c584f940b7cf9ad53c7a376a2b359e9cde1d8983acee1c686e87b593d3f25e"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3557,14 +3557,14 @@
     {
       "path": "docs/program/log.jsonl",
       "type": "data",
-      "bytes": 15858,
-      "sha256": "1afcfa20d9e0d64416ade42a681e5c00445339a453dcfe8037a0d475c9e47d8e"
+      "bytes": 16713,
+      "sha256": "bc205ac206fbe12d66a762940b3fdf58d982714232906c47cadd651c1be56ca2"
     },
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 106355,
-      "sha256": "8de0d718a4aacff971ce019f6a19e15f475bb7dfc40281938681c0d00fd315dd"
+      "bytes": 106593,
+      "sha256": "40fa4bb997186e81cc68f3cbd9bc7b821f35acccd25fe742c9c31ad33dafd0cb"
     },
     {
       "path": "docs/program/README.md",
@@ -4157,8 +4157,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 118174,
-      "sha256": "acd63a3db9a03abcee0da45963569a17e8109c0c2ec5024da06994bd407cff46"
+      "bytes": 118769,
+      "sha256": "6c952a32e0ea298dd412f2c4900efc1dc36e0c48b20aad27db1e73611ae045a0"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -6861,6 +6861,12 @@
       "sha256": "8c1a76b7789e19315ffc1fd02a735fdb6651a3c29847b355195928cdfae3412d"
     },
     {
+      "path": "docs/sessions/2026-12-24-api-v1-version-next.md",
+      "type": "docs",
+      "bytes": 4739,
+      "sha256": "8259a0a0382c40d30d1984752f7ace288ed30ea546fab59ee2811820f0e553f6"
+    },
+    {
       "path": "docs/sessions/2026-12-24-dispatcher-catalog.md",
       "type": "docs",
       "bytes": 3334,
@@ -6911,8 +6917,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 1831,
-      "sha256": "157287581048a6c1d0d02f827de3845523371cb2eea422b0bef1c1b7c39815e8"
+      "bytes": 2033,
+      "sha256": "59f1783911002bf42a43dd71f3f853b0bf82f8aaa10890aa6647d7811407e62c"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -6941,8 +6947,8 @@
     {
       "path": "docs/spiral-ui-plan.md",
       "type": "docs",
-      "bytes": 33805,
-      "sha256": "4eb1f00bbcb9256cc1288b9a577580bd83ed4b6d431ad41755aea8678c84c7e1"
+      "bytes": 34084,
+      "sha256": "b0dc98f7b4069e50695c7df692622bcf9f89850842111e795fff3469178d08eb"
     },
     {
       "path": "docs/spiral/beacons.md",
@@ -8562,19 +8568,19 @@
       "path": "infra/dsh-session-folders/api/manifest.json",
       "type": "config",
       "bytes": 355,
-      "sha256": "280e07931f68dc1fd20c84e120af06a28fe5697b223632d4744a3770460a7d9e"
+      "sha256": "7b2660619f2f9256ddafb227ac7a3ccbe7dc906e5485064668bead998c9fcf08"
     },
     {
       "path": "infra/dsh-session-folders/api/openapi.json",
       "type": "config",
       "bytes": 481,
-      "sha256": "d1e5f8e5489ca310081eb8899bee19597c69cded51da8e966ff8eafd102727de"
+      "sha256": "6cd323157587837ba74389e8af8dbd3dd3d4dccd63398dcd20b9620c09a6bd99"
     },
     {
       "path": "infra/dsh-session-folders/CHANGELOG.md",
       "type": "docs",
-      "bytes": 1054,
-      "sha256": "39c8211eb50861b9b5406f04d584a04f56d35638b4511c6488d349fe60aa79fc"
+      "bytes": 1440,
+      "sha256": "b47716975cfe3e1f1da30e99f02b1c28812b231ba57006a6ff9131adb7bc04b5"
     },
     {
       "path": "infra/dsh-session-folders/client.js",
@@ -8597,14 +8603,14 @@
     {
       "path": "infra/dsh-session-folders/index.js",
       "type": "code",
-      "bytes": 2971,
-      "sha256": "e0c18b0084b9fee331dbba3f654649afcb36fc03ac3ee6c8526b5898593a99fc"
+      "bytes": 3007,
+      "sha256": "9cf17cd3929c4aad17e368c4169ca90b6029bccc5c5da667abd767fa22c7491f"
     },
     {
       "path": "infra/dsh-session-folders/package.json",
       "type": "config",
       "bytes": 822,
-      "sha256": "0c753bb04de7c357be406fbe70052447f5c5759bacf3c627249d0673827e1a3e"
+      "sha256": "aa5a76ae6ad801246eeab317353037b3f894dbe474f42adf3630f15409a12f3a"
     },
     {
       "path": "infra/dsh-session-folders/README.md",
@@ -8617,6 +8623,12 @@
       "type": "code",
       "bytes": 6022,
       "sha256": "4b4ee21d1cc8977ec8143cc4e72bd183085b98202939e58e782d27b1956e5800"
+    },
+    {
+      "path": "infra/dsh-session-folders/test/contract.test.mjs",
+      "type": "tests",
+      "bytes": 2484,
+      "sha256": "d280fa274cda2943cf33b9095209149cbc45e494ba075d715df69da70aebb5af"
     },
     {
       "path": "infra/dsh-session-folders/test/slot.test.mjs",
@@ -8699,8 +8711,8 @@
     {
       "path": "infra/dsh-spiral-dispatcher/api/openapi.json",
       "type": "config",
-      "bytes": 582,
-      "sha256": "49867c892068c0089eb8861cdcc3c3e1a896a50a8786d2825b2b0187ffbdf3d5"
+      "bytes": 702,
+      "sha256": "2c3d113d11d2f02d63223e6785b9eef33d23ff4646eb8f5c02b9d5a115ffbe59"
     },
     {
       "path": "infra/dsh-spiral-dispatcher/CHANGELOG.md",
@@ -13971,6 +13983,12 @@
       "sha256": "e7782c5be95037a0a0b4903a3386a846df89e6cf9bc494e4e546fe2094d41e47"
     },
     {
+      "path": "scripts/api-manifest-versions.test.mjs",
+      "type": "tests",
+      "bytes": 1603,
+      "sha256": "d3bf2547f6dee95c185e5bdcf91335460a4337b8773a71f8bd05ec8716f753a8"
+    },
+    {
       "path": "scripts/api-smoke.mjs",
       "type": "code",
       "bytes": 5755,
@@ -14861,14 +14879,14 @@
     {
       "path": "scripts/guard-facts.mjs",
       "type": "code",
-      "bytes": 11549,
-      "sha256": "383f522f8a3cc03d608f6dbc717053896a6a9bc8bfc08c3397ffe7f2a28cb606"
+      "bytes": 11563,
+      "sha256": "31c3b6c3f9e33d1e9767b7ee60434a3bba7ff4f81f4480a83ced3f64a3db6d32"
     },
     {
       "path": "scripts/guard-facts.test.mjs",
       "type": "tests",
-      "bytes": 5290,
-      "sha256": "82cc83da66270432a368e3d661793d8f971f7584ba2573d55ece45768535d456"
+      "bytes": 5458,
+      "sha256": "11ba4ee4340c0876b782ac35f9bb80031c06b1b88b50578b63c33575b61a7540"
     },
     {
       "path": "scripts/host-patch-upgrade.sh",
@@ -15927,10 +15945,16 @@
       "sha256": "578cad6e4ce92bdb4ae18c19c4740e2075a54a2c8cd602f5549d6e0b8a030483"
     },
     {
+      "path": "scripts/program-next.test.mjs",
+      "type": "tests",
+      "bytes": 2398,
+      "sha256": "8c3a0e96a11ba8bca354f9f4f109905e38aa67766e3f49306d55f492654517c1"
+    },
+    {
       "path": "scripts/program.mjs",
       "type": "code",
-      "bytes": 6164,
-      "sha256": "10996193635106715a548a902bedef31ed53e7430b9b4396aee689b3684997e5"
+      "bytes": 7127,
+      "sha256": "933c67d1481339ea24f34186f5fc39ab297950372ea5c735b5430484f6307dd5"
     },
     {
       "path": "scripts/prompt-session.mjs",

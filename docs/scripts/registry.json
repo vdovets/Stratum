@@ -323,6 +323,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/api-manifest-versions.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Каталог Stratum API v1: manifest.package/version и openapi info.version совпадают с package.json плагина.",
+      "switchIds": []
+    },
+    {
       "path": "scripts/api-smoke.mjs",
       "kind": "node",
       "group": "скрипт",
@@ -2641,6 +2648,13 @@
       "kind": "node",
       "group": "тест",
       "desc": "Карта программы: схема, доказательства, статусы, журнал.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/program-next.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Карта программы: nextLine выбирает идущую работу, затем plan.next, затем первый открытый пункт.",
       "switchIds": []
     },
     {

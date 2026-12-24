@@ -1031,6 +1031,7 @@ Discover и 282 официальных пакета. Наше измерение
 - Legacy-фолбэк без `openWorkspace` (старый DSH): pending ограничен 20 секундами (было 30 минут) и просроченные заявки удаляются; в этом 20-секундном окне чужая новая сессия того же workspace ещё может попасть в папку.
 - Тесты 14/14 (smoke по исходнику: точный id, короткий pending, очистка/повтор/таймер).
 - 24.12: Stratum API v1 — `infra/dsh-session-folders/api/{manifest.json,openapi.json}` (read-only, `proxy:true`): `/api/stratum/v1/plugins` показывает `session-folders:0.1.1`, `GET /api/stratum/v1/session-folders/state` → `/api/stratum-folders/state`; live 24.12 после рестарта `20261224-session-folders-api` (guard ok 10:11:35Z, verify ok 10:12:21Z: apiPlugins 7, apiPaths 15=expectedPaths 15, apiProxies 5; прокси → 200 `ok:true`, version 1/storeVersion 1, folders 2).
+- 24.12, 0.1.2 (в PR, не выложено): исправлен контракт версии в ответах `/api/stratum-folders/state` и `/api/stratum-folders/action` — `version` = версия плагина, `storeVersion` = версия хранилища; контракт-тест сверяет `VERSION`, `package.json`, `api/manifest.json` и `api/openapi.json`; после мержа нужен рестарт DSH с guard.
 
 ## Готовятся в PR #814 (draft, не установлены)
 

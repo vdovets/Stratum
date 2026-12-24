@@ -93,6 +93,8 @@ test('planHasPortal: «Портал» только в секции ## План',
   assert.equal(planHasPortal('## Сомнения\n2. Портал — вне плана'), false)
   assert.equal(planHasPortal('## План\n- **Портал:** portal-sync'), true)
   assert.equal(planHasPortal('  ## План:\n* Портал: ок'), true)
+  assert.equal(planHasPortal('## План\n- [x] Портал: portal-sync'), true)
+  assert.equal(planHasPortal('## План\n- [ ] Портал: portal-sync'), true)
   assert.equal(planHasPortal('## Проверки\n```\n## План\nПортал: пример\n```'), false)
   assert.equal(planHasPortal('## Проверки\n```\n~~~\n## План\nПортал: пример\n```'), false)
 })

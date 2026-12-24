@@ -70,7 +70,7 @@ export function planSection(cardText = '') {
 
 /** Пункт «Портал» ищется только в секции «## План», не в других разделах. */
 export function planHasPortal(cardText = '') {
-  return /^[ \t]*(?:[-*+][ \t]+)?(?:\d+[.)][ \t]+)?(?:\*\*|__)?Портал(?:\*\*|__)?(?:[ \t:]|$)/im.test(planSection(cardText))
+  return /^[ \t]*(?:(?:[-*+]|\d+[.)])[ \t]+)?(?:\[[ xX]\][ \t]+)?(?:\*\*|__)?Портал(?:\*\*|__)?(?:[ \t:]|$)/im.test(planSection(cardText))
 }
 
 export function collectFacts({ card = '', session = process.env.DSH_SESSION_ID || '', base = 'origin/main' } = {}) {
