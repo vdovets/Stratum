@@ -2,9 +2,9 @@
 topic: journal-slot-check.timer: расписание 01:15/13:15 МСК (Europe/Moscow)
 branch: fix/journal-slot-timer-tz-108
 worktree: .worktrees/journal-slot-timer-tz-108
-pr: —
-status: в работе
-state: active
+pr: #1273
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
@@ -27,7 +27,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `node --test scripts/journal-slot-timer-tz.test.mjs` (1/1); `grep OnCalendar infra/reglament/journal-slot-check.timer`.
 ## Публикация
-нет
+0a1dba99
 ## Дифф
 infra/reglament/journal-slot-check.timer; scripts/journal-slot-timer-tz.test.mjs; карточка; закрытие карточек session-card-plan и plane-alert-name (влиты ранее).
 ## Долги

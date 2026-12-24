@@ -1,0 +1,7 @@
+[Unit]
+Description=Quarterly offsite backup verify (stratum-offsite.py --verify)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/bin/stratum-offsite.py --verify
+Nice=10
