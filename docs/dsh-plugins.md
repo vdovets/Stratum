@@ -1019,17 +1019,17 @@ Discover и 282 официальных пакета. Наше измерение
 | Поле | Значение |
 |---|---|
 | Пакет | `@stratum/session-folders` 0.1.1 (наш код, `infra/dsh-session-folders`, MIT) |
-| Что проверили | host-половина пишет только `$DSH_HOME/storages/session-folders.json`, маршруты `/api/stratum-folders/state` и `/action` через `ctx.connection.fetch.register` (кука владельца); сети наружу, `eval`, `child_process` нет; клиент — только `React`/DOM, свой `/api`, читает `data-row-key` штатного сайдбара; тесты 13/13 |
-| Установка | `plugin_manager install_bundle /workspace/.worktrees/session-folders-65/infra/dsh-session-folders` → `application: applied` (до мержа, из worktree); после мержа переустановить из `/workspace/infra/dsh-session-folders` |
-| Проверено живьём | папка «Регламентные сессии» под `workspace` с сессией «Свод долгов регламента»; сворачивание/разворачивание; меню «…» → «В папку» → «Регламентные сессии / Новая папка…»; контекстное меню на строке папки; диалог «Новая папка» открывается и закрывается; без куки API 401 |
+| Что проверили | host-половина пишет только `$DSH_HOME/storages/session-folders.json`, маршруты `/api/stratum-folders/state` и `/action` через `ctx.connection.fetch.register` (кука владельца); сети наружу, `eval`, `child_process` нет; клиент — только `React`/DOM, свой `/api`, читает `data-row-key` штатного сайдбара; тесты 14/14 |
+| Установка | 0.1.0 ставился из worktree-65; актуальная 0.1.1 — после мержа из `/workspace/infra/dsh-session-folders` (live 0.1.1 — после «да») |
+| Проверено живьём | 0.1.0 (14.12): папка «Регламентные сессии» под `workspace` с сессией «Свод долгов регламента»; сворачивание/разворачивание; меню «…» → «В папку» → «Регламентные сессии / Новая папка…»; контекстное меню на строке папки; диалог «Новая папка» открывается и закрывается; без куки API 401; 0.1.1 — после мержа/деплоя |
 | Где видно | левый сайдбар под рабочей областью; меню сессии «…» → «В папку»; файл `~/.dsh/storages/session-folders.json` |
 | Откат | `plugin_manager remove_bundle @stratum/session-folders` и перезагрузка страницы; файл папок можно оставить |
 
 ## 2026-12-24: `@stratum/session-folders` 0.1.1 — точное назначение новой сессии
 
-- «Новая сессия в папке» вызывает `uiWorkspace.openWorkspace(workspaceId, beforeOpen)` и получает точный `sessionId` в `beforeOpen`; в папку назначается только эта сессия (остаётся в том же workspace, cwd не меняется).
-- Legacy-фолбэк без `openWorkspace`: pending ограничен 20 секундами (было 30 минут) и просроченные заявки удаляются; чужие новые сессии (handoff) больше не захватываются.
-- Тесты 14/14 (добавлен тест на точный id и короткий pending).
+- «Новая сессия в папке» на актуальном DSH вызывает `uiWorkspace.openWorkspace(workspaceId, beforeOpen)` и получает точный `sessionId` в `beforeOpen`; в папку назначается только эта сессия (остаётся в том же workspace, cwd не меняется). Pending этого workspace очищается, назначение повторяется до 2 раз при ошибке, таймер pending снимается при выгрузке плагина.
+- Legacy-фолбэк без `openWorkspace` (старый DSH): pending ограничен 20 секундами (было 30 минут) и просроченные заявки удаляются; в этом 20-секундном окне чужая новая сессия того же workspace ещё может попасть в папку.
+- Тесты 14/14 (smoke по исходнику: точный id, короткий pending, очистка/повтор/таймер).
 
 ## Готовятся в PR #814 (draft, не установлены)
 
