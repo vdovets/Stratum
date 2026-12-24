@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T16:06:25.823Z",
-  "commit": "a9ecffaf",
+  "generatedAt": "2026-12-24T16:09:00.457Z",
+  "commit": "a04027f2",
   "totals": {
     "files": 2689,
-    "bytes": 24879717,
+    "bytes": 24879720,
     "byType": {
       "docs": 1272,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9266406,
+      "docs": 9266409,
       "other": 226715,
       "config": 911876,
       "code": 6113249,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "7fae5d48ff9afec30fff5892c5ca46d33e59224bbb6f05554caeb52b29cdb198"
+    "hash": "5323b05b9ec8c22181da99aad909b0f5ca10399a8cf8fd84e9ca89efc696a717"
   },
   "modules": [
     {
@@ -2819,8 +2819,8 @@
     {
       "path": "docs/journal-tests.md",
       "type": "docs",
-      "bytes": 11576,
-      "sha256": "562a25d5233af2dd20b94b8d1216d390c45f9791689a73222a3c6418027ebdb3"
+      "bytes": 11992,
+      "sha256": "743ffd3dc1cab6879d1ed291e6847f14a4c287639c4c1d6edd060bccd58b7175"
     },
     {
       "path": "docs/journal.md",
@@ -6899,20 +6899,20 @@
     {
       "path": "docs/sessions/2026-12-24-journal-search-deterministic.md",
       "type": "docs",
-      "bytes": 3542,
-      "sha256": "090fc0babd5b10486fb014f47c1130914f1b1392adef56f402445670f5d5bd3e"
+      "bytes": 3520,
+      "sha256": "ad8f6674b7bc0bdc7e7418d6375440c45ec528ed06592370e0f4772a94b71c5f"
     },
     {
       "path": "docs/sessions/2026-12-24-portal-pulse-upsert.md",
       "type": "docs",
-      "bytes": 3298,
-      "sha256": "d8efadfe1a46dc167f2b55b01140b92f3743502a5c796fb10ba42d58f39c1245"
+      "bytes": 3299,
+      "sha256": "e3f2cb82441723294448ab49bf059d83e3ef13a8174ecdacb8bd4a849a935973"
     },
     {
       "path": "docs/sessions/2026-12-24-session-folders-012-close.md",
       "type": "docs",
-      "bytes": 3627,
-      "sha256": "516e3e150c8b915f5711b4e2d12261bc96d3ea888104672fb5334d0b22da9dec"
+      "bytes": 3626,
+      "sha256": "87d4c43365cc61ba6c5c8085870292ed2e3298cb97b879b187b5e124a375c6cc"
     },
     {
       "path": "docs/sessions/2026-12-24-session-folders-api-close.md",
@@ -6935,8 +6935,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2442,
-      "sha256": "ec50fa10b0a1e95bc95fed88c69c95175c9d29433f5cd1faa960eb78c12d2bbd"
+      "bytes": 2051,
+      "sha256": "44e367efc1b453711e43f5d5ff2b52e3f6b5eac420a2db3305a1eebf11efe012"
     },
     {
       "path": "docs/share-sheet-ios.md",

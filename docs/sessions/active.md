@@ -23,6 +23,4 @@
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
 | Журнал — детерминированные проверки поиска J-52/J-53 | `fix/journal-search-deterministic-91` | `.worktrees/journal-search-deterministic-91` | — | в работе | 2026-12-24 |
-| Закрытие live-выкладки session-folders 0.1.2 | `docs/session-folders-012-close-87` | `.worktrees/session-folders-012-close-87` | — | в работе | 2026-12-24 |
-| Пульс портала — идемпотентный upsert долга (без дублей) | `fix/portal-pulse-upsert-88` | `.worktrees/portal-pulse-upsert-88` | — | в работе | 2026-12-24 |
 <!-- sessions:end -->
