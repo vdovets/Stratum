@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T06:30:17.820Z",
-  "commit": "c0bf1e80",
+  "generatedAt": "2026-12-24T06:38:11.382Z",
+  "commit": "7eae94b7",
   "totals": {
     "files": 2670,
-    "bytes": 24787609,
+    "bytes": 24787600,
     "byType": {
       "docs": 1258,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9201836,
+      "docs": 9201827,
       "other": 226715,
       "config": 908206,
       "code": 6104260,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "8884773a20ea1c38e7478e02cc3cf89acfa599c3acafb92d19989185219d6c37"
+    "hash": "acd46c7ba0e209e26e03e2548c4b29d03f9ea343fc3d5c2996ef4433828757b2"
   },
   "modules": [
     {
@@ -6851,8 +6851,8 @@
     {
       "path": "docs/sessions/2026-12-24-handoff-next-step-close.md",
       "type": "docs",
-      "bytes": 3440,
-      "sha256": "3f1e623b146213df94f2280a8596111788f4b40c29ad81736cf4aff46ed8727c"
+      "bytes": 3431,
+      "sha256": "fc99b728d42e43b38cd2c5687f209a0dc8f70654e435a069869112667a559f9a"
     },
     {
       "path": "docs/sessions/2026-12-24-journal-release.md",
