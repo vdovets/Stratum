@@ -22,5 +22,6 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| journal-slot-check: повторный запуск переиспользует существующую ветку слота | `fix/journal-slot-reuse-branch-114` | `.worktrees/journal-slot-reuse-114` | — | в работе | 2026-12-24 |
 | stratum-offsite.py --verify: квартальный таймер и установка скриптом | `fix/offsite-verify-timer-110` | `.worktrees/offsite-verify-timer-110` | — | в работе | 2026-12-24 |
 <!-- sessions:end -->
