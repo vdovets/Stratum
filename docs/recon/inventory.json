@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T20:22:30.772Z",
-  "commit": "35f9b1ae",
+  "generatedAt": "2026-12-24T20:24:59.968Z",
+  "commit": "dc2ab192",
   "totals": {
-    "files": 2738,
-    "bytes": 25082439,
+    "files": 2739,
+    "bytes": 25087237,
     "byType": {
-      "docs": 1303,
+      "docs": 1304,
       "other": 37,
       "config": 314,
       "code": 537,
@@ -16,11 +16,11 @@
       "shell": 106
     },
     "typeBytes": {
-      "docs": 9401051,
+      "docs": 9404687,
       "other": 227610,
       "config": 918077,
-      "code": 6143159,
-      "tests": 1931971,
+      "code": 6143476,
+      "tests": 1932816,
       "assets": 5820420,
       "data": 177676,
       "shell": 462475
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "d78a5c960efbfcfe258af6388bda20e27112fe7e593f6b9d7b63d1da4c568757"
+    "hash": "9824fc259691bcde1e67e34de5421512b774dcb1cef84a35577e4900c6cf7a27"
   },
   "modules": [
     {
@@ -6937,6 +6937,12 @@
       "type": "docs",
       "bytes": 4841,
       "sha256": "76dfe0638462981eec953b88694eb0cd161fc02ac18860c0a2e02a987f75aa4c"
+    },
+    {
+      "path": "docs/sessions/2026-12-24-circle-metric-summary.md",
+      "type": "docs",
+      "bytes": 3636,
+      "sha256": "e78e9c97ea47e2017e986623ec27fdccf2dddc0759f89c7ce40ce14abefc0b97"
     },
     {
       "path": "docs/sessions/2026-12-24-deploy-portal-live.md",
@@ -14483,14 +14489,14 @@
     {
       "path": "scripts/circle-metric.mjs",
       "type": "code",
-      "bytes": 13147,
-      "sha256": "112b547cd8bcd88928b7ba51d4b7aa2d012182ffe4ca6dd5484fef598c5c6567"
+      "bytes": 13464,
+      "sha256": "ef4ec742098b8e2a8ff900a7ee03adf60bc9964bb5dbd78259327f041245ca30"
     },
     {
       "path": "scripts/circle-metric.test.mjs",
       "type": "tests",
-      "bytes": 9306,
-      "sha256": "c48024f69ce5d2920f2ef448896590393e1fd42f2c9a18f3997143c1085afda6"
+      "bytes": 10151,
+      "sha256": "1d5a108ea1642906994d8b594bf5ba5208f7e9c32f8e73c34667b50d6af3e2f9"
     },
     {
       "path": "scripts/claim-evidence.mjs",

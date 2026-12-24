@@ -32,7 +32,7 @@ export function rowDate(line) {
 
 /** Раздел, строки которого перенесены из очереди, а не заведены в окне. */
 /** Раздел свода: любое «## Свод…» и «## Из регламента» — строки оттуда пришли из очереди. */
-export const IMPORTED_SECTION = /^##\s*(из регламента|свод)/im
+export const IMPORTED_SECTION = /^##\s*(?:(?:из регламента|свод)|.*:\s*свод)/i
 
 export function countLines(text, since) {
   const total = { closed: [], open: [] }
@@ -40,8 +40,13 @@ export function countLines(text, since) {
   let undated = 0
   let imported = 0
   let section = ''
+  let unknownSections = 0
   for (const line of text.split(/\r?\n/)) {
-    if (/^##\s/.test(line)) { section = line; continue }
+    if (/^##\s/.test(line)) {
+      section = line
+      if (/свод/i.test(line) && !IMPORTED_SECTION.test(line)) unknownSections += 1
+      continue
+    }
     const mark = /^\s*[-*]\s*(?:\*\*)?\[( |x)\]/i.exec(line)
     if (!mark) continue
     const isClosed = mark[1].toLowerCase() === 'x'
@@ -59,13 +64,13 @@ export function countLines(text, since) {
     if (moved) imported += 1
     ;(isClosed ? window.closed : window.opened).push({ ...row, day: date, moved })
   }
-  return { total, window, undated, imported }
+  return { total, window, undated, imported, unknownSections }
 }
 
 /** Замер: состояние бэклога, скорость окна и повторы инцидентов в окне. */
 export function measure({ backlog = '', incidents = [], days = 7, now = new Date() } = {}) {
   const since = new Date(now.getTime() - days * 864e5).toISOString().slice(0, 10)
-  const { total, window, undated, imported } = countLines(backlog, since)
+  const { total, window, undated, imported, unknownSections } = countLines(backlog, since)
   const recent = incidents.filter((item) => String(item.at || '').slice(0, 10) >= since)
   const repeats = recent.filter((item) => item.repeat_of)
   const classes = {}
@@ -82,6 +87,7 @@ export function measure({ backlog = '', incidents = [], days = 7, now = new Date
     window: { closed: window.closed.length, opened: window.opened.length, fresh, sample },
     undated,
     imported,
+    unknownSections,
     incidents: {
       total: recent.length,
       repeats: repeats.length,
@@ -142,6 +148,7 @@ export function telegramText(result, decision) {
       `, новых ${result.window.fresh}; бэклог ${result.total.closed}/${result.total.open}`,
     `инцидентов ${result.incidents.total}, повторов ${result.incidents.repeats} (${pct} %)${classes ? ' — ' + classes : ''}`,
   ]
+  if (result.unknownSections) lines.push(`разделов не распознано: ${result.unknownSections}`)
   if (decision.circle === 'yes') {
     lines.push('вердикт: круг — ' + decision.reasons.join('; '))
     lines.push('следующий виток: только гейты (0021)')
