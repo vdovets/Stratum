@@ -22,6 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| check-session-card: «План» и строка «Портал:» обязательны для новых карточек | `fix/session-card-plan-106` | `.worktrees/session-card-plan-106` | — | в работе | 2026-12-24 |
-| plane-reconcile: футер алерта учит действующей формуле имени §3.7 | `fix/plane-alert-name-107` | `.worktrees/plane-alert-name-107` | — | в работе | 2026-12-24 |
+| journal-slot-check.timer: расписание 01:15/13:15 МСК (Europe/Moscow) | `fix/journal-slot-timer-tz-108` | `.worktrees/journal-slot-timer-tz-108` | — | в работе | 2026-12-24 |
 <!-- sessions:end -->

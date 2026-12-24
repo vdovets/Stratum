@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T19:33:58.823Z",
-  "commit": "3a6c1103",
+  "generatedAt": "2026-12-24T19:37:55.186Z",
+  "commit": "32e8e812",
   "totals": {
-    "files": 2720,
-    "bytes": 25031985,
+    "files": 2722,
+    "bytes": 25035874,
     "byType": {
-      "docs": 1294,
+      "docs": 1295,
       "other": 37,
       "config": 312,
       "code": 537,
-      "tests": 335,
+      "tests": 336,
       "assets": 98,
       "data": 2,
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9368082,
+      "docs": 9371306,
       "other": 227610,
-      "config": 915675,
+      "config": 915689,
       "code": 6140613,
-      "tests": 1923062,
+      "tests": 1923713,
       "assets": 5820420,
       "data": 177676,
       "shell": 458847
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "6b2072679a0440f0683079d8393fdb059b2130ea59e08cc569df886ec5d47ece"
+    "hash": "f3a95e5d1ed6ff83bdaaced354a64531238316533499fb17beb632ecf8831767"
   },
   "modules": [
     {
@@ -6993,10 +6993,16 @@
       "sha256": "694c9d2bc8b216ec9d97b7899532347c3d5c0642667e93051e1e6cd680263140"
     },
     {
+      "path": "docs/sessions/2026-12-24-journal-slot-timer-tz.md",
+      "type": "docs",
+      "bytes": 3468,
+      "sha256": "31de90d82e1d070a294b24d3edfea056c90fa1af43b6962fe258c5300f7a4117"
+    },
+    {
       "path": "docs/sessions/2026-12-24-plane-alert-name.md",
       "type": "docs",
-      "bytes": 3204,
-      "sha256": "8bbfec20e23c0bbca2d8ac712764a6b62e033a97ab5da9f6177ee4648bdc1739"
+      "bytes": 3205,
+      "sha256": "8188e18932c67963bdd3558922853e36bde85ee4d5f9fe2cae84e2d32b502b70"
     },
     {
       "path": "docs/sessions/2026-12-24-portal-pulse-upsert.md",
@@ -7025,8 +7031,8 @@
     {
       "path": "docs/sessions/2026-12-24-session-card-plan.md",
       "type": "docs",
-      "bytes": 3238,
-      "sha256": "7ea0b2ecc9381343dba75668d5dc4aff3963e4810bafb9e9b3c9295bdc6e0dd2"
+      "bytes": 3239,
+      "sha256": "a81c19b4ef44c6e466386538c83797fe0fa663cd1682cad6cfaa784c432dbb3d"
     },
     {
       "path": "docs/sessions/2026-12-24-session-folders-012-close.md",
@@ -7067,8 +7073,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2275,
-      "sha256": "358755f2d54dedadb625fb3b8e6b637b5c882b7097c00f981bed3b848b664c97"
+      "bytes": 2029,
+      "sha256": "cc1ada62f69640cf33f9bf90d89d2a76220bef62c83cf2ba1126c073e00c071c"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -10565,8 +10571,8 @@
     {
       "path": "infra/reglament/journal-slot-check.timer",
       "type": "config",
-      "bytes": 209,
-      "sha256": "462d0492f6a8a9fc1afc1a66eb31feb665036b4205870cc1912a2addeb4d9570"
+      "bytes": 223,
+      "sha256": "4d70bfd4b2b318a2d2a80e19d0afb8be8f657a972f61e924a492f7153c39d7cc"
     },
     {
       "path": "infra/reglament/log-watch.service",
@@ -15331,6 +15337,12 @@
       "type": "tests",
       "bytes": 8257,
       "sha256": "f931b7f09f81ba8275c6bb8fc1e82c8db29de66ba6532df6fbac4cd3e5ccfeae"
+    },
+    {
+      "path": "scripts/journal-slot-timer-tz.test.mjs",
+      "type": "tests",
+      "bytes": 651,
+      "sha256": "8f3259ae89f504387b8d03c2f9c2b721b8fce7642ff35685d32592e144df0920"
     },
     {
       "path": "scripts/journal-stage.sh",

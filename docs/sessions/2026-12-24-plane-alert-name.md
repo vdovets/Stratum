@@ -2,9 +2,9 @@
 topic: plane-reconcile: футер алерта учит действующей формуле имени §3.7
 branch: fix/plane-alert-name-107
 worktree: .worktrees/plane-alert-name-107
-pr: —
-status: в работе
-state: active
+pr: #1272
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
@@ -27,7 +27,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `node --test scripts/plane-reconcile.test.mjs` (10/10); `node --check scripts/plane-reconcile.mjs`.
 ## Публикация
-нет
+32e8e812
 ## Дифф
 scripts/plane-reconcile.mjs; scripts/plane-reconcile.test.mjs; карточка; закрытие карточки analytics-same-version (влита).
 ## Долги
