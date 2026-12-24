@@ -429,3 +429,13 @@ research-заметки восстанавливаются и проверяют
   (Plane 110 таблиц, BTC 5, MinIO 4/4) — `docs/history/2026-12-18-r28-close.md`.
 - Остаток: off-host/append-only ключи (пароль restic и токен Диска — копия у владельца; новый долг ledger P2),
   PITR/WAL — отдельным решением (RPO до 24 ч).
+
+## Автопроверка внешней копии (2026-12-24)
+
+Квартальная проверка последнего комплекта на Диске поставлена таймером
+`stratum-offsite-verify.timer` (1 января, апреля, июля, октября в 06:00 МСК,
+`Europe/Moscow`): `stratum-offsite.py --verify`, сервис — oneshot.
+Установка и откат — скриптом с бэкапом: `sudo bash scripts/install-offsite-verify-timer.sh --apply`,
+`--rollback <stamp>`; таймер после установки включается отдельно
+(`sudo systemctl enable --now stratum-offsite-verify.timer`). Ручной drill
+восстановления остаётся отдельным месячным `restore-drill.timer`.

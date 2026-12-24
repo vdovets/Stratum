@@ -360,24 +360,38 @@ export function slotCard({ slot, reason = '' }) {
 }
 
 /** Создать PR со строкой «пропуск» в editorial-log (ветка от origin/main). */
+/** База для ветки слота: существующая удалённая ветка (повторный запуск) или origin/main. */
+export function slotBranchBase(root, branch) {
+  const remote = run('git', ['-C', root, 'rev-parse', '--verify', '--quiet', 'refs/remotes/origin/' + branch])
+  if (remote.status !== 0) return 'origin/main'
+  const local = run('git', ['-C', root, 'show-ref', '--verify', '--quiet', 'refs/heads/' + branch])
+  if (local.status === 0) run('git', ['-C', root, 'branch', '-D', branch])
+  return 'origin/' + branch
+}
+
 export function createSlotRowPr({ slot, row, reason = '', root = ROOT }) {
   const tag = `${slot.date}-${slot.time.slice(0, 2)}`
   const wt = path.join(root, '.worktrees', `journal-slot-${tag}`)
   const branch = `docs/journal-slot-${tag}`
   run('git', ['-C', root, 'fetch', '-q', 'origin', '--prune'])
   if (existsSync(wt)) throw new Error(`дерево ${wt} уже есть`)
-  const add = run('git', ['-C', root, 'worktree', 'add', '-q', wt, '-b', branch, 'origin/main'])
+  const base = slotBranchBase(root, branch)
+  const add = run('git', ['-C', root, 'worktree', 'add', '-q', wt, '-b', branch, base])
   if (add.status !== 0) throw new Error('worktree: ' + add.out.slice(0, 200))
   try {
     const logPath = path.join(wt, 'journal', 'editorial-log.md')
     const logText = readFileSync(logPath, 'utf8')
-    if (hasSlotRow(logText, slot.date, slot.time)) return { skipped: true }
-    writeFileSync(logPath, insertEditorialRow(logText, row))
+    const hadRow = hasSlotRow(logText, slot.date, slot.time)
+    if (hadRow && base === 'origin/main') return { skipped: true }
+    if (!hadRow) writeFileSync(logPath, insertEditorialRow(logText, row))
     const cardRel = path.join('docs', 'sessions', `${slot.date}-journal-slot-${slot.time.slice(0, 2)}.md`)
     writeFileSync(path.join(wt, cardRel), slotCard({ slot, reason }))
-    const gitOnce = ['-c', 'user.name=dsh-agent', '-c', 'user.email=agent@stratum.local']
-    run('git', [...gitOnce, 'add', 'journal/editorial-log.md', cardRel], { cwd: wt })
-    run('git', [...gitOnce, 'commit', '-q', '-m', `docs(journal): record missed slot ${slot.date} ${slot.time}`], { cwd: wt })
+    const changed = run('git', ['-C', wt, 'status', '--porcelain']).out.trim()
+    if (changed) {
+      const gitOnce = ['-c', 'user.name=dsh-agent', '-c', 'user.email=agent@stratum.local']
+      run('git', [...gitOnce, 'add', 'journal/editorial-log.md', cardRel], { cwd: wt })
+      run('git', [...gitOnce, 'commit', '-q', '-m', `docs(journal): record missed slot ${slot.date} ${slot.time}`], { cwd: wt })
+    }
     const push = run('git', ['-C', wt, 'push', '-q', '-u', 'origin', branch])
     if (push.status !== 0) throw new Error('push: ' + push.out.slice(0, 200))
     const title = `docs(journal): record missed slot ${slot.date} ${slot.time}`
