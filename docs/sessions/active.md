@@ -22,5 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| E3.2 AI-прокси — политика отказа, кэш, токены на модуль, отчёт | `feat/ai-proxy-e3-2-95` | `.worktrees/ai-proxy-e3-2-95` | — | в работе | 2026-12-24 |
+| release-tag: версия портала из origin/main при выкладке --portal-only | `fix/portal-release-version-103` | `.worktrees/portal-release-version-103` | — | в работе | 2026-12-24 |
 <!-- sessions:end -->

@@ -82,8 +82,8 @@ export function listTags(git, project) {
  * Состояние тега для версии из package.json.
  * @returns {{project:string, version:string, tag:string, exists:boolean, latest:string|null, behind:boolean}}
  */
-export function releaseStatus(git, repo, project, commit = 'HEAD') {
-  const version = projectVersion(repo, project)
+export function releaseStatus(git, repo, project, commit = 'HEAD', versionOverride = '') {
+  const version = versionOverride || projectVersion(repo, project)
   const tag = tagName(project, version)
   const tags = listTags(git, project)
   const exists = tags.some((item) => item.tag === tag)
@@ -122,7 +122,8 @@ export function main(argv = process.argv.slice(2)) {
   const json = argv.includes('--json')
   const git = makeGit(repo)
   const commit = opt(argv, '--commit', 'HEAD')
-  const status = releaseStatus(git, repo, project, commit)
+  const versionOverride = opt(argv, '--version', '')
+  const status = releaseStatus(git, repo, project, commit, versionOverride)
 
   if (argv.includes('--apply') && !status.exists) {
     git(['tag', status.tag, commit])

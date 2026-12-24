@@ -250,10 +250,10 @@ if [ "$NO_PORTAL" = 0 ]; then
       --field backup="$PORTAL_BACKUP" \
       --field files="${PORTAL_FILES:-0}" \
       --field result=ok
-    if node "$ROOT/scripts/release-tag.mjs" --project portal --commit "$PCOMMIT" --check >/dev/null 2>&1; then
+    if node "$ROOT/scripts/release-tag.mjs" --project portal --version "$PORTAL_VERSION" --commit "$PCOMMIT" --check >/dev/null 2>&1; then
       :
     else
-      node "$ROOT/scripts/release-tag.mjs" --project portal --commit "$PCOMMIT" --apply --push \
+      node "$ROOT/scripts/release-tag.mjs" --project portal --version "$PORTAL_VERSION" --commit "$PCOMMIT" --apply --push \
         || echo "   ВНИМАНИЕ: тег портала не поставлен — scripts/release-tag.mjs --project portal --apply --push" >&2
     fi
   else
