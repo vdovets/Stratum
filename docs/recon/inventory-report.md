@@ -1,21 +1,21 @@
 # Инвентаризация Stratum
 
-Снимок: 2026-12-24T10:41:48.795Z · коммит 11ad76dc
-Файлов: 2682 · байт: 24843968 · модулей/PL: 40 (с кодом 31) · страниц портала: 69 · сущностей реестра: 390
-Хеш проекта: 48a7b977109ee6a805104a0e97b25d49ef98ce6384f1ba65099376415654694a
+Снимок: 2026-12-24T15:13:44.929Z · коммит 8603aa1a
+Файлов: 2686 · байт: 24859954 · модулей/PL: 40 (с кодом 31) · страниц портала: 69 · сущностей реестра: 390
+Хеш проекта: 5517cd718483b5850b7966201f8a1b816015e711afdde72bfd67786521b44126
 
 ## Файлы по типам
 
 | Тип | Файлов | Байт |
 |---|---|---|
 | assets | 98 | 5820420 |
-| code | 535 | 6109500 |
-| config | 309 | 910923 |
-| data | 2 | 174169 |
-| docs | 1268 | 9245242 |
+| code | 535 | 6110499 |
+| config | 309 | 911876 |
+| data | 2 | 175024 |
+| docs | 1269 | 9251936 |
 | other | 36 | 226715 |
 | shell | 105 | 457764 |
-| tests | 329 | 1899235 |
+| tests | 332 | 1905720 |
 
 ## Модули
 
@@ -39,7 +39,7 @@
 | PL-16 | @stratum/reconnect | 0.1.2 | 9 | af8fd4d4d0e6 | ✅ 0.1.1 выложено 10.12 (PR #360, squash f34a1e8): `link:/workspace/infra/dsh-rec |
 | PL-17 | @stratum/registry | 0.1.0 | 11 | 32d453314f71 | ✅ 14.12: установлен в профиль (`application: applied`), мост 1.32.0 выложен, `GE |
 | PL-18 | @stratum/spiral-home | 0.22.0 | 64 | d47f62a4c4a0 | 🕓 0.7.0: здоровье таблиц и телеметрия всех слоёв, «Требует внимания», спарклайн |
-| PL-19 | @stratum/session-folders | 0.1.1 | 12 | bae33050a4c9 | ✅ 14.12: установлен в профиль (`application: applied`), живой GUI проверен (Play |
+| PL-19 | @stratum/session-folders | 0.1.2 | 13 | 4a2ad0c9ca1b | ✅ 14.12: установлен в профиль (`application: applied`), живой GUI проверен (Play |
 | PL-20 | @stratum/spiral-notes | 0.3.0 | 8 | 02292407b2ac | 🕓 16.12: второе мнение P2/P3 (кроме threat model в доках), 6 тестов; ревьюер по |
 | PL-21 | @stratum/spiral-bookmarks | 0.3.1 | 8 | f6344d95c31d | 🕓 2026-12-16: P2-пакет (визит/сессия/redaction/тесты), 9 тестов; ревьюер после  |
 | PL-22 | @stratum/approval-explain | 0.1.0 | 10 | 68e50dffb5e6 | ⏸ не установлен: код `infra/approval-explain`, в профиль не возвращаем |
@@ -60,7 +60,7 @@
 | PL-37 | @stratum/memory-local | 0.1.0 | 11 | fd0bba38ac9e | ✅ 2026-12-16: установлен 0.1.0 (`plugin_manager install_bundle link:/workspace/i |
 | PL-38 | @stratum/vision-guard | 0.1.3 | 11 | 586ac69c067d | 🕓 2026-12-17: пакет+тесты 5/5; staging в plugins-live/профиле (dump-config), ак |
 | PL-39 | @stratum/genui-session | 0.1.0 | 7 | 3ec6b57c2301 | 🕓 2026-12-21: пакет+тесты; в PR #1147, установка/рестарт после мержа (scripts/d |
-| PL-40 | @stratum/spiral-dispatcher | 0.2.5 | 75 | 3a3293d8d859 | ✅ 2026-12-22: live (рестарт verify ok ts 00:06:26Z pub 401); state 0.12.0, catal |
+| PL-40 | @stratum/spiral-dispatcher | 0.2.5 | 75 | 19a490ea7c90 | ✅ 2026-12-22: live (рестарт verify ok ts 00:06:26Z pub 401); state 0.12.0, catal |
 
 ## Честно
 
