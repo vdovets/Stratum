@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T18:48:00.355Z",
-  "commit": "2fdfda49",
+  "generatedAt": "2026-12-24T18:48:17.665Z",
+  "commit": "1b0b4019",
   "totals": {
-    "files": 2703,
-    "bytes": 24962252,
+    "files": 2704,
+    "bytes": 24966644,
     "byType": {
-      "docs": 1282,
+      "docs": 1283,
       "other": 37,
       "config": 310,
       "code": 536,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9326033,
+      "docs": 9330425,
       "other": 227610,
       "config": 913755,
       "code": 6126753,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "eb09cc3d9edb82a65e4a7b348e1b1303e7f32b843c69066e64c515ff3f94b8f8"
+    "hash": "ce0f417743017fb0f3af3246c8b43595e47dcc05077d3887f348eec07fbb5bd7"
   },
   "modules": [
     {
@@ -1193,8 +1193,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 138624,
-      "sha256": "e8058a6267313fd4cd323c927d66aa4c3f998b8f47e8de2da08a2e44c0f38a20"
+      "bytes": 138661,
+      "sha256": "6bf357065bd4635cb78b0f7570c98162eb58df0cd9d77d90aa8b72c5e716dc1c"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -2339,8 +2339,8 @@
     {
       "path": "docs/history/2026-12-24-folders-dispatcher.md",
       "type": "docs",
-      "bytes": 4907,
-      "sha256": "0c4c4aa76ccf6d104046fcce9d12cf09fe6f6544495cf3c76ff998d583389057"
+      "bytes": 5878,
+      "sha256": "08db247495f200fd1da5a5c3446780523ca75656c70767cc6b4e97ad0c3c9d42"
     },
     {
       "path": "docs/history/2026-12-24-handoff-next-step.md",
@@ -3437,8 +3437,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 153993,
-      "sha256": "6a9c506d0593e2fc46af7c0aba478767459fe4ad8d433a47435854bb6a2b4535"
+      "bytes": 154213,
+      "sha256": "a5b4d23e3eb508288b86afae5d7634496d8094e2698dea6da4fc1d5702313cb2"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -6901,6 +6901,12 @@
       "type": "docs",
       "bytes": 4841,
       "sha256": "76dfe0638462981eec953b88694eb0cd161fc02ac18860c0a2e02a987f75aa4c"
+    },
+    {
+      "path": "docs/sessions/2026-12-24-dispatcher-026-live.md",
+      "type": "docs",
+      "bytes": 3164,
+      "sha256": "7bce31cdc01f54f1b32099d8ceffb1df5b7410a21dee2be1eb4b22bbed65c465"
     },
     {
       "path": "docs/sessions/2026-12-24-dispatcher-catalog-paging.md",
