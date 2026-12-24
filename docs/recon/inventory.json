@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T19:41:18.956Z",
-  "commit": "9f14a4ce",
+  "generatedAt": "2026-12-24T19:45:40.660Z",
+  "commit": "83515048",
   "totals": {
-    "files": 2723,
-    "bytes": 25041420,
+    "files": 2725,
+    "bytes": 25047298,
     "byType": {
-      "docs": 1296,
+      "docs": 1297,
       "other": 37,
       "config": 312,
       "code": 537,
-      "tests": 336,
+      "tests": 337,
       "assets": 98,
       "data": 2,
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9374619,
+      "docs": 9378015,
       "other": 227610,
       "config": 915946,
-      "code": 6141184,
-      "tests": 1924591,
+      "code": 6141777,
+      "tests": 1926480,
       "assets": 5820420,
       "data": 177676,
       "shell": 459374
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "4ea9c3b52c992f2b860f9f4d12c693a8f5e4df973ff7d624e308eed7c1efa8e0"
+    "hash": "7b5d11b40a0320eaebc102644d8fa7328b8fbf0f2905bb657d454b39ac8bee42"
   },
   "modules": [
     {
@@ -3551,8 +3551,8 @@
     {
       "path": "docs/portal/tasks_page.py",
       "type": "code",
-      "bytes": 3304,
-      "sha256": "f2d7bcde624448e4e11ee8b9c0dc1ac552ecaa571e5d67d0dd8b62b452db646a"
+      "bytes": 3815,
+      "sha256": "47ea5c10f7b5e9d3b7e229ef6e5d5813ae03cb2306b2f0813a2d410410bb1f5f"
     },
     {
       "path": "docs/portal/test_coordination_notes.py",
@@ -6921,6 +6921,12 @@
       "sha256": "c9c68ac0baaa3a766a4e7ee7410b5ce744ef87a38447300e90958f595cf997cc"
     },
     {
+      "path": "docs/sessions/2026-12-24-analytics-uptime.md",
+      "type": "docs",
+      "bytes": 3419,
+      "sha256": "046251ff64b1b579cd89697c7df5cdb58d49b23ac772f7601dbdcf8f76057035"
+    },
+    {
       "path": "docs/sessions/2026-12-24-api-v1-version-next.md",
       "type": "docs",
       "bytes": 4841,
@@ -7007,8 +7013,8 @@
     {
       "path": "docs/sessions/2026-12-24-plane-report-sub.md",
       "type": "docs",
-      "bytes": 3368,
-      "sha256": "bd5efe217802e4764b2335690911a25cab72c53a3d18fe2a1076bb2ffbea8af2"
+      "bytes": 3369,
+      "sha256": "d6bc53f40e113c604c634c7c3a6afd6e4aa3bde497e10c96f2e331fc57899870"
     },
     {
       "path": "docs/sessions/2026-12-24-portal-pulse-upsert.md",
@@ -7079,8 +7085,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2065,
-      "sha256": "879697cc1fdbd4275acd3f3c4ba279604699c2ad093ff51720a4ec80fcaacafd"
+      "bytes": 2041,
+      "sha256": "ac7fe4e912ac1949c16375ce9f8f4eb98fea104176626dc48eb55e8c09d6ad89"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -14193,10 +14199,16 @@
       "sha256": "8cab89eda04b41c0158458b30dd6bfdb4966cfc36dc9bd8bcd2b7620c70858eb"
     },
     {
+      "path": "scripts/analytics-uptime.test.mjs",
+      "type": "tests",
+      "bytes": 1889,
+      "sha256": "336b361ac8e3d86124a38c3cd6fa051a59831a04693c29e7345b5f99880a262d"
+    },
+    {
       "path": "scripts/analytics.mjs",
       "type": "code",
-      "bytes": 10499,
-      "sha256": "d502ecac3189c6d37fca84cfebe56aa61308c8a4a61f274cd0d8e00e22d5596e"
+      "bytes": 10581,
+      "sha256": "96cc2a2fcff7b617c57ccfe8cb85371602452739a633a308f542b9ed3f9a79e3"
     },
     {
       "path": "scripts/antivirus-check-mark.sh",

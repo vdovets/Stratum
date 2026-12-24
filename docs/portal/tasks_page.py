@@ -8,12 +8,27 @@ docs/tasks/status.json (пишет scripts/tasks-report.mjs --write). Стран
 import html
 import json
 import os
+import subprocess
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(ROOT))
 REGISTRY = os.path.join(REPO, 'docs/tasks/registry.json')
 STATUS = os.path.join(REPO, 'docs/tasks/status.json')
 HOST_STATUS = os.path.join(REPO, '.cache', 'host-status.json')
+
+def _host_status_path():
+    if os.path.exists(HOST_STATUS):
+        return HOST_STATUS
+    try:
+        common = subprocess.check_output(
+            ['git', '-C', REPO, 'rev-parse', '--path-format=absolute', '--git-common-dir'],
+            text=True, stderr=subprocess.DEVNULL).strip()
+        alt = os.path.join(os.path.dirname(common), '.cache', 'host-status.json')
+        if os.path.exists(alt):
+            return alt
+    except Exception:
+        pass
+    return HOST_STATUS
 
 ICON = {'ok': '✅', 'fail': '❌', 'unknown': '○'}
 LEAD = ('<p class=lead>Реестр фоновых задач контура: что запускается, по какому '
@@ -39,7 +54,7 @@ def _when(iso):
 def body():
     registry = _load(REGISTRY, {'tasks': []})
     status = _load(STATUS, {'tasks': []})
-    host = _load(HOST_STATUS, {})
+    host = _load(_host_status_path(), {})
     by_id = {row.get('id'): row for row in status.get('tasks', [])}
 
     rows = []

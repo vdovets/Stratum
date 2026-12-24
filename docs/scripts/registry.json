@@ -309,6 +309,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/analytics-uptime.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Живость в снимке аналитики: кэш ищется и в рабочем дереве, и в основном.",
+      "switchIds": []
+    },
+    {
       "path": "scripts/analytics.mjs",
       "kind": "node",
       "group": "скрипт",
