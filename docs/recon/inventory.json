@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T17:30:05.969Z",
-  "commit": "b611cb8d",
+  "generatedAt": "2026-12-24T17:30:15.180Z",
+  "commit": "d110a9dd",
   "totals": {
     "files": 2691,
-    "bytes": 24904359,
+    "bytes": 24903894,
     "byType": {
       "docs": 1274,
       "other": 36,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9281208,
+      "docs": 9280743,
       "other": 226715,
       "config": 911876,
       "code": 6120874,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "ee9db24e7959d0c46d470740dfdf2f3fa40126c1d0c287b86d6ccbb618347b89"
+    "hash": "c5aac89ef4a64f9fca017d81ad968aa3fea18a5a7cfede599f89488311832856"
   },
   "modules": [
     {
@@ -6869,8 +6869,8 @@
     {
       "path": "docs/sessions/2026-12-24-dispatcher-catalog-paging.md",
       "type": "docs",
-      "bytes": 4322,
-      "sha256": "efb6d5b6efbee7905489cac5f8ef6856f035beb865710e17dbc5d8c6e67cb21c"
+      "bytes": 4323,
+      "sha256": "bf23c1ab17d1fbb2c29fcf9c6dcc4d569532c5d64e5b90f260378c32907b9085"
     },
     {
       "path": "docs/sessions/2026-12-24-dispatcher-catalog.md",
@@ -6905,8 +6905,8 @@
     {
       "path": "docs/sessions/2026-12-24-journal-search-deterministic.md",
       "type": "docs",
-      "bytes": 3520,
-      "sha256": "ad8f6674b7bc0bdc7e7418d6375440c45ec528ed06592370e0f4772a94b71c5f"
+      "bytes": 3521,
+      "sha256": "694c9d2bc8b216ec9d97b7899532347c3d5c0642667e93051e1e6cd680263140"
     },
     {
       "path": "docs/sessions/2026-12-24-portal-pulse-upsert.md",
@@ -6947,8 +6947,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2540,
-      "sha256": "be28f3f7e8ec14f5a5cd6e60c7f28e5ff6aa96b792fddd73278bdfc947ff9eb6"
+      "bytes": 2073,
+      "sha256": "d4690aeafbae6b136e00f0f350d9a39245c90817e84d317abe30f9af78ef480b"
     },
     {
       "path": "docs/share-sheet-ios.md",
