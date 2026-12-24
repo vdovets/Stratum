@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T16:04:05.687Z",
-  "commit": "0c3f7e62",
+  "generatedAt": "2026-12-24T16:29:05.510Z",
+  "commit": "a9ecffaf",
   "totals": {
-    "files": 2688,
-    "bytes": 24874806,
+    "files": 2696,
+    "bytes": 24909986,
     "byType": {
-      "docs": 1271,
-      "other": 36,
-      "config": 309,
+      "docs": 1277,
+      "other": 37,
+      "config": 310,
       "code": 535,
       "tests": 332,
       "assets": 98,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9262644,
-      "other": 226715,
-      "config": 911876,
+      "docs": 9295391,
+      "other": 227610,
+      "config": 913414,
       "code": 6112100,
       "tests": 1908263,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "1e1fab984d3ed374788eef067b44033ee959cdc529fd1ec586ef0afb0019058b"
+    "hash": "3c295d533ebf377cff2cd6c926013e42ef28f0c4a99d2b2828d02bf4da27d1a7"
   },
   "modules": [
     {
@@ -1113,6 +1113,12 @@
       "sha256": "74affaad1224f570ed19462cc3a6568ba05d1779444a20cab153daa4005f94ba"
     },
     {
+      "path": "docs/decisions/2026-12-19-dsh-new-stack.md",
+      "type": "docs",
+      "bytes": 13240,
+      "sha256": "3299569b5fcab2d1e6d72319d5f5af5a401760b9dc57b1d2e6f9d32473a785ce"
+    },
+    {
       "path": "docs/decisions/2026-12-21-handoff-indicator.md",
       "type": "docs",
       "bytes": 10123,
@@ -1159,6 +1165,30 @@
       "type": "docs",
       "bytes": 8768,
       "sha256": "1d1b4efe382a3a0673d6c183659e0254d100ab3ee43153f8b1953ae36019a8b9"
+    },
+    {
+      "path": "docs/dsh-next/code-map.md",
+      "type": "docs",
+      "bytes": 3369,
+      "sha256": "309bef2195c6a2ca91d044d157d6ac3263b9e9db89be1be5a29e13181a91fb02"
+    },
+    {
+      "path": "docs/dsh-next/modifications.md",
+      "type": "docs",
+      "bytes": 5508,
+      "sha256": "b7fd1fb1b2a803d2e1761ed0a96def358c8ff680f8a2ae19ad78d81840b6314e"
+    },
+    {
+      "path": "docs/dsh-next/README.md",
+      "type": "docs",
+      "bytes": 578,
+      "sha256": "83c876f74ecb62cd5e9ff47dfcfadacaae9bde7eddd7fa155a9915d45c281199"
+    },
+    {
+      "path": "docs/dsh-next/snapshot.md",
+      "type": "docs",
+      "bytes": 1811,
+      "sha256": "3db7f16b4b13e186bb4c04a99b7eeda7932a189db39f2d54ebfaaf5bbe8e0f72"
     },
     {
       "path": "docs/dsh-plugins.md",
@@ -2831,8 +2861,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 189474,
-      "sha256": "12b1ec4827e7dade9235301b33a079b1696906956bed2480a84e17233f0b46f3"
+      "bytes": 193269,
+      "sha256": "1c4154946d1427ceebc54c8f4be821609e91d4d948ae638d58fb4b0ee9eafca7"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -6873,6 +6903,12 @@
       "sha256": "1b411de30915b9f9a1147d7f40c7196ed2adf513c8d2885e68b55b8326d24e52"
     },
     {
+      "path": "docs/sessions/2026-12-24-dsh-phase0.md",
+      "type": "docs",
+      "bytes": 4227,
+      "sha256": "23da9ac9f5e5a278c15b093b026703c44f6e1d323dc6c15c735e76b01fa26be3"
+    },
+    {
       "path": "docs/sessions/2026-12-24-folders-dispatcher-close.md",
       "type": "docs",
       "bytes": 3615,
@@ -6929,8 +6965,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2222,
-      "sha256": "d89e6bdef3d6fe9a96dba09b29891067d9334deab838808e823d90a134be04d8"
+      "bytes": 2441,
+      "sha256": "936d7024a7ba6a80806fb9d48052e7e46aba9d9ce304a6ea8178b59bf04a4dd6"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -8059,6 +8095,18 @@
       "type": "tests",
       "bytes": 4284,
       "sha256": "68d5c64cc2819fb0a1141997e45229f362509d9950932a40d44f67b7f4b1ab36"
+    },
+    {
+      "path": "infra/dsh-next/docker-compose.yml",
+      "type": "config",
+      "bytes": 1538,
+      "sha256": "ab251b212ed0c3b11352959494d0f04c4cd9f8bc92fd08c5998b8ae4d249cbd9"
+    },
+    {
+      "path": "infra/dsh-next/Dockerfile",
+      "type": "other",
+      "bytes": 895,
+      "sha256": "7f27444b79560e7e72b0e6c96dc07f2cf214bd30c8ad6b958e069c51be6112ca"
     },
     {
       "path": "infra/dsh-no-ai-window/CHANGELOG.md",
