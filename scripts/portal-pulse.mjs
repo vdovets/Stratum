@@ -4,7 +4,7 @@
 // (только state.json с пульсом обновляется и уходит PR); проблема — письмо
 // [CORE-ALERT] на alert@stratum.is и строка P2 в inbox/duty/ledger.md.
 //   node scripts/portal-pulse.mjs --dry   # только проверки и отчёт, без PR/письма
-import { existsSync, readFileSync, writeFileSync, mkdirSync, appendFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -31,6 +31,44 @@ export function deepAgeDays(lastRunIso, now = new Date()) {
   const t = new Date(lastRunIso).getTime()
   if (!Number.isFinite(t)) return null
   return Math.floor((now.getTime() - t) / 86400000)
+}
+
+const PULSE_DEBT_RE = /^(-\s*\[\s\]\s+P2\.\s+)(\d{4}-\d{2}-\d{2})(:\s*пульс портала —\s*)(.*?)(\s*—\s*\/var\/log\/reglament-portal-pulse\.log)\s*$/
+
+/** Ключ проблемы без меняющихся чисел возраста (9/10/11) — чтобы не плодить дубли. */
+export function pulseProblemKey(text) {
+  return String(text || '').replace(/\d+/g, 'N').replace(/\s+/g, ' ').trim()
+}
+
+/**
+ * Идемпотентный upsert долга пульса: та же проблема (по ключу) обновляет дату и
+ * текст существующей строки, лишние дубли той же проблемы удаляются.
+ */
+export function upsertPortalPulseDebt(text, today, problem) {
+  const body = String(problem).slice(0, 160).replace(/\s+/g, ' ').trim()
+  const key = pulseProblemKey(body)
+  const lines = String(text || '').split(/\r?\n/)
+  const tailBlank = lines.length > 0 && lines[lines.length - 1] === ''
+  const out = []
+  let found = false
+  for (const line of lines) {
+    const m = PULSE_DEBT_RE.exec(line)
+    if (m && pulseProblemKey(m[4]) === key) {
+      if (!found) {
+        out.push(`${m[1]}${today}${m[3]}${body}${m[5]}`)
+        found = true
+      }
+      continue
+    }
+    out.push(line)
+  }
+  if (!found) {
+    const row = `- [ ] P2. ${today}: пульс портала — ${body} — /var/log/reglament-portal-pulse.log`
+    if (tailBlank) out.splice(out.length - 1, 0, row)
+    else out.push(row)
+  }
+  if (tailBlank && out[out.length - 1] !== '') out.push('')
+  return out.join('\n')
 }
 
 function run(cmd, args, opts = {}) {
@@ -98,7 +136,8 @@ async function main() {
       } catch (e) { console.error('письмо не ушло: ' + e.message) }
       try {
         const lp = join(ROOT, 'inbox', 'duty', 'ledger.md'); mkdirSync(dirname(lp), { recursive: true })
-        appendFileSync(lp, `- [ ] P2. ${today}: пульс портала — ${problems.join('; ').slice(0, 160)} — /var/log/reglament-portal-pulse.log\n`)
+        const prev = existsSync(lp) ? readFileSync(lp, 'utf8') : ''
+        writeFileSync(lp, upsertPortalPulseDebt(prev, today, problems.join('; ').slice(0, 160)))
       } catch (e) { console.error('долг не записан: ' + e.message) }
     }
     // коммит state и PR (если состояние изменилось)
