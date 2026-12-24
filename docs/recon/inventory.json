@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T17:01:27.242Z",
-  "commit": "4b4e68da",
+  "generatedAt": "2026-12-24T17:04:47.090Z",
+  "commit": "ef1156ce",
   "totals": {
-    "files": 2697,
-    "bytes": 24916498,
+    "files": 2699,
+    "bytes": 24927341,
     "byType": {
-      "docs": 1278,
+      "docs": 1280,
       "other": 37,
       "config": 310,
       "code": 535,
@@ -16,13 +16,13 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9299612,
+      "docs": 9309512,
       "other": 227610,
-      "config": 913953,
+      "config": 913740,
       "code": 6113268,
       "tests": 1908263,
       "assets": 5820420,
-      "data": 175608,
+      "data": 176764,
       "shell": 457764
     },
     "modules": 40,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "20474f51f21481d82a82317110e6706a728b57a1f4beb3aa8c3c16a6e923a4f2"
+    "hash": "a25a9b3eb7bc4b33263b05627752cc5aa341483027555cdedb88b5e05fdaa736"
   },
   "modules": [
     {
@@ -1239,10 +1239,16 @@
       "sha256": "1d00a76a8fa5c0bfdb134201fe30f70f86239891afc0c58dbad0fce4cca0aadb"
     },
     {
+      "path": "docs/e3-ai-proxy-spike.md",
+      "type": "docs",
+      "bytes": 4071,
+      "sha256": "70abd39e2fc28a26f9323df23a8bc1d7ebdf83b3f9a4f28484c60e833ff14472"
+    },
+    {
       "path": "docs/e4-map.md",
       "type": "docs",
-      "bytes": 3350,
-      "sha256": "f62a7f8097699a1dea20038cce4ab5c1fce2bb2d04ec0f3c4857ab7124311cc1"
+      "bytes": 3523,
+      "sha256": "400beb5ae41070467fe7e77d55e8426da23809b01d6df687b9c70557aff426f1"
     },
     {
       "path": "docs/e4-map/example-manifest.json",
@@ -2807,8 +2813,8 @@
     {
       "path": "docs/incidents.md",
       "type": "docs",
-      "bytes": 75490,
-      "sha256": "3ee7029e01cc58344e4163e22a89d61a9febc2f8967d3a4f6820b43173d68fc0"
+      "bytes": 76766,
+      "sha256": "ed2a5baebe9788f8c37ff2b21d230da6c70bc711017f6847ee75753fd7a86a28"
     },
     {
       "path": "docs/ingress.md",
@@ -2861,8 +2867,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 193269,
-      "sha256": "1c4154946d1427ceebc54c8f4be821609e91d4d948ae638d58fb4b0ee9eafca7"
+      "bytes": 193807,
+      "sha256": "3a9f381d937e8708a278e6772d49f269e605f96ce77382664c5632cce9cf4273"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -3587,14 +3593,14 @@
     {
       "path": "docs/program/log.jsonl",
       "type": "data",
-      "bytes": 17297,
-      "sha256": "4ad99d2dfe07a6104dd7366fd92e62a4f1804b8e6a5377f81615db44140515fe"
+      "bytes": 18453,
+      "sha256": "dd409ddfb3644cf88cc91dfbf75dd2de8ea15cae01fbcbe663bf4734e5aef6e4"
     },
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 106660,
-      "sha256": "23cd2db6b24ec6c7b967bc6d7c4296ae22440cb0da428a9a79c91497f9a46083"
+      "bytes": 106674,
+      "sha256": "6f53c97204e3f2fdb91443477fbd11a9153ddd0f2e7c753fc453bc74426718c8"
     },
     {
       "path": "docs/program/README.md",
@@ -6969,10 +6975,16 @@
       "sha256": "eb75fd7d5ecc6262490831421c4e4898ccdde83fe688e94b3b6771e58401eec3"
     },
     {
+      "path": "docs/sessions/2026-12-24-token-incident-e4.md",
+      "type": "docs",
+      "bytes": 3667,
+      "sha256": "d0fe9e8b22b8dd9247fb2f67a0c1e2aee269c317bdddd28680d2e15def1d4c8a"
+    },
+    {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2050,
-      "sha256": "38ebeaff4487850d2e8fb8b3bc13c546f33b7bcc08f637639e34e2cf12c123f8"
+      "bytes": 2225,
+      "sha256": "79d31b9731cbc984c6b3df2dcd88791d9de7621e799856ffb61e6c652b6b3970"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -12449,8 +12461,8 @@
     {
       "path": "journal/incidents.json",
       "type": "config",
-      "bytes": 616,
-      "sha256": "43a8688f52a4f23350d5eb815b39df8ffa2164bce15baec1b73447ec85c9bf2f"
+      "bytes": 389,
+      "sha256": "5eb17dea3f4dc2aa41a35f84e2d56302598f448f6de754a9a4ea63ffd8b11bda"
     },
     {
       "path": "journal/kuma.py",
