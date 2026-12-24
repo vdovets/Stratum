@@ -1,5 +1,11 @@
 # Changelog
+# Changelog
 
+## 0.1.2 (2026-12-24)
+
+### Fixed
+- `/api/stratum-folders/state` и `/action` отдают `version` как версию плагина (`0.1.2`), а не версию хранилища; формат хранилища — в `storeVersion` (`1`).
+- Контракт-тест: `VERSION`, `package.json`, `api/manifest.json` и `api/openapi.json` не могут разъехаться.
 ## 0.1.1 (2026-12-24)
 
 ### Fixed

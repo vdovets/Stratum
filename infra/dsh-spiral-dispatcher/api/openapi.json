@@ -1,4 +1,9 @@
 {
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Stratum spiral-dispatcher read-only slice",
+    "version": "0.2.5"
+  },
   "paths": {
     "/queue": {
       "get": {
