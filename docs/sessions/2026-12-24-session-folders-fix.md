@@ -7,7 +7,7 @@ status: в работе
 state: active
 last-touched: 2026-12-24
 date: 2026-12-24
-guards: не запускались
+guards: логик 3, навигатор 4, методист 2
 приёмка: 0 вопросов — «Новая сессия в папке» назначает точный sessionId из openWorkspace; чужие handoff-сессии в папку не попадают; legacy pending 20 с; тесты 14/14
 долгов заведено: 0 / в очереди: 0
 ---
@@ -20,6 +20,10 @@ guards: не запускались
 - Версия 0.1.1 (package/CHANGELOG/README), документация портала и dsh-plugins обновлены; тест в `slot.test.mjs` на точный id из openWorkspace и отсутствие 30-минутного окна.
 ## Сомнения
 Если DSH-версия без `openWorkspace`, остаётся короткое окно 20 с: в этом окне чужая новая сессия в том же workspace ещё может попасть в папку — это осознанный фолбэк для старых сборок; на текущем live используется точный id.
+## План
+- [x] Исправить точное назначение сессии из папки (openWorkspace/beforeOpen) и короткое pending-окно.
+- [x] Тесты, версия 0.1.1, документация портала/dsh-plugins.
+- [x] Портал: docs/portal/plugins.md и docs/dsh-plugins.md обновлены в PR.
 ## Проверки
 - `node --test infra/dsh-session-folders/test/*.test.mjs` — 14/14; `node --check client.js`, `node --check index.js`; `pr-ready --scope=own`, `check-secrets.sh`, `check-session-card`, `links-check`.
 ## Публикация
