@@ -3,9 +3,9 @@ topic: Переход — «Следующий шаг» из сессии, а н
 branch: fix/handoff-next-step-77
 worktree: .worktrees/handoff-next-step-77
 pr: #1246
-status: ждёт ревью
-state: active
-last-touched: 2026-12-23
+status: выложено
+state: archived
+last-touched: 2026-12-24
 date: 2026-12-23
 guards: логик 3, навигатор 4, методист 2
 приёмка: 0 вопросов — «Следующий шаг» handoff: явный next → последняя метка в ответе → цель сессии; старый долг ledger не берётся; тесты 19/19
@@ -19,11 +19,11 @@ guards: логик 3, навигатор 4, методист 2
 - `makeHandoff` передаёт в `deriveNextStep` полный последний ответ (не обрезанный 1200 символами) и последнюю просьбу; `openDebts`/`doubts` по-прежнему показывают открытые долги.
 - Версия 0.2.7 (`package.json`, manifest, openapi, README, CHANGELOG, строка версии в `client.js`); тесты: текущая сессия вместо старого долга, явный next, метки в ответе, заголовок «Дальше», проза «Осталось два вопроса» не ловится, нумерованные/эмодзи-метки, ответ >1200 символов, пропуск «продолжай».
 ## Сомнения
-Если в последнем ответе нет явной метки, «Следующий шаг» — «Продолжить по цели сессии: …» (короткие «продолжай» пропускаются); если просьба сама по себе короткая — остаётся явный `next` из API/CLI; эвристика меток не заменяет смысл. PR #1246 (пути `infra/` — мерж за владельцем); live 0.2.7 ждёт мержа и «да» владельца, сейчас live 0.2.6.
+Если в последнем ответе нет явной метки, «Следующий шаг» — «Продолжить по цели сессии: …» (короткие «продолжай» пропускаются); если просьба сама по себе короткая — остаётся явный `next` из API/CLI; эвристика меток не заменяет смысл. PR #1246 squash `c0bf1e80`; live 0.2.7 выложена 24.12: рестарт DSH 06:28:02Z, verify ok 06:28:45Z, `/api/stratum/v1/plugins` → session-handoff 0.2.7; бэкап 20261224-handoff-027.
 ## Проверки
 - `node --test infra/dsh-session-handoff/test/*.test.mjs` — 19/19; `node --check infra/dsh-session-handoff/index.js infra/dsh-session-handoff/client.js`; `pr-ready --scope=own`, `check-secrets.sh`, `check-session-card`, `links-check`.
 ## Публикация
-нет
+c0bf1e80
 ## Дифф
 infra/dsh-session-handoff/{index.js,test/session-handoff.test.mjs,package.json,api/manifest.json,api/openapi.json,README.md,CHANGELOG.md}; docs/{portal/plugins.md,sessions/2026-12-23-handoff-next-step.md}.
 ## Долги
