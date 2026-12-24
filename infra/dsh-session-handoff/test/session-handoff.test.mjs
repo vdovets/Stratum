@@ -96,7 +96,7 @@ test('makeHandoff: local AI success replaces what-done line and stays <=40 lines
   assert.match(readFileSync(join(root, r.path), 'utf8'), /Кратко: твики проверены/)
 })
 
-test('handoff AI defaults: version 0.2.5, 12s timeout and 80 tokens', async () => {
+test('handoff AI defaults: version 0.2.7, 12s timeout and 80 tokens', async () => {
   const { root } = setup()
   writeFileSync(join(root, 'var', 'token-tweaks.json'), JSON.stringify({ localAiEnabled: true, localAiHandoff: true }))
   assert.equal(VERSION, '0.2.7')
@@ -303,6 +303,10 @@ test('deriveNextStep: explicit label in assistant reply wins over goal, explicit
   assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: 'Следующий шаг: старый\nтекст\n**Следующий шаг:** финал' }), 'финал')
   assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: 'Следующий шаг выполнен' }), 'Продолжить по цели сессии: просьба')
   assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: '**Следующий шаг:**\n**Выложить**' }), 'Выложить')
+  assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: '1. **Следующий шаг:** выложить' }), 'выложить')
+  assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: '✅ **Следующий шаг:** выложить' }), 'выложить')
+  assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: '**Следующий шаг:**\n\n**Не трогать:** X' }), 'Продолжить по цели сессии: просьба')
+  assert.equal(deriveNextStep({ lastUser: 'просьба', lastAssistant: 'Дальше: первое\n\nСледующий шаг: второе' }), 'второе')
 })
 
 test('makeHandoff: reads next label beyond 1200 chars of the last answer', async () => {
@@ -317,4 +321,19 @@ test('makeHandoff: reads next label beyond 1200 chars of the last answer', async
   writeFileSync(join(dir, 'session.v4.jsonl.zstd'), zlib.zstdCompressSync(Buffer.from(events.map((x) => JSON.stringify(x)).join('\n') + '\n')))
   const r = await makeHandoff({ root, sessionsDir: sessions, sessionId: 'session-longnext', localAi: false })
   assert.equal(r.restored.next, 'выложить 0.2.7')
+})
+
+test('makeHandoff: skips short «продолжай» and keeps the real session goal', async () => {
+  const { root, sessions } = setup()
+  const dir = join(sessions, '--workspace--', 'session-continue')
+  mkdirSync(dir, { recursive: true })
+  const events = [
+    { type: 'user/message', data: { content: [{ type: 'text', text: 'Проверь механизм перехода' }] } },
+    { type: 'assistant/message', data: { message: { content: [{ type: 'text', text: 'Проверил, нужно ещё.' }] } } },
+    { type: 'user/message', data: { content: [{ type: 'text', text: 'продолжай' }] } },
+  ]
+  writeFileSync(join(dir, 'session.v4.jsonl.zstd'), zlib.zstdCompressSync(Buffer.from(events.map((x) => JSON.stringify(x)).join('\n') + '\n')))
+  const r = await makeHandoff({ root, sessionsDir: sessions, sessionId: 'session-continue', localAi: false })
+  assert.equal(r.restored.next, 'Продолжить по цели сессии: Проверь механизм перехода')
+  assert.match(r.restored.goal, /Проверь механизм перехода/)
 })

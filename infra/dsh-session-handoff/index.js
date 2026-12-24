@@ -161,23 +161,39 @@ export function openDebts(root) {
   } catch { return [] }
 }
 
+function isShortContinuation(text) {
+  return /^(?:продолж(?:ай|ить|аем)|да|ок|окей|хорошо|делаем|давай|поехали|continue|go|yes|ok)(?:[\s!.,…-]*)$/i.test(String(text || '').trim())
+}
+
+function lastMeaningfulUser(users) {
+  const arr = Array.isArray(users) ? users : []
+  for (let i = arr.length - 1; i >= 0; i -= 1) {
+    const text = String(arr[i] || '').trim()
+    if (text && !isShortContinuation(text)) return text
+  }
+  return String(arr[arr.length - 1] || '')
+}
+
 function extractExplicitNext(assistant) {
   const raw = String(assistant || '').split(/\r?\n/)
   const withSep = /^(?:следующий\s+шаг|next\s+step|todo|дальше|далее|что\s+дальше|осталось|остаётся)\s*[:—–-]\s*(.*)$/i
   const only = /^(?:следующий\s+шаг|next\s+step|todo|дальше|далее|что\s+дальше|осталось|остаётся)$/i
-  const clean = (s) => s.replace(/^\s*(?:[-*•>]+\s*)+/, '').replace(/\*\*|__/g, '').trim()
+  const listFree = (s) => s.replace(/^\s*(?:[-*•>]+\s*)+/, '').replace(/^\s*\d+[.)]\s+/, '').replace(/^\s*[^\p{L}\p{N}]+/u, '')
+  const clean = (s) => listFree(s).replace(/\*\*|__/g, '').trim()
   const following = (i) => {
     for (let j = i + 1; j < raw.length; j += 1) {
       if (/^\s*#{1,6}\s/.test(raw[j])) break
+      if (/^\s*(?:[-*•>]+\s*|\d+[.)]\s+)?(?:\*\*|__)[^*_]+:(?:\*\*|__)/.test(raw[j])) break
       const text = clean(raw[j])
       if (text) return text
     }
     return ''
   }
   for (let i = raw.length - 1; i >= 0; i -= 1) {
+    const pre = raw[i].replace(/^\s*(?:[-*•>]+\s*)+/, '').replace(/^\s*\d+[.)]\s+/, '')
     const isHeading = /^\s*#{1,6}\s/.test(raw[i])
-    const isBold = /^\s*(?:(?:[-*•>]+\s*)+)?(?:\*\*|__)/.test(raw[i])
-    const line = raw[i].replace(/^\s*#{1,6}\s+/, '').replace(/^\s*(?:[-*•>]+\s*)+/, '').replace(/\*\*|__/g, '').trim()
+    const isBold = /^\s*[^\p{L}\p{N}]{0,12}(?:\*\*|__)/u.test(pre)
+    const line = clean(raw[i].replace(/^\s*#{1,6}\s+/, ''))
     if (!line) continue
     const m = withSep.exec(line)
     if (m) {
@@ -200,7 +216,7 @@ export function deriveNextStep({ lastUser = '', lastAssistant = '', next = '' } 
   const explicit = extractExplicitNext(lastAssistant)
   if (explicit) return oneLine(explicit, 220)
   const goal = oneLine(lastUser, 160)
-  return goal ? `Продолжить по цели сессии: ${goal}` : 'Продолжить с последнего шага; проверить свежие файлы и долги.'
+  return goal ? `Продолжить по цели сессии: ${goal}` : 'Продолжить с последнего шага; проверить свежие файлы.'
 }
 
 export function errText(e) {
@@ -373,7 +389,7 @@ export async function makeHandoff({ root = process.cwd(), sessionsDir = '/root/.
   const file = sessionId ? findLogs(sessionsDir, sessionId)[0] || '' : newestLog(sessionsDir)
   if (!file) throw new Error('session-log-not-found')
   const s = summarizeSession(file)
-  const lastUser = short(s.users[s.users.length - 1] || '', 600)
+  const lastUser = short(lastMeaningfulUser(s.users), 600)
   const rawAssistant = String(s.assistants[s.assistants.length - 1] || '')
   let lastAssistant = short(rawAssistant, 1200)
   const debts = openDebts(root)
