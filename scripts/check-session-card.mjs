@@ -37,6 +37,8 @@ const SKIP_NAMES = new Set(['_template.md', 'active.md'])
 const STATE_VALUES = ['active', 'waiting', 'parked', 'ready', 'archived']
 /** Новые поля и ## Долги обязательны с этой даты (старые карточки не краснеют). */
 const DISPATCHER_SINCE = '2026-12-19'
+/** План и строка «Портал:» обязательны для карточек с этой даты (долг 276). */
+const PLAN_SINCE = '2026-12-25'
 
 /** Имена карточек в каталоге: точное совпадение с SKIP_NAMES, без подстрок.
  *  Каталога нет — null (сломанный checkout), карточек нет — пустой список. */
@@ -61,6 +63,10 @@ export function checkCard(text, name = 'карточка') {
   const legacyCard = /^legacy:\s*true$/m.test(head[1])
   if (!legacyCard && day && day[1] >= BUDGET_SINCE && !BUDGET[0].test(text)) {
     errors.push(`${name}: нет ${BUDGET[1]} — бюджет витка обязателен с ${BUDGET_SINCE} (решение 0021)`)
+  }
+  if (!legacyCard && day && day[1] >= PLAN_SINCE) {
+    if (!/^##\s+План/im.test(text)) errors.push(`${name}: нет раздела «План» — обязателен с ${PLAN_SINCE}`)
+    if (!/^\s*(?:[-*]\s*)?(?:\d+[.)]\s*)?Портал:/im.test(text)) errors.push(`${name}: нет строки «Портал:» в плане — обязательна с ${PLAN_SINCE}`)
   }
   const pub = /^##\s+Публикация[^\n]*\n+([^\n]*)/im.exec(text)
   // Только sha или «нет»: «—» и номер PR — не публикация. Иначе мина в

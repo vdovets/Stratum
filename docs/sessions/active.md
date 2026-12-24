@@ -22,5 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| analytics-refresh: снимок портала без бампа VERSION (--allow-same-version) | `fix/analytics-same-version-104` | `.worktrees/analytics-same-version-104` | — | в работе | 2026-12-24 |
+| check-session-card: «План» и строка «Портал:» обязательны для новых карточек | `fix/session-card-plan-106` | `.worktrees/session-card-plan-106` | — | в работе | 2026-12-24 |
 <!-- sessions:end -->
