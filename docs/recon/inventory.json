@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T19:08:00.462Z",
-  "commit": "57fd60ff",
+  "generatedAt": "2026-12-24T19:13:10.844Z",
+  "commit": "80dacba6",
   "totals": {
-    "files": 2711,
-    "bytes": 24989541,
+    "files": 2712,
+    "bytes": 24999333,
     "byType": {
-      "docs": 1286,
+      "docs": 1287,
       "other": 37,
       "config": 312,
       "code": 537,
@@ -16,14 +16,14 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9340182,
+      "docs": 9344187,
       "other": 227610,
       "config": 915509,
-      "code": 6132196,
+      "code": 6136380,
       "tests": 1918184,
       "assets": 5820420,
       "data": 177676,
-      "shell": 457764
+      "shell": 459367
     },
     "modules": 41,
     "codeModules": 32,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "77d0127e5881b51d0b5bbd7d117f1ad623a40fa3c7d8954ec2ef2bf0d2db18ff"
+    "hash": "ccdbab1893d1953fba4cc7d837f395c2c06704db7d53317aef9b756dbce9000c"
   },
   "modules": [
     {
@@ -6981,6 +6981,12 @@
       "sha256": "e3f2cb82441723294448ab49bf059d83e3ef13a8174ecdacb8bd4a849a935973"
     },
     {
+      "path": "docs/sessions/2026-12-24-reglament-autopr.md",
+      "type": "docs",
+      "bytes": 3778,
+      "sha256": "af7f8b272717720381e9ff11120b9dcd70c77149add74fb59c7d4bc6b7e344ed"
+    },
+    {
       "path": "docs/sessions/2026-12-24-session-folders-012-close.md",
       "type": "docs",
       "bytes": 3626,
@@ -7019,8 +7025,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2279,
-      "sha256": "5975ddef1232ffd775fe6647fd0a3ac4169f09420693a19e6ed27e09fc725777"
+      "bytes": 2506,
+      "sha256": "5b52a1c24347f28b51857eae4b57a8b166123778a2c217a20ebd603d6aea3d0a"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -14123,8 +14129,8 @@
     {
       "path": "scripts/analytics-refresh-run.sh",
       "type": "shell",
-      "bytes": 7328,
-      "sha256": "adb747516952ac5c520fd1b6853ce1980556f668d56c0b63c741dd82cee686e7"
+      "bytes": 7343,
+      "sha256": "c4eb62d69a7172a7c9aeb1dce006644fc3c983a46cffc3d4a5cec02ae115d700"
     },
     {
       "path": "scripts/analytics.mjs",
@@ -14525,8 +14531,8 @@
     {
       "path": "scripts/debt-sweep.mjs",
       "type": "code",
-      "bytes": 7480,
-      "sha256": "a8452c4e7f12814dbbd7e82bf5b9409971ed32e00b9ead97da9f1617aeade891"
+      "bytes": 9299,
+      "sha256": "c4c4c436908750cfcb3413c12f6cee8845f154ed36539e4b0b8e388641230a4e"
     },
     {
       "path": "scripts/debt-sweep.test.mjs",
@@ -15257,8 +15263,8 @@
     {
       "path": "scripts/journal-polygon-run.sh",
       "type": "shell",
-      "bytes": 3734,
-      "sha256": "5a1bca157be58dba946c0730537afd800de1e9480fd3a154a7e44f7eb51ce554"
+      "bytes": 5322,
+      "sha256": "cf4fe135b20459377966eeae8ed69651335ffeb3f55accb5c54e3f5d82aa3f90"
     },
     {
       "path": "scripts/journal-publish.sh",
@@ -15269,8 +15275,8 @@
     {
       "path": "scripts/journal-slot-check.mjs",
       "type": "code",
-      "bytes": 21029,
-      "sha256": "edb8ec334ed154eda2372bd8ac1f784d8fd1581f9c58b404941b53a2092c4462"
+      "bytes": 21387,
+      "sha256": "df656da25a94498244474f8f34dd6fcf9df9882724260509a3fdcb878c855925"
     },
     {
       "path": "scripts/journal-slot-check.test.mjs",
@@ -16007,8 +16013,8 @@
     {
       "path": "scripts/portal-pulse.mjs",
       "type": "code",
-      "bytes": 10016,
-      "sha256": "a182ca9666f1ee93f5f7a94bde073e55622052b9ad96e8b3802efb2348ffe456"
+      "bytes": 12023,
+      "sha256": "f334a864d16c1e20df3c4256c7856fd4e429bc95475520e3e156d1b60f6889cb"
     },
     {
       "path": "scripts/portal-pulse.test.mjs",

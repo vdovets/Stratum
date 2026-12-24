@@ -27,7 +27,43 @@ node -e 'const s=require("./journal/test-status.json"); const f=require("./journ
 if ! git status --porcelain -- journal/test-status.json journal/test-findings.json | grep -q .; then
   echo "статусы журнала не изменились — тишина"; exit 0
 fi
-git add journal/test-status.json journal/test-findings.json
+cat > "docs/sessions/$TODAY-journal-polygon-$HH.md" <<EOF
+---
+topic: Полигон журнала — автоматический прогон $TODAY $HH:00
+branch: $BRANCH
+worktree: $WT
+pr: —
+status: готово
+state: archived
+last-touched: $TODAY
+date: $TODAY
+guards: pending
+приёмка: 0 вопросов — автоматический прогон полигона журнала
+долгов заведено: 0 / в очереди: 0
+---
+# Полигон журнала — $TODAY $HH:00
+## Цель и контракт
+Обновить journal/test-status.json и test-findings.json прогоном Playwright; новые FAIL — находки, не чиним.
+## План
+- [x] Прогон выполнен, статусы обновлены.
+Портал: обновление статусов журнала; отдельная страница не требуется.
+## Сделано
+- Обновлены journal/test-status.json и journal/test-findings.json.
+## Сомнения
+- Автоматический прогон без ИИ; стражи не запускались.
+## Проверки
+- scripts/journal-test.sh; scripts/journal-check.mjs; коммит и PR — скриптом.
+## Публикация
+нет
+## Дифф
+journal/test-status.json; journal/test-findings.json; карточка.
+## Долги
+- нет
+проверено: $TODAY, scripts/journal-polygon-run.sh
+Простыми словами: полигон журнала прогнан автоматически, статусы обновлены.
+Без ИИ: прогон, коммит и PR — скриптом.
+EOF
+git add -A
 git -c user.name="dsh-agent" -c user.email="agent@stratum.local" commit -q -m "chore(journal): test run $TODAY $HH:00"
 git push -q -u origin "$BRANCH"
 PR_OUT="$(node "$ROOT/scripts/gh-pr.mjs" --auto --title "chore(journal): test run $TODAY $HH:00" --body "Автоматический прогон полигона журнала (systemd-таймер journal-polygon, Playwright-контейнер на хосте): обновлены journal/test-status.json и journal/test-findings.json. Новые FAIL — находки, не чинились." 2>&1 || true)"
