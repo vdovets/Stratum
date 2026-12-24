@@ -22,4 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| analytics-refresh — карточка сессии до коммита (фикс регламентного скрипта) | `fix/analytics-refresh-card-82` | `.worktrees/analytics-refresh-card-82` | #1249 | ждёт ревью | 2026-12-24 |
 <!-- sessions:end -->
