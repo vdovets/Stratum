@@ -2,7 +2,7 @@
 topic: Закрытие live-выкладки session-handoff 0.2.7
 branch: docs/handoff-next-step-80
 worktree: .worktrees/handoff-next-step-close-80
-pr: —
+pr: #1247
 status: handoff
 state: waiting
 last-touched: 2026-12-24
