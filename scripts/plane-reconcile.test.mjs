@@ -9,6 +9,13 @@ import {
 
 const HOUR = 60 * 60 * 1000;
 
+test('alertText: имя сессии по действующей формуле §3.7, не устаревшей WorkSpace', () => {
+  const text = alertText({ sessionsWithoutTask: [], tasksWithoutSession: [], notes: [] }, { day: '2026-12-24' })
+  assert.match(text, /<Тема> · <код задачи> <короткое имя>/)
+  assert.match(text, /§3\.7/)
+  assert.ok(!/WorkSpace> · <задача>/.test(text))
+})
+
 test('parseIdentifiers: номера задач из названия и цели', () => {
   assert.deepEqual([...parseIdentifiers('Stratum One · SO-4 Движок')], ['SO-4']);
   assert.deepEqual([...parseIdentifiers('SO-4 и ND-12, заодно PR-3')].sort(), ['ND-12', 'PR-3', 'SO-4']);
