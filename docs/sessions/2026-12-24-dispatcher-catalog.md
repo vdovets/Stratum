@@ -3,8 +3,8 @@ topic: Диспетчерская — серверный поиск/фильтр
 branch: feat/dispatcher-catalog-83
 worktree: .worktrees/dispatcher-catalog-83
 pr: #1250
-status: ждёт ревью
-state: active
+status: выложено
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 3, навигатор 4, методист 2
@@ -25,9 +25,9 @@ guards: логик 3, навигатор 4, методист 2
 ## Сомнения
 - Виртуализация — `content-visibility:auto` + порции 120, без полноценного DOM-окна; workspace-фильтр и локальный favorites-фильтр остаются на клиенте; серверный API готов и для внешних вызовов.
 ## Проверки
-- `node --test infra/dsh-spiral-dispatcher/test/*.test.mjs` — 15/15; `node --check lib/index.js`, `node --check lib/client.js`; ревью/`pr-ready`/`portal-sync`.
+- `node --test infra/dsh-spiral-dispatcher/test/*.test.mjs` — 15/15; `node --check lib/index.js`, `node --check lib/client.js`; ревью/`pr-ready`/`portal-sync`; live 24.12: установка `20261224-plugins-1300`, `GET /api/stratum/v1/plugins` → dispatcher:0.2.5, verify ok 10:01:58Z; `POST session-catalog {limit:2,offset:0}` → total 1245, items 2.
 ## Публикация
-нет
+2278ca53
 ## Дифф
 infra/dsh-spiral-dispatcher/{lib/index.js,lib/client.js,test/dispatcher.test.mjs,package.json,api/manifest.json,CHANGELOG.md}; docs/{portal/plugins.md,sessions/2026-12-24-dispatcher-catalog.md}
 ## Долги

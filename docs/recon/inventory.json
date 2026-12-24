@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T09:57:34.714Z",
-  "commit": "3dafee89",
+  "generatedAt": "2026-12-24T10:04:10.256Z",
+  "commit": "2278ca53",
   "totals": {
-    "files": 2676,
-    "bytes": 24827086,
+    "files": 2678,
+    "bytes": 24834353,
     "byType": {
-      "docs": 1264,
+      "docs": 1266,
       "other": 36,
       "config": 307,
       "code": 535,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9229196,
+      "docs": 9236463,
       "other": 226715,
       "config": 910087,
       "code": 6109500,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "93be418ceb4d9a128afbd95c579572da1b1d9dcd4b84d3f3df0ccc7b88c73ecf"
+    "hash": "e7325a5fae5f4b6ee8c2e160d10a6b1ff490c414f7f0697fbfbbf953b11b8294"
   },
   "modules": [
     {
@@ -1163,8 +1163,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 136376,
-      "sha256": "e1b6b1e2ec6516589f623e2b29ee67068d53fd7fe55f21c19b43c057d6c0916a"
+      "bytes": 136757,
+      "sha256": "c4d2574d9a60441802361ff43620640d5fe2ca23a3b9bedf7b10ec849b6107a3"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -2301,6 +2301,12 @@
       "sha256": "6866807d7d6da33d40feb957b580fdf519cd646d77e93649216023e8e4d59a83"
     },
     {
+      "path": "docs/history/2026-12-24-folders-dispatcher.md",
+      "type": "docs",
+      "bytes": 2814,
+      "sha256": "b1770af64e00232639c9850316cf0ac845212ebd8bd2bc558260524e74af5333"
+    },
+    {
       "path": "docs/history/2026-12-24-handoff-next-step.md",
       "type": "docs",
       "bytes": 2735,
@@ -3395,8 +3401,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 149014,
-      "sha256": "805b1925c18e130bd3a14a4cc0fd6e723f487c2594a6c6092f286d51663519cb"
+      "bytes": 149347,
+      "sha256": "cf51f561fd9984e33c11219e1e6e63dc1ac34535c2fd0d743a36d1ddcaf69f57"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -6857,8 +6863,14 @@
     {
       "path": "docs/sessions/2026-12-24-dispatcher-catalog.md",
       "type": "docs",
-      "bytes": 3137,
-      "sha256": "d75ad16f0e2cf4e62cd781f229f6a52f268ecd97702098175539ab44d79cc89d"
+      "bytes": 3334,
+      "sha256": "1b411de30915b9f9a1147d7f40c7196ed2adf513c8d2885e68b55b8326d24e52"
+    },
+    {
+      "path": "docs/sessions/2026-12-24-folders-dispatcher-close.md",
+      "type": "docs",
+      "bytes": 3613,
+      "sha256": "7c9664b2830e9bf7102e5ec6f521b5b511e9aaa77c23bad95db6822245356a69"
     },
     {
       "path": "docs/sessions/2026-12-24-handoff-next-step-close.md",
@@ -6881,14 +6893,14 @@
     {
       "path": "docs/sessions/2026-12-24-session-folders-fix.md",
       "type": "docs",
-      "bytes": 3926,
-      "sha256": "47f01fb489c155c8767e3b3cfe7e9ae965cb2dca20a05921b4fc23e4ee788b97"
+      "bytes": 4121,
+      "sha256": "eb75fd7d5ecc6262490831421c4e4898ccdde83fe688e94b3b6771e58401eec3"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2097,
-      "sha256": "80f69f25ac82c676f09ec275291d969804d11128a0cc78621e84bd547e1c34dd"
+      "bytes": 1831,
+      "sha256": "157287581048a6c1d0d02f827de3845523371cb2eea422b0bef1c1b7c39815e8"
     },
     {
       "path": "docs/share-sheet-ios.md",
