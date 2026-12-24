@@ -22,4 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| общий helper для генераторов блоков tools.md (маркеры, esc, CLI) | `fix/portal-block-helper-117` | `.worktrees/portal-block-117` | — | в работе | 2026-12-24 |
 <!-- sessions:end -->

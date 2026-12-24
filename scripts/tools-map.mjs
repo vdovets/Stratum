@@ -4,6 +4,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { escapeCell, checkBlock, replaceBlock, cliFail, cliUsage } from './lib/portal-block.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const REG = path.join(ROOT, 'docs/tools/registry.json')
@@ -43,8 +44,7 @@ export function render(entries) {
     '|---|---|---|---|---|---|',
   ]
   for (const e of entries) {
-    const esc = (s) => String(s).replace(/\|/g, '\\|')
-    lines.push(`| ${esc(e.title)} | ${esc(e.kind)} | \`${esc(e.entry)}\` | \`${esc(e.check)}\` | ${esc(e.cost)} | \`${esc(e.docs)}\` |`)
+    lines.push(`| ${escapeCell(e.title)} | ${escapeCell(e.kind)} | \`${escapeCell(e.entry)}\` | \`${escapeCell(e.check)}\` | ${escapeCell(e.cost)} | \`${escapeCell(e.docs)}\` |`)
   }
   lines.push(END)
   return lines.join('\n')
@@ -60,23 +60,22 @@ function main() {
   const args = process.argv.slice(2)
   const entries = load()
   const errors = validate(entries)
+  if (args[0] === '--check' || args[0] === '--write') {
+    if (errors.length) { for (const e of errors) cliFail(e); process.exit(1) }
+  }
   if (args[0] === '--check') {
-    if (errors.length) { for (const e of errors) console.error('✗ ' + e); process.exit(1) }
-    if (!fs.existsSync(PAGE)) { console.error('✗ нет ' + PAGE); process.exit(1) }
+    if (!fs.existsSync(PAGE)) process.exit(cliFail('нет ' + PAGE))
     const page = fs.readFileSync(PAGE, 'utf8')
-    const i = page.indexOf(START), j = page.indexOf(END)
-    if (i < 0 || j < i) { console.error('✗ в docs/portal/tools.md нет маркеров tools-map'); process.exit(1) }
-    const current = page.slice(i, j + END.length)
-    const expected = render(entries)
-    if (current !== expected) { console.error('✗ карта инструментов устарела: выполните node scripts/tools-map.mjs --write'); process.exit(1) }
+    const error = checkBlock(page, {
+      start: START, end: END, block: render(entries),
+      missing: 'в docs/portal/tools.md нет маркеров tools-map',
+      stale: 'карта инструментов устарела: выполните node scripts/tools-map.mjs --write',
+    })
+    if (error) process.exit(cliFail(error))
     console.log(`tools-map: ${entries.length} инструментов, карта актуальна`)
   } else if (args[0] === '--write') {
-    if (errors.length) { for (const e of errors) console.error('✗ ' + e); process.exit(1) }
     let page = fs.readFileSync(PAGE, 'utf8')
-    const block = render(entries)
-    const i = page.indexOf(START), j = page.indexOf(END)
-    if (i >= 0 && j > i) page = page.slice(0, i) + block + page.slice(j + END.length)
-    else page = page.trimEnd() + '\n\n' + block + '\n'
+    page = replaceBlock(page, { start: START, end: END, block: render(entries), append: true })
     fs.writeFileSync(PAGE, page)
     console.log(`tools-map: записано ${entries.length} инструментов в docs/portal/tools.md`)
   } else if (args[0] === '--list') {
@@ -87,8 +86,7 @@ function main() {
     if (!hits.length) { console.log('tools-map: не найдено'); process.exit(1) }
     for (const e of hits) console.log(`${e.id} — ${e.title} → ${e.entry}`)
   } else {
-    console.log('Использование: node scripts/tools-map.mjs --check | --write | --list | --query "<слово>"')
-    process.exit(args.length ? 1 : 0)
+    process.exit(cliUsage('node scripts/tools-map.mjs --check | --write | --list | --query "<слово>"', args.length > 0))
   }
 }
 
