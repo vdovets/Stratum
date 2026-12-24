@@ -2,9 +2,9 @@
 topic: Диспетчерская 0.2.6 live — история, портал, плагины
 branch: docs/dispatcher-026-live-96
 worktree: .worktrees/dispatcher-026-live-96
-pr: —
-status: в работе
-state: active
+pr: #1263
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
@@ -28,7 +28,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `verify-stratum-live` — verify ok; `sessions-index`, `inventory`, `check-session-card`, `check-secrets`, `portal-sync --check`.
 ## Публикация
-нет
+fbe73e8c
 ## Дифф
 docs/history/2026-12-24-folders-dispatcher.md; docs/portal/plugins.md; docs/dsh-plugins.md; карточка.
 ## Долги

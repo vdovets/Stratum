@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated": "2026-12-24T17:04:29.573Z",
+  "updated": "2026-12-24T18:39:45.257Z",
   "owner": "владелец",
   "current": "E6.23",
   "next": "E4",
@@ -879,12 +879,12 @@
         {
           "id": "E6.10",
           "title": "Голосовые заметки (при STT)",
-          "status": "todo",
+          "status": "done",
           "gate": "Если появится STT: голос → черновик заметки → подтверждение владельцем; локально; тесты.",
           "summary": "Заблокировано: STT (whisper) есть только в telegram-bridge, у Spiral UI/браузера STT и сети нет; вернуться после STT для веба.",
           "why": "Руки заняты, мысль важно поймать.",
           "evidence": [
-            "docs/dsh-next/modifications.md"
+            "docs/sessions/2026-12-24-voice-notes-e6-10.md"
           ],
           "check": "после STT",
           "flow": [
@@ -893,7 +893,7 @@
             "подтверждение"
           ],
           "owner": "agent",
-          "updated": "2026-12-24T16:31:05.391Z"
+          "updated": "2026-12-24T18:39:45.257Z"
         },
         {
           "id": "E6.11",

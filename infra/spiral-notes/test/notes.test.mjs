@@ -48,7 +48,10 @@ test('client is local-only and stores note fields', () => {
   assert.match(client, /Некоторые заметки повреждены/)
   assert.match(client, /value\.quote\.length > 2000/)
   assert.match(client, /не перезаписываю/)
-  for (const banned of ['fetch(', 'XMLHttpRequest', 'WebSocket', 'eval(', 'new Function', 'dangerouslySetInnerHTML', 'innerHTML']) assert.ok(!client.includes(banned), banned)
+  const calls = client.split('fetch(').length - 1
+  assert.equal(calls, 1, 'only the explicit voice upload may use fetch')
+  assert.match(client, /fetch\('\/api\/stratum-notes\/transcribe'/)
+  for (const banned of ['XMLHttpRequest', 'WebSocket', 'eval(', 'new Function', 'dangerouslySetInnerHTML', 'innerHTML']) assert.ok(!client.includes(banned), banned)
 })
 
 test('notes become memory candidates only via explicit quarantine and owner promotion', async () => {
@@ -191,5 +194,34 @@ test('candidates boundary: host half has no consumer/localStorage and decision r
   assert.match(decision, /серверный handshake/)
   assert.match(decision, /fail-closed/)
   const client = read('client.js')
-  assert.ok(!client.includes('fetch('), 'notes client stays local-only')
+  const fetches = client.split('fetch(').length - 1
+  assert.equal(fetches, 1, 'client has exactly one network call: explicit voice upload')
+  assert.ok(client.includes("fetch('/api/stratum-notes/transcribe'"), 'voice upload goes only to the local transcription route')
+  assert.ok(!client.includes('XMLHttpRequest') && !client.includes('WebSocket'), 'no other network transports')
+})
+
+test('host: voice route forwards explicit audio to local STT and returns draft text', async () => {
+  const { apply } = await import('../index.js?t=' + Date.now())
+  const routes = []
+  const ctx = { connection: { fetch: { register: (r) => { routes.push(r); return () => {} } } }, effect: (fn) => fn(), logger: { info: () => {}, warn: () => {} } }
+  apply(ctx, { sttUrl: 'http://stt.test:9000' })
+  assert.equal(routes.length, 1)
+  assert.equal(routes[0].path, '/api/stratum-notes/transcribe')
+  assert.deepEqual(routes[0].methods, ['POST'])
+  const prev = globalThis.fetch
+  let seen = null
+  globalThis.fetch = async (url, init) => { seen = { url, init }; return new Response(JSON.stringify({ text: 'привет   мир' }), { status: 200, headers: { 'content-type': 'application/json' } }) }
+  try {
+    const res = await routes[0].fetch(new Request('http://local/api/stratum-notes/transcribe', { method: 'POST', headers: { 'content-type': 'audio/webm' }, body: new Uint8Array([1, 2, 3]) }))
+    assert.equal(res.status, 200)
+    assert.deepEqual(await res.json(), { ok: true, text: 'привет мир' })
+    assert.equal(seen.url, 'http://stt.test:9000/asr?language=ru&output=json')
+    assert.equal(seen.init.method, 'POST')
+    assert.equal(seen.init.headers['content-type'], 'audio/webm')
+    const empty = await routes[0].fetch(new Request('http://local/x', { method: 'POST', body: new Uint8Array() }))
+    assert.equal(empty.status, 400)
+    globalThis.fetch = async () => new Response('nope', { status: 503 })
+    const failed = await routes[0].fetch(new Request('http://local/x', { method: 'POST', body: new Uint8Array([4]) }))
+    assert.equal(failed.status, 502)
+  } finally { globalThis.fetch = prev }
 })

@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-18T15:30:19.483Z",
+  "generatedAt": "2026-12-24T18:54:53.002Z",
   "base": "origin/main",
-  "branch": "feat/spiral-live-tabs-1218",
+  "branch": "feat/voice-notes-e6-10-94",
   "versions": [
     {
       "project": "tgbridge",
-      "base": "1.33.6",
+      "base": "1.33.7",
       "next": "1.34.0",
       "near": []
     }
@@ -15,6 +15,37 @@
     "start": 240,
     "count": 6,
     "range": "T-240…T-245",
-    "near": []
+    "near": [
+      {
+        "max": 239,
+        "owner": "ветка `docs/crypto-thoughts-1`",
+        "ref": "docs/crypto-thoughts-1"
+      },
+      {
+        "max": 239,
+        "owner": "ветка `docs/dispatcher-026-live-96`",
+        "ref": "docs/dispatcher-026-live-96"
+      },
+      {
+        "max": 239,
+        "owner": "ветка `docs/dsh-phase0-93`",
+        "ref": "docs/dsh-phase0-93"
+      },
+      {
+        "max": 239,
+        "owner": "ветка `docs/session-folders-012-close-87`",
+        "ref": "docs/session-folders-012-close-87"
+      },
+      {
+        "max": 239,
+        "owner": "ветка `docs/token-incident-e4-92`",
+        "ref": "docs/token-incident-e4-92"
+      },
+      {
+        "max": 239,
+        "owner": "ветка `feat/ai-proxy-e3-2-95`",
+        "ref": "feat/ai-proxy-e3-2-95"
+      }
+    ]
   }
 }
