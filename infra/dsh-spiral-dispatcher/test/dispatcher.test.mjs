@@ -205,6 +205,49 @@ test('host: session-catalog читает активные и архивные с
   assert.equal(out.pending, 2, 'заголовки без проекций ждут потокового добора')
 })
 
+test('host: session-catalog — серверные query/domain/workspace и пагинация', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'spiral-dispatcher-'))
+  const runtime = {
+    config: () => ({ enabled: true, historyFiles: true, healthCheck: true, directDelete: false, columns: 3 }),
+    dshHome: home,
+    ctx: { get: () => undefined },
+    registry: () => ({ archivedSessionIds: ['s2'] }),
+    sessionQuery: () => ({
+      listSessions: async () => [
+        { header: { id: 's1', cwd: '/a', createdAt: 1000 } },
+        { header: { id: 's2', cwd: '/b', createdAt: 2000 } },
+        { header: { id: 's3', cwd: '/a', createdAt: 3000 } },
+      ],
+    }),
+    tombstones: new Map(),
+    tombstonesFile: join(home, 'tombstones.jsonl'),
+    titles: undefined,
+    log: () => {},
+  }
+  const all = await host.handleMethod('session-catalog', {}, runtime)
+  assert.equal(all.total, 3)
+  assert.equal(all.limit, 0)
+  const q = await host.handleMethod('session-catalog', { query: 's2' }, runtime)
+  assert.deepEqual(q.items.map((x) => x.sessionId), ['s2'])
+  assert.equal(q.total, 1)
+  const active = await host.handleMethod('session-catalog', { domain: 'active' }, runtime)
+  assert.deepEqual(active.items.map((x) => x.sessionId), ['s1', 's3'])
+  const page = await host.handleMethod('session-catalog', { workspace: '/a', offset: 1, limit: 1 }, runtime)
+  assert.equal(page.total, 2)
+  assert.deepEqual(page.items.map((x) => x.sessionId), ['s3'])
+  assert.equal(page.offset, 1)
+  assert.equal(page.limit, 1)
+  await host.handleMethod('session-history-favorite-set', { sessionId: 's1', favorite: true }, runtime)
+  const fav = await host.handleMethod('session-catalog', { favoritesOnly: true }, runtime)
+  assert.deepEqual(fav.items.map((x) => x.sessionId), ['s1'])
+  const capped = await host.handleMethod('session-catalog', { limit: 999 }, runtime)
+  assert.equal(capped.limit, 500)
+  const wsPrefix = await host.handleMethod('session-catalog', { query: 'workspace:/a' }, runtime)
+  assert.deepEqual(wsPrefix.items.map((x) => x.sessionId), ['s1', 's3'])
+  const badLimit = await host.handleMethod('session-catalog', { limit: 0 }, runtime)
+  assert.equal(badLimit.ok, false)
+})
+
 test('host: favorites set/list — обратимый JSON-файл под dshHome, без сети', async () => {
   const home = mkdtempSync(join(tmpdir(), 'spiral-dispatcher-'))
   const runtime = {

@@ -1647,7 +1647,24 @@ window.__ModuleLoader__.load({
 				items: [],
 				error: res.error ?? "Ошибка запроса"
 			};
-		}
+        }
+        /** Серверная пагинация каталога: страницы по 500, пока offset < total. */
+        async function loadCatalogPaged(body = {}, pageSize = 500) {
+          const items = [];
+          let offset = 0;
+          let total = Infinity;
+          for (let guard = 0; guard < 100 && offset < total; guard += 1) {
+            const res = rememberRevision(await callHostAny("session-catalog", { ...body, offset, limit: pageSize }));
+            if (!(res && res.ok === true && Array.isArray(res.items))) return { ok: false, items: [], error: res?.error ?? "Ошибка запроса" };
+            items.push(...res.items);
+            if (res.items.length === 0) break;
+            offset += res.items.length;
+            if (!Number.isFinite(Number(res.total))) break;
+            total = Number(res.total);
+          }
+          if (Number.isFinite(total) && offset < total) return { ok: false, items, error: "каталог больше 50 000 записей — нужна более узкая выборка" };
+          return { ok: true, items };
+        }
 		/**
 		* 解析**一个** SSE 帧（不含结尾空行分隔）。
 		*
@@ -4123,7 +4140,7 @@ window.__ModuleLoader__.load({
 .dmss_grid.dmss_gridOne .dmss_rowActions{opacity:1;justify-content:flex-end;gap:5px}
 .dmss_grid.dmss_gridOne .dmss_iconBtn{width:24px;height:24px}
 /* 卡片本体：标题行 + 工作区元信息两行，整块可点（打开会话）。 */
-.dmss_row{box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;height:auto;margin:0;padding:9px 11px;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-3,rgba(127,127,127,.05));color:var(--dsw-alias-label-primary);font:inherit;text-align:left;cursor:pointer;user-select:none;transition:border-color .14s ease-out,background-color .14s ease-out}
+.dmss_row{box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;height:auto;margin:0;padding:9px 11px;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-3,rgba(127,127,127,.05));color:var(--dsw-alias-label-primary);font:inherit;text-align:left;cursor:pointer;user-select:none;transition:border-color .14s ease-out,background-color .14s ease-out;content-visibility:auto;contain-intrinsic-size:auto 84px}
 .dmss_row:hover{border-color:var(--dsw-alias-state-business-primary);background:var(--dsw-alias-interactive-bg-hover)}
 /* 单击选中态：告诉用户「点到了但没跳转」，双击才会打开会话。 */
 .dmss_rowActive{border-color:var(--dsw-alias-state-business-primary);box-shadow:inset 0 0 0 1px var(--dsw-alias-state-business-primary)}
@@ -4296,39 +4313,51 @@ window.__ModuleLoader__.load({
 			};
 			const titleStream = (0, react.useRef)(null);
 			(0, react.useEffect)(() => {
-				if (sessions !== null) return;
 				let cancelled = false;
-				callStewardItems("session-catalog", {}).then((res) => {
-					if (cancelled) return;
-					if (res.ok) {
-						setSessions(res.items);
-						setSelected(/* @__PURE__ */ new Set());
-						setConfirmPurge(false);
-						const pending = res.items.filter((item) => item.titleSource === "pending").map((item) => item.sessionId);
-						titleStream.current?.abort();
-						titleStream.current = null;
-						if (pending.length === 0) return;
-						titleStream.current = streamCatalogTitles(pending, {
-							onTitle: (event) => {
-								setSessions((prev) => prev === null ? prev : prev.map((row) => row.sessionId === event.sessionId ? {
-									...row,
-									...typeof event.title === "string" && event.title !== "" ? { title: event.title } : {},
-									titleSource: event.source === "prefix" ? "cache" : event.source === "none" ? "none" : row.titleSource
-								} : row));
-							},
-							onError: () => {
-								setSessions((prev) => prev === null ? prev : prev.map((row) => row.titleSource === "pending" ? {
-									...row,
-									titleSource: "none"
-								} : row));
-							}
-						});
-					} else setSessionsError(res.error ?? "Не удалось прочитать список сессий");
-				});
+				let timer = 0;
+				const params = {};
+				const query = textFilter.trim();
+				if (query !== "") params.query = query;
+				if (domain !== "all") params.domain = domain;
+				if (favoritesOnly) params.favoritesOnly = true;
+				const load = () => {
+					setSessionsError(null);
+					loadCatalogPaged(params).then((res) => {
+						if (cancelled) return;
+						if (res.ok) {
+							setSessions(res.items);
+							setSelected(/* @__PURE__ */ new Set());
+							setConfirmPurge(false);
+							const pending = res.items.filter((item) => item.titleSource === "pending").map((item) => item.sessionId);
+							titleStream.current?.abort();
+							titleStream.current = null;
+							if (pending.length === 0) return;
+							titleStream.current = streamCatalogTitles(pending, {
+								onTitle: (event) => {
+									setSessions((prev) => prev === null ? prev : prev.map((row) => row.sessionId === event.sessionId ? {
+										...row,
+										...typeof event.title === "string" && event.title !== "" ? { title: event.title } : {},
+										titleSource: event.source === "prefix" ? "cache" : event.source === "none" ? "none" : row.titleSource
+									} : row));
+								},
+								onError: () => {
+									setSessions((prev) => prev === null ? prev : prev.map((row) => row.titleSource === "pending" ? {
+										...row,
+										titleSource: "none"
+									} : row));
+								}
+							});
+						} else setSessionsError(res.error ?? "Не удалось прочитать список сессий");
+					});
+				};
+				timer = setTimeout(load, query === "" ? 0 : 250);
 				return () => {
 					cancelled = true;
+					clearTimeout(timer);
+					titleStream.current?.abort();
+					titleStream.current = null;
 				};
-			}, [sessions]);
+			}, [domain, favoritesOnly, textFilter]);
 			(0, react.useEffect)(() => () => {
 				titleStream.current?.abort();
 				titleStream.current = null;
@@ -6075,7 +6104,7 @@ window.__ModuleLoader__.load({
 			const cwdBySession = /* @__PURE__ */ new Map();
 			let disposed = false;
 			const loadSessions = deps.loadSessions ?? (async () => {
-				const res = await callStewardItems("session-catalog", {});
+				const res = await loadCatalogPaged({});
 				return res.ok ? res.items : [];
 			});
 			const refresh = () => {

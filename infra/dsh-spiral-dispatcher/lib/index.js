@@ -4835,7 +4835,7 @@ async function buildCatalog(runtime) {
 	}
 }
 /** session-catalog 的对外形状（向后兼容：只加字段）。 */
-async function listSessions(runtime) {
+async function listSessions(runtime, payload = {}) {
 	const outcome = await buildCatalog(runtime);
 	if (!outcome.ok) return {
 		ok: false,
@@ -4845,11 +4845,49 @@ async function listSessions(runtime) {
 	try {
 		revision = mutationRevision(runtime);
 	} catch {}
+	const request = payload && typeof payload === "object" ? payload : {};
+	let items = outcome.built.items;
+	const query = typeof request.query === "string" ? request.query.trim().toLowerCase() : "";
+	let needle = query;
+	let cwdNeedle = "";
+	const workspacePrefix = /^(?:工作区|workspace)\s*[:：]\s*/iu.exec(needle);
+	if (workspacePrefix) {
+		cwdNeedle = needle.slice(workspacePrefix[0].length).trim();
+		needle = "";
+	}
+	const domain = request.domain === "active" || request.domain === "archived" ? request.domain : "all";
+	const workspace = typeof request.workspace === "string" ? request.workspace : "";
+	if (needle) items = items.filter((item) => `${item.title}\n${item.sessionId}\n${item.cwd}`.toLowerCase().includes(needle));
+	if (cwdNeedle) items = items.filter((item) => item.cwd.toLowerCase().includes(cwdNeedle));
+	if (domain !== "all") items = items.filter((item) => domain === "archived" ? item.archived === true : item.archived !== true);
+	if (workspace !== "") items = items.filter((item) => item.cwd === workspace);
+	if (request.favoritesOnly === true) {
+		let favoriteIds = /* @__PURE__ */ new Set();
+		try {
+			favoriteIds = new Set(listFavorites(favoritesPathsFor(runtime.dshHome)));
+		} catch {}
+		items = items.filter((item) => favoriteIds.has(item.sessionId));
+	}
+	const total = items.length;
+	const rawOffset = Number(request.offset);
+	const offset = Number.isFinite(rawOffset) && rawOffset > 0 ? Math.trunc(rawOffset) : 0;
+	const hasLimit = request.limit !== void 0 && request.limit !== null;
+	const rawLimit = Number(request.limit);
+	if (hasLimit && (!Number.isFinite(rawLimit) || rawLimit < 1)) return {
+		ok: false,
+		error: "limit должен быть от 1 до 500"
+	};
+	const limit = hasLimit ? Math.min(Math.trunc(rawLimit), 500) : 0;
+	if (offset > 0 || hasLimit) items = items.slice(offset, hasLimit ? offset + limit : void 0);
 	return {
 		ok: true,
-		items: outcome.built.items,
-		pending: outcome.built.pending.length,
-		revision
+		items,
+		// pending — по возвращённой странице; total — по фильтру до среза.
+		pending: items.filter((item) => item.titleSource === "pending").length,
+		revision,
+		total,
+		offset,
+		limit
 	};
 }
 /** SSE 心跳间隔（防中间层把空闲连接掐掉）。 */
@@ -5503,7 +5541,7 @@ async function handleMethodInner(method, payload, runtime) {
 	if (method === "session-move-workspace") return await moveSessionToWorkspace(runtime, payload);
 	if (method === "session-move-batch") return await moveSessionsToWorkspace(runtime, payload);
 	if (method === "session-history-list") return await listHistory(runtime.registry, void 0, storagePathsFor(runtime.dshHome), runtime.dshHome);
-	if (method === "session-catalog") return await listSessions(runtime);
+	if (method === "session-catalog") return await listSessions(runtime, payload);
 	if (method === "session-catalog-stream") return {
 		ok: false,
 		error: "session-catalog-stream — это text/event-stream, вызывается только через fenced-маршрут"
