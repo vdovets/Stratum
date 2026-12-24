@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T19:14:53.761Z",
-  "commit": "317000c5",
+  "generatedAt": "2026-12-24T19:15:33.468Z",
+  "commit": "829f0b88",
   "totals": {
     "files": 2706,
-    "bytes": 24983580,
+    "bytes": 24983592,
     "byType": {
       "docs": 1285,
       "other": 37,
@@ -16,7 +16,7 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9338212,
+      "docs": 9338224,
       "other": 227610,
       "config": 914584,
       "code": 6132298,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "f37e92c12c8fda7a3dfeed16a0863022543d3752e536ac0833352eb903a0c97b"
+    "hash": "31aaa9a1f725a6f83437f212b0a6681c2d28d147de158e812a10357e1f5edc1e"
   },
   "modules": [
     {
@@ -2867,8 +2867,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 193825,
-      "sha256": "bddfb3e8a1c23ec8e5b28576171e6443679018b021ce88f86bd009eb79a94e4a"
+      "bytes": 193845,
+      "sha256": "deb54d445464f37c58883de09bbd5d2cbbde7d3076640a085051166cc799aa03"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -6935,8 +6935,8 @@
     {
       "path": "docs/sessions/2026-12-24-gh-pr-snapshot-conflict.md",
       "type": "docs",
-      "bytes": 3530,
-      "sha256": "3c7215914b84a539049bbd60b6fb8f594a267e4368ccab0ef3c3135d47a0bed3"
+      "bytes": 3522,
+      "sha256": "112ff2d485692becdf45a8565c1a209baa286aa161adad54b74178af395012c3"
     },
     {
       "path": "docs/sessions/2026-12-24-handoff-next-step-close.md",
