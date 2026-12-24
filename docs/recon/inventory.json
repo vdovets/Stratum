@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T19:37:55.186Z",
-  "commit": "32e8e812",
+  "generatedAt": "2026-12-24T19:38:12.830Z",
+  "commit": "906c9005",
   "totals": {
     "files": 2722,
-    "bytes": 25035874,
+    "bytes": 25036072,
     "byType": {
       "docs": 1295,
       "other": 37,
@@ -16,9 +16,9 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9371306,
+      "docs": 9371338,
       "other": 227610,
-      "config": 915689,
+      "config": 915855,
       "code": 6140613,
       "tests": 1923713,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "f3a95e5d1ed6ff83bdaaced354a64531238316533499fb17beb632ecf8831767"
+    "hash": "d9b46b50a175129ed201608d6eae92a0a8696dc478e00947821519fd661d3708"
   },
   "modules": [
     {
@@ -4205,8 +4205,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 118935,
-      "sha256": "7b12fcf5d911a99920cf964ad0754f5fdf3b73ff4e74512cfb2ef202996b5c0c"
+      "bytes": 119101,
+      "sha256": "1b0e105a737312001f10aa09ac5af58954ce8debd6946bbf4dc951a66b28c2af"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -7241,8 +7241,8 @@
     {
       "path": "docs/tasks/README.md",
       "type": "docs",
-      "bytes": 20129,
-      "sha256": "40051892261f0af6cbc1a6ffde5171f100ee6d1f6663c1dc0d7ec558e6300c2b"
+      "bytes": 20161,
+      "sha256": "3a2f78e5f3d8c0cba8825a0d497ba4ce8a8ca28e2d364760354e34479db1cbcd"
     },
     {
       "path": "docs/tasks/registry.json",
