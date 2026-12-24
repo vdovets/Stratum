@@ -22,5 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| автоматические PR регламента: обход preflight с причиной (нет DSH-сессии) и свежая ветка слота | `fix/reglament-preflight-branch-115` | `.worktrees/reglament-preflight-branch-115` | — | в работе | 2026-12-24 |
+| CI: тесты структуры документов и portal-live-check в plugins-ci | `fix/docs-structure-portal-live-112` | `.worktrees/docs-structure-ci-112` | — | в работе | 2026-12-24 |
 <!-- sessions:end -->
