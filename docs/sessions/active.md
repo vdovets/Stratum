@@ -22,5 +22,6 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
+| gh-pr --update: авторазрешение конфликта сгенерированных снимков при rebase | `fix/gh-pr-snapshot-conflict-100` | `.worktrees/gh-pr-snapshot-conflict-100` | — | в работе | 2026-12-24 |
 | journal-slot-check: lookback по слотам — старые пропуски не теряются | `fix/journal-due-slots-101` | `.worktrees/journal-due-slots-101` | — | в работе | 2026-12-24 |
 <!-- sessions:end -->

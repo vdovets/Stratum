@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-24T19:18:21.787Z",
-  "commit": "317000c5",
+  "generatedAt": "2026-12-24T19:18:38.354Z",
+  "commit": "56408a7f",
   "totals": {
-    "files": 2706,
-    "bytes": 24984142,
+    "files": 2707,
+    "bytes": 24990317,
     "byType": {
-      "docs": 1285,
+      "docs": 1286,
       "other": 37,
       "config": 310,
       "code": 536,
@@ -16,11 +16,11 @@
       "shell": 105
     },
     "typeBytes": {
-      "docs": 9337978,
+      "docs": 9341764,
       "other": 227610,
       "config": 914584,
-      "code": 6133111,
-      "tests": 1913869,
+      "code": 6134472,
+      "tests": 1914897,
       "assets": 5820420,
       "data": 177203,
       "shell": 459367
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "a9d52a1254fa023a4939203335ef74b1fbe07af76c57394f8f23bdb95e110d38"
+    "hash": "b86af09f20a998d462165198fd689aca2bb2a745f522c71bb675dbcb66521de5"
   },
   "modules": [
     {
@@ -2867,8 +2867,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 193825,
-      "sha256": "bddfb3e8a1c23ec8e5b28576171e6443679018b021ce88f86bd009eb79a94e4a"
+      "bytes": 193845,
+      "sha256": "deb54d445464f37c58883de09bbd5d2cbbde7d3076640a085051166cc799aa03"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -6933,6 +6933,12 @@
       "sha256": "b24976626b3de5d838f2073b6ac432dae76541c90517342e7c9af2ddaa81610e"
     },
     {
+      "path": "docs/sessions/2026-12-24-gh-pr-snapshot-conflict.md",
+      "type": "docs",
+      "bytes": 3522,
+      "sha256": "112ff2d485692becdf45a8565c1a209baa286aa161adad54b74178af395012c3"
+    },
+    {
       "path": "docs/sessions/2026-12-24-handoff-next-step-close.md",
       "type": "docs",
       "bytes": 3431,
@@ -7013,8 +7019,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2042,
-      "sha256": "7ca9a20df33a7c86276570b29cda13d1015c68385333522bc682e0411cd83145"
+      "bytes": 2286,
+      "sha256": "2b1d8de281c367430fcbf8dcbff84a662fd5f445f2f9d06ffc94cc2ccf483775"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -14927,14 +14933,14 @@
     {
       "path": "scripts/gh-pr.mjs",
       "type": "code",
-      "bytes": 44397,
-      "sha256": "681f90389073850a3175f8f0f6ea38fd40353f76daeb36d5d7f79c46a5ce4f41"
+      "bytes": 45758,
+      "sha256": "d7410471cfcf931c3ed47a2d0abfac0b6c1ccbc26ba1cda5593a335bcd103eb8"
     },
     {
       "path": "scripts/gh-pr.test.mjs",
       "type": "tests",
-      "bytes": 30039,
-      "sha256": "a71f357366b76438f152cfd9b8435b99b0d7e20e41cc35c8e871a83fdc24a3be"
+      "bytes": 31067,
+      "sha256": "10f9f3166c86fa17243cd04dbfed698e976748caf796424de45984aa065ba9e9"
     },
     {
       "path": "scripts/gh-settings.mjs",
