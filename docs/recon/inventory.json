@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T21:06:14.607Z",
-  "commit": "8dc96fc7c3dc",
+  "generatedAt": "2026-12-25T21:15:10.490Z",
+  "commit": "734605b2ab3a",
   "totals": {
-    "files": 2930,
-    "bytes": 26643354,
+    "files": 2932,
+    "bytes": 26665972,
     "byType": {
-      "docs": 1397,
+      "docs": 1399,
       "other": 37,
       "config": 324,
       "code": 605,
@@ -16,7 +16,7 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10091289,
+      "docs": 10113907,
       "other": 227610,
       "config": 945091,
       "code": 6890788,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "f842c966bf45fe5667fd0ab885db6c07485db36fc427963a4c68c62183cc78b9"
+    "hash": "9e6664bb7a214d1056ac15d5bf075dfe72325f4cad1befe3e265b8644dac47d1"
   },
   "modules": [
     {
@@ -1153,6 +1153,12 @@
       "type": "docs",
       "bytes": 10123,
       "sha256": "90125d7ea2d79450c4db0161ade84ac150486a217ebd097f71d58519958d8427"
+    },
+    {
+      "path": "docs/decisions/2026-12-22-crypto-thoughts-gate.md",
+      "type": "docs",
+      "bytes": 10334,
+      "sha256": "beda89ed893d5c6af6b281c7eece297616b2fc12562ca63669b08ce1b1ae100f"
     },
     {
       "path": "docs/decisions/2026-12-22-sdelat-edinyy-api-na-ves-proekt-stratum-shlyuz-v.md",
@@ -2933,8 +2939,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 196413,
-      "sha256": "559ce3c4a35950b6d0c5b4ee5fa2f5d4d5cf20ad0da594629e569723e84d5187"
+      "bytes": 196860,
+      "sha256": "d083d22d970809946fe78e27be090a09a370aa21410184ab097b243367a2ddf0"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -3359,8 +3365,8 @@
     {
       "path": "docs/portal/crypto.md",
       "type": "docs",
-      "bytes": 11627,
-      "sha256": "bf08823c796beb82a26365185312c55b677079bd3b5415f648d622904be79070"
+      "bytes": 12359,
+      "sha256": "7f1fb2bc9f053eb250206fa55673c43b21bef2d82f699836ab44fdb8da66d9f8"
     },
     {
       "path": "docs/portal/deploy_page.py",
@@ -3534,7 +3540,7 @@
       "path": "docs/portal/registry.json",
       "type": "config",
       "bytes": 14229,
-      "sha256": "3fda0dcda5478ebda06a3c4b9c44f92c9568243c9f2dc525572c8133e2c21ab9"
+      "sha256": "edbd670638bc2cc767a350d37febb89ee7f79a28a9d7a9df1afce72ac56aece3"
     },
     {
       "path": "docs/portal/releases_page.py",
@@ -6687,6 +6693,12 @@
       "sha256": "19dc4b81e58b9828763982f465c383280b5cda630b1f3036e5607facfe948cdb"
     },
     {
+      "path": "docs/sessions/2026-12-22-btc-rebind-close.md",
+      "type": "docs",
+      "bytes": 3379,
+      "sha256": "4ce15d2b2467ad219768f272b71d2841c8ad2b501adfe508ac568b43147786ba"
+    },
+    {
       "path": "docs/sessions/2026-12-22-content-lang-frontmatter.md",
       "type": "docs",
       "bytes": 2968,
@@ -7559,8 +7571,8 @@
     {
       "path": "docs/telegram-bridge-rebind.md",
       "type": "docs",
-      "bytes": 15639,
-      "sha256": "9971ea986b430fa39e536e2ba4eecfa29a8c44436120b03c1a491bd9202853c0"
+      "bytes": 16296,
+      "sha256": "c4930ed9cd487c7f2b2b3d622d3048b3208d0dabe98f1b119688de921f8f44cc"
     },
     {
       "path": "docs/telegram-bridge.md",
@@ -13919,8 +13931,8 @@
     {
       "path": "projects/crypto/docs/research-inbox.md",
       "type": "docs",
-      "bytes": 12638,
-      "sha256": "da09f0d0ae0c6c0be4d68bfbaf50811347e86f5642cba1ea9a4f862b227dfc70"
+      "bytes": 14873,
+      "sha256": "1f0098feab8f8b7bc32a57678474addb840d1764c97c4fbf81744fc39e6dd234"
     },
     {
       "path": "projects/crypto/docs/research.md",
@@ -13949,8 +13961,8 @@
     {
       "path": "projects/crypto/docs/roadmap.md",
       "type": "docs",
-      "bytes": 18290,
-      "sha256": "f2ee1e8113f1c2a09c0001b346c64a9144edea0707833be08b55be27a0d339f2"
+      "bytes": 23124,
+      "sha256": "1a55dff8dab91367b34845f5ea653a4a0b5170320f5f4be30ab9f8a668958edd"
     },
     {
       "path": "projects/crypto/docs/scalp-scan-2026-12-22.md",
