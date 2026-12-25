@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T21:18:53.041Z",
-  "commit": "45c6f9ed42c1",
+  "generatedAt": "2026-12-25T21:33:44.723Z",
+  "commit": "71521189d260",
   "totals": {
     "files": 2933,
-    "bytes": 26669012,
+    "bytes": 26669965,
     "byType": {
       "docs": 1400,
       "other": 37,
@@ -16,9 +16,9 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10116947,
+      "docs": 10117142,
       "other": 227610,
-      "config": 945091,
+      "config": 945849,
       "code": 6890788,
       "tests": 2004478,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "97d1f5016c641ed2f6f09163e243158452295a58c62681c1607f6d75157bb866"
+    "hash": "82307117419c7f17afe261db2305598ee980f7124e182fa279376755b6490bed"
   },
   "modules": [
     {
@@ -1325,8 +1325,8 @@
     {
       "path": "docs/experience/registry.json",
       "type": "config",
-      "bytes": 5117,
-      "sha256": "3acb1998b7452a7287d475ef200e003bbc815ee096e5745931c44ea002d8d658"
+      "bytes": 5875,
+      "sha256": "13f0306083263b156505219e1c305ab0e243f8e1c471f4bf98dc90547409b0da"
     },
     {
       "path": "docs/experiments/deferred-loading.md",
@@ -7373,8 +7373,8 @@
     {
       "path": "docs/sessions/2026-12-26-dispatcher-close.md",
       "type": "docs",
-      "bytes": 3184,
-      "sha256": "1cd4eb67bde6473e87bf5fd607f12953467aa93a1e6f23735426b911a5c3216b"
+      "bytes": 3379,
+      "sha256": "5fc735aab5f0f122ece087863c45d0928af0497fbaa99fc29c8588a124f94939"
     },
     {
       "path": "docs/sessions/2026-12-26-journal-release-00.md",
@@ -7386,7 +7386,7 @@
       "path": "docs/sessions/active.md",
       "type": "docs",
       "bytes": 2033,
-      "sha256": "18dce570c92721f65b19d6ac3231d9cf91313734746ab0326fc03e1b9ab6fc9c"
+      "sha256": "5d6ef3bd7165e6deaaa84fc74db7d5041cd304b790800e57e7d15f24c5a4bccf"
     },
     {
       "path": "docs/share-sheet-ios.md",

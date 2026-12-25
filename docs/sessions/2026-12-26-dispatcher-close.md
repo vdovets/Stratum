@@ -1,7 +1,8 @@
 ---
 topic: Диспетчерская — закрыть 26 незакрытых сессий и долги
-branch: docs/dispatcher-close-26
-worktree: .worktrees/dispatcher-close-26
+branch: docs/dispatcher-debts-26
+branches: [docs/dispatcher-close-26]
+worktree: .worktrees/dispatcher-debts-26
 pr: —
 status: в работе
 state: active
@@ -21,12 +22,13 @@ guards: pending
 Итог сессии: ИИ/математика — факты и списки скриптами/API; ИИ — только суждение по спорным долгам.
 Портал: продуктовых правок нет; долги в «Диспетчерской» читаются из ledger без пересборки.
 ## Сделано
+- ledger: закрыто 19 из 42 (строки 235, 263, 285, 295, 311, 350, 352, 354, 360, 361, 377, 382, 383, 390, 391, 393, 396, 397, 455); осталось 23.
 - Убраны все 20 worktree и веток (влитые PR #1270–#1287, journal 21–26, crypto #1309, superseded session-folders-handoff); PR #1301 закрыт как заменённый #1308.
 - Карточки: 15 closure → влито/archived; journal 25-00/26-00 → влито/archived; 3 API-handoff → архив; 2 parked → архив.
 ## Проверки
 - sessions-index --check, inventory --check, check-session-card --all, check-secrets, pr-ready — чисто.
 ## Сомнения
-- 42 долга ledger разбираются после закрытия сессий; часть требует владельца (патчи/доступы/решения).
+- ledger: из 42 долгов закрыто 19 (26.12), осталось 23; часть требует владельца (патчи/доступы/решения).
 ## Публикация
 нет
 ## Дифф
