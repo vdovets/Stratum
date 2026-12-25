@@ -3,9 +3,9 @@ topic: Фикс версии manifest/openapi Spiral Home 0.21.0 для live ver
 branch: docs/finance-p3-manifest-fix-72
 worktree: .worktrees/finance-p3-manifest-fix-72
 pr: #1236
-status: handoff
-state: waiting
-last-touched: 2026-12-23
+status: влито
+state: archived
+last-touched: 2026-12-26
 date: 2026-12-23
 guards: логик 3, навигатор 3, методист 3
 приёмка: 0 вопросов — manifest.json и openapi.json обновлены до 0.21.0; verify-stratum-live проходит проверку api v1 spiral-home plugin version; после мержа переустановка и рестарт

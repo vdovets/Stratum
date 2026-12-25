@@ -3,9 +3,9 @@ topic: Закрытие карточки E2.4.3 — автопроверка п�
 branch: docs/e2-guards-projections-close-64
 worktree: .worktrees/e2-guards-projections-close-64
 pr: #1228
-status: handoff
-state: waiting
-last-touched: 2026-12-23
+status: влито
+state: archived
+last-touched: 2026-12-26
 date: 2026-12-23
 guards: логик 3, навигатор 3, методист 3
 приёмка: 0 вопросов — PR #1227 squash 88c77dcf влит; карточка E2.4.3 закрыта (влито, archived), change-record --check ок, индекс/инвентарь обновлены; E2.4.3 остаётся doing только из-за 10 отметок пользы

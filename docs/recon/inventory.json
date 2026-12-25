@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T21:15:10.490Z",
-  "commit": "734605b2ab3a",
+  "generatedAt": "2026-12-25T21:18:53.041Z",
+  "commit": "45c6f9ed42c1",
   "totals": {
-    "files": 2932,
-    "bytes": 26665972,
+    "files": 2933,
+    "bytes": 26669012,
     "byType": {
-      "docs": 1399,
+      "docs": 1400,
       "other": 37,
       "config": 324,
       "code": 605,
@@ -16,7 +16,7 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10113907,
+      "docs": 10116947,
       "other": 227610,
       "config": 945091,
       "code": 6890788,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "9e6664bb7a214d1056ac15d5bf075dfe72325f4cad1befe3e265b8644dac47d1"
+    "hash": "97d1f5016c641ed2f6f09163e243158452295a58c62681c1607f6d75157bb866"
   },
   "modules": [
     {
@@ -5705,8 +5705,8 @@
     {
       "path": "docs/sessions/2026-12-16-memory-spiral-2.md",
       "type": "docs",
-      "bytes": 5015,
-      "sha256": "eaa150dd4edbdd54f6de9c38eead4fe70baa5f85d7c9197dcf41527cc516b8cd"
+      "bytes": 5018,
+      "sha256": "5d0256de93db1db830cf64caebb0156125e10ee736587c681debf3ca5ac03040"
     },
     {
       "path": "docs/sessions/2026-12-16-memory-tabs-1216.md",
@@ -6467,8 +6467,8 @@
     {
       "path": "docs/sessions/2026-12-21-counters-next.md",
       "type": "docs",
-      "bytes": 3010,
-      "sha256": "96231a55e3fd496a6dd1a8263569af3143ede7a90c1b3be1cebffa2f369bb697"
+      "bytes": 3015,
+      "sha256": "6d2353e14c994978a6afb439e941dcd9d3365a683095c4f9458582c77b303e51"
     },
     {
       "path": "docs/sessions/2026-12-21-counters-truth.md",
@@ -6659,8 +6659,8 @@
     {
       "path": "docs/sessions/2026-12-22-api-v1-close.md",
       "type": "docs",
-      "bytes": 3970,
-      "sha256": "69c8321e84aa031932c5724b16ca4268e58a7a68448e7c5d2b6af0f960d7ab89"
+      "bytes": 3974,
+      "sha256": "bd67fa4b7f972aa35bbc0482137c39febd2014052661690509e22380c9e617f1"
     },
     {
       "path": "docs/sessions/2026-12-22-api-v1-proxy.md",
@@ -6863,14 +6863,14 @@
     {
       "path": "docs/sessions/2026-12-23-api-v1-debts-closure.md",
       "type": "docs",
-      "bytes": 4341,
-      "sha256": "222563c0285537d2bf37dbc49d0af3fb3e134cfac45f544cc8d4c95c6678be00"
+      "bytes": 4345,
+      "sha256": "062a97b3dcb0c9a6df9af4eaad9ea25fe6456413cb9a27b284392ef964e45597"
     },
     {
       "path": "docs/sessions/2026-12-23-api-v1-web-closure.md",
       "type": "docs",
-      "bytes": 4073,
-      "sha256": "97287f69dfc5a7398e4638aea041dbb9015e15b14dbc22fa7cfe3193c1a9db75"
+      "bytes": 4077,
+      "sha256": "5372856048bcf66a6b7ce213d517276de522ae6784445b6360b01a3ec7a93712"
     },
     {
       "path": "docs/sessions/2026-12-23-crypto-signal-research.md",
@@ -6887,8 +6887,8 @@
     {
       "path": "docs/sessions/2026-12-23-e2-guards-marks-close.md",
       "type": "docs",
-      "bytes": 2236,
-      "sha256": "b9826b3b3be11357540681a31416307bcc4e601186ea0b9c75672212771c560f"
+      "bytes": 2240,
+      "sha256": "1a3477b54d546ad76f6c2bc8be190da3f86d5f4d2b0f483ff2d405a8cce3897a"
     },
     {
       "path": "docs/sessions/2026-12-23-e2-guards-marks.md",
@@ -6899,8 +6899,8 @@
     {
       "path": "docs/sessions/2026-12-23-e2-guards-projections-close.md",
       "type": "docs",
-      "bytes": 2697,
-      "sha256": "2793fe00cab1fb11b2c40af55db401cd54b53cf623c55bc06d9f6e5231d7434e"
+      "bytes": 2701,
+      "sha256": "91ddc6d73ca6bc020ba7c4dade3e5d084700e74c10c53a5586137a8dcddaf131"
     },
     {
       "path": "docs/sessions/2026-12-23-e2-guards-projections.md",
@@ -6911,26 +6911,26 @@
     {
       "path": "docs/sessions/2026-12-23-e4-map-prep.md",
       "type": "docs",
-      "bytes": 2904,
-      "sha256": "5e606997e8f736a1a13291937639152441b7a29d9f10b45d907b5c9ee707665a"
+      "bytes": 2908,
+      "sha256": "68102cb92d46ab78c2100af9350d79211f54b1addddf60d5d2847a508c22165c"
     },
     {
       "path": "docs/sessions/2026-12-23-e4-map-start.md",
       "type": "docs",
-      "bytes": 3352,
-      "sha256": "e66f17c8525d6ae8e89261dff04b49bfc3386efa5c112ea632b4ae48b29c771c"
+      "bytes": 3356,
+      "sha256": "14d73554da4111dc5c3c35d022607c3dc008cb08ba22ae5a1769e052c5fe5bdd"
     },
     {
       "path": "docs/sessions/2026-12-23-finance-p3-close.md",
       "type": "docs",
-      "bytes": 2775,
-      "sha256": "aafcf695c59a47975ac7d22b9f408e0f633a642ee409d964486c72d416eb1813"
+      "bytes": 2779,
+      "sha256": "9fd9048621d1f988eebcae4cc763de48cd90f3ea57a43fef3c5a02223aae295f"
     },
     {
       "path": "docs/sessions/2026-12-23-finance-p3-manifest-fix.md",
       "type": "docs",
-      "bytes": 2388,
-      "sha256": "e7aadc832d9b7c588d57e24f757a37cf1d1710ec6c935263a8c251f2c522a4a7"
+      "bytes": 2392,
+      "sha256": "cc3d2fc93d50d9d1943448f435419a6cefe0b9a8ed3b70437a46648e9d3fc2e5"
     },
     {
       "path": "docs/sessions/2026-12-23-finance-p3-ui.md",
@@ -6941,8 +6941,8 @@
     {
       "path": "docs/sessions/2026-12-23-handoff-close.md",
       "type": "docs",
-      "bytes": 3451,
-      "sha256": "a7f4f378a877f0c4d03014621fbf0e946e94be8b318e893def76d5336b9153ac"
+      "bytes": 3455,
+      "sha256": "1b17d7d924cdbf3866204023a411720d6a560d76ca2ee67517173d8d3888e72d"
     },
     {
       "path": "docs/sessions/2026-12-23-handoff-metrics-button.md",
@@ -6971,14 +6971,14 @@
     {
       "path": "docs/sessions/2026-12-23-notes-confirm-close.md",
       "type": "docs",
-      "bytes": 2617,
-      "sha256": "e1ecbe13782d702677f1864e2b410c11edd0350c53614e5fd68f2bf17468f6c7"
+      "bytes": 2621,
+      "sha256": "f85ea80c4910535de9282b5622b2174f5ebf9459998b837375e8d8e5837ec2fb"
     },
     {
       "path": "docs/sessions/2026-12-23-notes-locks-close.md",
       "type": "docs",
-      "bytes": 3188,
-      "sha256": "0426edd53bf8dc152d526a2dd54fcfda1d114aacf2f7909fc62f0edcb37e2962"
+      "bytes": 3192,
+      "sha256": "a3a07959b37b746e71ff691d6857f48623c25d5ec60710cb3d640d7cd5e68974"
     },
     {
       "path": "docs/sessions/2026-12-23-notes-tabs-locks.md",
@@ -6989,8 +6989,8 @@
     {
       "path": "docs/sessions/2026-12-23-p3-debts-process-close.md",
       "type": "docs",
-      "bytes": 2283,
-      "sha256": "4ae63a4611e3fdabfb689fdb20c2be963b70a985f4c18bd466674138265a2f98"
+      "bytes": 2287,
+      "sha256": "f00a14bd389686d32b4bc0d21bc4182d4fca2d62bb34d41125e48f157638a6c2"
     },
     {
       "path": "docs/sessions/2026-12-23-p3-debts-process.md",
@@ -7007,14 +7007,14 @@
     {
       "path": "docs/sessions/2026-12-23-prodolzhit-rabotu-po-faylu-api-v1-close.md",
       "type": "docs",
-      "bytes": 3320,
-      "sha256": "e403efd35744ad771550d8f2221981e5a622e2652df4686b6a54fd9d0ec80a62"
+      "bytes": 3326,
+      "sha256": "9725e77de524e3603af0a10eb501dd4acbdb424d5ce83930e9583133fcf9b8eb"
     },
     {
       "path": "docs/sessions/2026-12-23-recon-inventory-refresh.md",
       "type": "docs",
-      "bytes": 2240,
-      "sha256": "e119c8cc3ed99c65fd0d266d8e7a9b8a0a064db292e8a244c21d8190ae04c8e0"
+      "bytes": 2244,
+      "sha256": "5140fa462aab0de61855574b8737a9d86faaa8d792b95634bd3891d78fcdb15a"
     },
     {
       "path": "docs/sessions/2026-12-23-truestats-11m.md",
@@ -7115,8 +7115,8 @@
     {
       "path": "docs/sessions/2026-12-24-handoff-next-step-close.md",
       "type": "docs",
-      "bytes": 3431,
-      "sha256": "fc99b728d42e43b38cd2c5687f209a0dc8f70654e435a069869112667a559f9a"
+      "bytes": 3435,
+      "sha256": "f951868fac14647e65b862d0baf11efff870ce7caaae53190490644fa6e7a1da"
     },
     {
       "path": "docs/sessions/2026-12-24-journal-due-slots.md",
@@ -7217,8 +7217,8 @@
     {
       "path": "docs/sessions/2026-12-24-prodolzhenie-raboty-po-faylu-api.md",
       "type": "docs",
-      "bytes": 3160,
-      "sha256": "0a99e1d6798200e5747ca730995839903caf8280f7a7f3ff0d5108c47793050e"
+      "bytes": 3166,
+      "sha256": "3038594217ce988e91b7990e37133c475d4fd095c0dec75f8d3358c6f1d1cb84"
     },
     {
       "path": "docs/sessions/2026-12-24-recon-report.md",
@@ -7331,8 +7331,8 @@
     {
       "path": "docs/sessions/2026-12-25-journal-release-00.md",
       "type": "docs",
-      "bytes": 3590,
-      "sha256": "e8554324061562143c2ffada17ba2a2d3e5f76f128dbef91d2453ca8552ca728"
+      "bytes": 3589,
+      "sha256": "a900e5b321f715a7d42cf84d51a505c7abb382c6bbc0ffe933fbd844dcda5a98"
     },
     {
       "path": "docs/sessions/2026-12-25-live-debts-tab-verify.md",
@@ -7355,8 +7355,8 @@
     {
       "path": "docs/sessions/2026-12-25-prodolzhenie-raboty-po-faylu-api.md",
       "type": "docs",
-      "bytes": 3799,
-      "sha256": "ff942b5f4811c5071d5bf1f51a1fc128910e7c10d37530ad6279713a29ae7d36"
+      "bytes": 3805,
+      "sha256": "17b337215ea65abb64cbabb62bc41eaf7f643ec8fd4e0d3d832801a8598b7f93"
     },
     {
       "path": "docs/sessions/2026-12-25-recon-statuses-automation.md",
@@ -7371,16 +7371,22 @@
       "sha256": "744ffaf4ffce99215a1e5a7b88ba9bb4e58793fb27a737468d1d93fba148233c"
     },
     {
+      "path": "docs/sessions/2026-12-26-dispatcher-close.md",
+      "type": "docs",
+      "bytes": 3184,
+      "sha256": "1cd4eb67bde6473e87bf5fd607f12953467aa93a1e6f23735426b911a5c3216b"
+    },
+    {
       "path": "docs/sessions/2026-12-26-journal-release-00.md",
       "type": "docs",
-      "bytes": 3611,
-      "sha256": "6ee32865abda45ec15c8080dad075881e6b91623a82c60c83dfc30244555674e"
+      "bytes": 3610,
+      "sha256": "dbf4e923477f1d84eacf5ec2b0145899c33dc7ab7d65cf89608c55fdecaf3a0d"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2261,
-      "sha256": "a5c2e56095ae532c27cffa5804f8464daa845d7664bd7f6440224b7baf34868d"
+      "bytes": 2033,
+      "sha256": "18dce570c92721f65b19d6ac3231d9cf91313734746ab0326fc03e1b9ab6fc9c"
     },
     {
       "path": "docs/share-sheet-ios.md",

@@ -3,9 +3,9 @@ topic: Закрытие карточки handoff-метрик и тест кно
 branch: docs/handoff-close-79
 worktree: .worktrees/handoff-close-79
 pr: #1244
-status: handoff
-state: waiting
-last-touched: 2026-12-23
+status: влито
+state: archived
+last-touched: 2026-12-26
 date: 2026-12-23
 guards: логик 3, навигатор 3, методист 3
 приёмка: 0 вопросов — PR #1240 влит; live 0.2.6/0.22.0 verify ok 18:44:24Z; кнопка создала handoff-карточку и новую сессию 4624cfb4 с промтом; новая сессия не пропала — ждёт approval на защищённое чтение профиля (running:true); история/карточка/план обновлены; кода в этом PR нет

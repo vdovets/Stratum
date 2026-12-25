@@ -2,9 +2,9 @@
 topic: P2 475 — безопасная часть и отложенные хвосты DNS
 branch: —
 worktree: —
-status: handoff
-state: parked
-last-touched: 2026-12-21
+status: архив
+state: archived
+last-touched: 2026-12-26
 date: 2026-12-21
 guards: не запускались
 приёмка: 0 вопросов — handoff, приёмка не требуется

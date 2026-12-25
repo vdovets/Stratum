@@ -3,9 +3,9 @@ topic: Закрытие веб-карточки API v1 approval (Spiral Home 0.2
 branch: docs/api-v1-web-close-62
 worktree: .worktrees/api-v1-web-close-62
 pr: #1226
-status: handoff
-state: waiting
-last-touched: 2026-12-23
+status: влито
+state: archived
+last-touched: 2026-12-26
 date: 2026-12-23
 guards: логик 3, навигатор 3, методист 3
 приёмка: 0 вопросов — live verify ok ts 06:28:47Z (spiral 0.20.0, plugin 0.2.4, apiPlugins 6, apiPaths 14=expectedPaths 14, apiProxies 4); /state approvals ok, decide 404/400; карточка web approval закрыта (выложено, archived, 3d317ca9); history/portal/plan/ledger обновлены, долгов API v1 не осталось

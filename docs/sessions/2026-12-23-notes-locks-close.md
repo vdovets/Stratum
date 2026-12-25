@@ -3,9 +3,9 @@ topic: Закрытие карточки notes-tabs-locks и live-проверк
 branch: docs/notes-locks-close-66
 worktree: .worktrees/notes-locks-close-66
 pr: #1230
-status: handoff
-state: waiting
-last-touched: 2026-12-23
+status: влито
+state: archived
+last-touched: 2026-12-26
 date: 2026-12-23
 guards: логик 3, навигатор 3, методист 3
 приёмка: 0 вопросов — карточка notes-tabs-locks закрыта (влито, archived, 8f638166); finance-host-restart проверен live (/finance 200 ok, errors [], балансы DeepSeek/OpenRouter, вкладка Spiral UI 0.20.0) и закрыт в плане; code не менялся

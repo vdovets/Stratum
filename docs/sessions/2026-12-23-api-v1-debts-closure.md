@@ -3,9 +3,9 @@ topic: Закрытие остатка долгов API v1 (Диспетчерс
 branch: docs/api-v1-debts-closure-59
 worktree: .worktrees/api-v1-debts-closure-59
 pr: #1223
-status: handoff
-state: waiting
-last-touched: 2026-12-23
+status: влито
+state: archived
+last-touched: 2026-12-26
 date: 2026-12-23
 guards: логик 3, навигатор 3, методист 3
 приёмка: 0 вопросов — live verify ok ts 06:07:57Z (spiral 0.19.0, plugin 0.2.4, dispatcherWorks 9, apiPlugins 6, apiPaths 14=expectedPaths 14, apiProxies 4, oldStatus 405); карточки dispatcher/p3/approval закрыты (выложено, archived); docs/history/portal/plan/ledger обновлены

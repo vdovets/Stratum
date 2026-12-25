@@ -3,9 +3,9 @@ topic: Закрытие карточки notes-confirm-handshake
 branch: docs/notes-confirm-close-75
 worktree: .worktrees/notes-confirm-close-75
 pr: #1239
-status: handoff
-state: waiting
-last-touched: 2026-12-23
+status: влито
+state: archived
+last-touched: 2026-12-26
 date: 2026-12-23
 guards: логик 3, навигатор 3, методист 3
 приёмка: 0 вопросов — PR #1238 squash 0f65490b влит; решение docs/notes-confirm-boundary.md, тест границы notes.test.mjs, README/portal/plan (долг notes-confirm-handshake done — условно); карточка закрыта (выложено, archived); кода в этом PR нет

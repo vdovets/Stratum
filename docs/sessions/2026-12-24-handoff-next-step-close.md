@@ -3,9 +3,9 @@ topic: Закрытие live-выкладки session-handoff 0.2.7
 branch: docs/handoff-next-step-80
 worktree: .worktrees/handoff-next-step-close-80
 pr: #1247
-status: handoff
-state: waiting
-last-touched: 2026-12-24
+status: влито
+state: archived
+last-touched: 2026-12-26
 date: 2026-12-24
 guards: логик 3, навигатор 4, методист 2
 приёмка: 0 вопросов — live 0.2.7: verify ok 06:28:45Z, v1 /plugins session-handoff 0.2.7, state 200 ok; карточка/история/портал/ledger обновлены; кода в PR нет

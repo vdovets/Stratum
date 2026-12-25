@@ -3,9 +3,9 @@ topic: Закрытие карточки P3-долгов процесса (S-009
 branch: docs/p3-debts-process-close-68
 worktree: .worktrees/p3-debts-process-close-68
 pr: #1232
-status: handoff
-state: waiting
-last-touched: 2026-12-23
+status: влито
+state: archived
+last-touched: 2026-12-26
 date: 2026-12-23
 guards: логик 3, навигатор 3, методист 3
 приёмка: 0 вопросов — PR #1231 squash 44b3182c влит; карточка P3-долгов процесса закрыта (влито, archived), S-0090/S-0091 — done в плане, portal-sync и session-close тесты 36/36; кода в этом PR нет

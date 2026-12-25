@@ -3,9 +3,9 @@ topic: Продолжить работу по файлу api-v1-close
 branch: main
 worktree: .
 pr: нет
-status: handoff
-state: ready
-last-touched: 2026-12-23
+status: архив
+state: archived
+last-touched: 2026-12-26
 date: 2026-12-23
 guards: не запускались
 приёмка: 0 вопросов — handoff для продолжения
