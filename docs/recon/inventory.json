@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T20:33:10.321Z",
+  "generatedAt": "2026-12-25T20:34:07.235Z",
   "commit": "17cdc1304d4a",
   "totals": {
     "files": 2925,
-    "bytes": 26620010,
+    "bytes": 26620229,
     "byType": {
       "docs": 1392,
       "other": 37,
@@ -16,7 +16,7 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10068977,
+      "docs": 10069196,
       "other": 227610,
       "config": 944059,
       "code": 6890788,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "5e2510cdb745beaa54c5720826b746e3d3f119a222fc8a6eeef1a82841453ea2"
+    "hash": "102d85421993e60777f159939975d99f8933dad11b0174e1a436de453cb7b5bd"
   },
   "modules": [
     {
@@ -1223,8 +1223,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 142149,
-      "sha256": "5e5ad62d3c7814ce5d967ee7c4d99340e778f0de7667ef21accfc3d69543752c"
+      "bytes": 142208,
+      "sha256": "4fe9bae744e142496f51371876772d13abead01f3723601284f7d6f35198c9a9"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -2399,8 +2399,8 @@
     {
       "path": "docs/history/2026-12-25-api-v1-manifests.md",
       "type": "docs",
-      "bytes": 3154,
-      "sha256": "c75b6d5a8247f8d6494120120567dda002a51c4993e959ee4872bb014434639c"
+      "bytes": 3212,
+      "sha256": "3e4afe9d533e8ca8c8fc81b410624d1a4d9cff5a433f27c48d15b6c1d1e6eaae"
     },
     {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
@@ -2879,8 +2879,8 @@
     {
       "path": "docs/incidents.md",
       "type": "docs",
-      "bytes": 78812,
-      "sha256": "8aecc63b903a5ad284ba7ffc06dba894d5f76fea1d9771d8c1f181cc7d14cdf6"
+      "bytes": 78866,
+      "sha256": "b917e09985e66843a32e90838f782067510a1d06f959b25235c3c3179284bc52"
     },
     {
       "path": "docs/ingress.md",
@@ -3509,8 +3509,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 158859,
-      "sha256": "aa65a847de0f75f35d4c03dc0425163032c9596e09e188775a7510cae5fdc4ff"
+      "bytes": 158905,
+      "sha256": "542708b7640ad954405abccc4985043100afcc067e3fd8627c967c4fcedb2f1d"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -7277,8 +7277,8 @@
     {
       "path": "docs/sessions/2026-12-25-api-v1-manifests.md",
       "type": "docs",
-      "bytes": 4260,
-      "sha256": "22357371bd586ba36c16a8aecfbd1247008c9503f1c6d0eb24a094ec91288594"
+      "bytes": 4262,
+      "sha256": "3a992871963613a465e4607d0ef3eb53d7e50edc33ff36231378d065c616e0c1"
     },
     {
       "path": "docs/sessions/2026-12-25-dispatcher-debts-history.md",

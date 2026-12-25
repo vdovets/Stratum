@@ -2,7 +2,7 @@
 topic: Stratum API v1 — только живые плагины (9/17/7)
 branch: fix/api-v1-live-only-134
 worktree: .worktrees/api-v1-live-only-134
-pr: —
+pr: #1305
 status: в работе
 state: active
 last-touched: 2026-12-25

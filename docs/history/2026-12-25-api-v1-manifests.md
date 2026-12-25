@@ -5,7 +5,7 @@
 - Портал 1.48.3 выложен с `--allow-same-version` на `17cdc130`; internal-проверка страниц — 200.
 - Рестарт DSH: `20261225-api-v1-manifests-133` (guard ok 20:20:36Z, StartedAt 20:20:52Z), каталог поднялся до 14/22/12.
 - Инцидент: `verify-stratum-live` упал на `agent-diet` 404 — 5 из 7 плагинов (`agent-diet`, `ai-proxy`, `no-ai-window`, `one-gate`, `spiral-guards`) не активны в live-профиле (обёртки сняты 21.12, их функции — в Spiral UI; `ai-proxy` не установлен), их upstream-маршруты в live отсутствуют.
-- Фикс (ветка `fix/api-v1-live-only-134`): срезы этих 5 плагинов сняты; остались `token-tweaks` и `vision-guard` — их live `GET /state` отвечает 200. После мержа каталог — 9 плагинов, 17 путей OpenAPI, 7 proxy-манифестов; контракт-тест требует ровно 9 манифестов.
+- Фикс ([PR #1305](https://github.com/vdovets/Stratum/pull/1305), ветка `fix/api-v1-live-only-134`): срезы этих 5 плагинов сняты; остались `token-tweaks` и `vision-guard` — их live `GET /state` отвечает 200. После мержа каталог — 9 плагинов, 17 путей OpenAPI, 7 proxy-манифестов; контракт-тест требует ровно 9 манифестов.
 
 ## Где видно и как проверить
 - После мержа фикса: `GET /api/stratum/v1/plugins` → `count: 9` (`dispatcher`, `genui-session`, `registry`, `session-folders`, `session-handoff`, `spiral-home`, `tags`, `token-tweaks`, `vision-guard`); `GET /api/stratum/v1/openapi.json` → 17 путей.
