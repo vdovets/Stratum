@@ -2,9 +2,9 @@
 topic: Диспетчерская: вкладка «Долги» простыми словами (0.2.7 + Spiral Home 0.22.1)
 branch: feat/dispatcher-debts-tab-121
 worktree: .worktrees/dispatcher-debts-121
-pr: —
-status: в работе
-state: active
+pr: #1290
+status: влито
+state: archived
 last-touched: 2026-12-25
 date: 2026-12-25
 guards: логик 5, навигатор 5, методист 3
@@ -19,7 +19,7 @@ guards: логик 5, навигатор 5, методист 3
 - [x] `infra/dsh-spiral-dispatcher/lib/client.js`: `TAB_DEBTS`, `DispatcherDebts`, вкладка «Долги» после «Очереди», CSS переиспользован.
 - [x] Тесты: `infra/spiral-home/test/dispatcher.test.mjs` (14) + `infra/dsh-spiral-dispatcher/test` (15) → 147/147 по плагинам.
 - [x] Версии: dispatcher 0.2.7, Spiral Home 0.22.1; CHANGELOG, manifest/openapi, docs/portal/plugins.md, docs/dsh-plugins.md.
-- [ ] PR и зелёный CI; затем live-установка обоих плагинов с бэкапом/рестартом и проверкой вкладки; откат — 0.2.6/0.22.0.
+- [x] PR #1290 и зелёный CI; live-файлы установлены (0.2.7/0.22.1), для появления вкладки нужен рестарт DSH; откат — 0.2.6/0.22.0.
 Портал: страница «Плагины» обновлена (3+ строки); продуктовая выкладка — после мержа и установки.
 ## Сделано
 - В Диспетчерской появилась вкладка «Долги»: карточки открытых долгов с простым пересказом, приоритетом, датой, строкой ledger и пояснением, зачем это в очереди.
@@ -29,7 +29,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `node --test infra/dsh-spiral-dispatcher/test/*.test.mjs infra/spiral-home/test/*.test.mjs` — 147/147; `node --check infra/dsh-spiral-dispatcher/lib/client.js`; `node --check infra/spiral-home/dispatcher.mjs`.
 ## Публикация
-нет
+da98d617
 ## Дифф
 infra/spiral-home/dispatcher.mjs; инфраструктура тестов/версий плагинов; infra/dsh-spiral-dispatcher/lib/client.js; CHANGELOG/manifest/openapi; docs/portal/plugins.md; docs/dsh-plugins.md; карточка; снимки.
 ## Долги
