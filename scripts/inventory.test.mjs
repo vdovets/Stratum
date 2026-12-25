@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { execFileSync } from 'node:child_process'
-import { buildReport, classify, compareSnapshots, parseRegistry, scan, commitProblem } from './inventory.mjs'
+import { buildReport, classify, compareSnapshots, parseRegistry, scan, commitProblem, snapshotCommit } from './inventory.mjs'
 
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), 'inventory-'))
@@ -95,5 +95,23 @@ test('commitProblem: commit снимка — настоящий предок HEA
     assert.equal(commitProblem(root, first), '', 'предок HEAD допустим после следующего коммита')
     assert.match(commitProblem(root, 'deadbeef'), /не найден/)
     assert.match(commitProblem(root, ''), /без commit/)
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('snapshotCommit: в ветке записывает базу origin/main, а не HEAD ветки', () => {
+  const root = fixture()
+  try {
+    const git = (args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+    git(['init', '-q', '-b', 'main'])
+    git(['-c', 'user.name=test', '-c', 'user.email=test@local', 'add', '-A'])
+    git(['-c', 'user.name=test', '-c', 'user.email=test@local', 'commit', '-q', '-m', 'base'])
+    const base = git(['rev-parse', 'HEAD'])
+    git(['update-ref', 'refs/remotes/origin/main', base])
+    git(['checkout', '-q', '-b', 'feat/test'])
+    writeFileSync(join(root, 'docs', 'a.md'), '# A branch\n')
+    git(['-c', 'user.name=test', '-c', 'user.email=test@local', 'commit', '-q', '-am', 'branch'])
+    assert.equal(snapshotCommit(root), base.slice(0, 12))
+    git(['checkout', '-q', 'main'])
+    assert.equal(snapshotCommit(root), base.slice(0, 7))
   } finally { rmSync(root, { recursive: true, force: true }) }
 })

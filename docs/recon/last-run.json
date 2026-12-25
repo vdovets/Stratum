@@ -1,6 +1,6 @@
 {
-  "ranAt": "2026-12-25T07:35:47.801Z",
-  "registryObjects": 358,
+  "ranAt": "2026-12-25T18:27:08.258Z",
+  "registryObjects": 366,
   "live": {
     "stacks": 22,
     "containers": 43,
@@ -10,6 +10,9 @@
     "volumes": 19,
     "networks": 8,
     "botVersion": "1.33.6",
+    "hostServices": [
+      "xrdp"
+    ],
     "kuma": {
       "monitors": 30,
       "source": "db"
@@ -17,99 +20,77 @@
   },
   "gaps": [
     {
-      "kind": "стек",
-      "name": "stratum-mcp"
-    },
-    {
-      "kind": "стек",
-      "name": "ingress"
-    },
-    {
-      "kind": "сертификат",
-      "name": "npm-22"
-    },
-    {
-      "kind": "сертификат",
-      "name": "npm-23"
-    },
-    {
-      "kind": "том",
-      "name": "ollama_ollama-models"
-    },
-    {
-      "kind": "сеть",
-      "name": "ollama_default"
-    },
-    {
-      "kind": "сеть",
-      "name": "x-ui_xui_net"
-    },
-    {
       "kind": "версия",
       "name": "бот 1.33.6 в проде, 1.33.7 в git"
     }
   ],
-  "ghosts": [
-    {
-      "id": "ST-16",
-      "name": "stratum-mcp"
-    },
-    {
-      "id": "ST-24",
-      "name": "xrdp"
-    },
+  "ghosts": [],
+  "planned": [
     {
       "id": "DM-17",
-      "name": "onestratum.com"
+      "name": "onestratum.com",
+      "status": "➖ куплен 09.12; A → 95.163.244.138 (хостинг reg.ru), маршрут не настроен"
     },
     {
       "id": "DM-18",
-      "name": "onestratum.ru"
+      "name": "onestratum.ru",
+      "status": "➖ куплен 09.12; DNS пока не отвечает (куплен 09.12) — маршрут позже"
     },
     {
       "id": "DM-19",
-      "name": "onestratum.tech"
+      "name": "onestratum.tech",
+      "status": "➖ куплен 09.12; A → 95.163.244.138, маршрут не настроен"
     },
     {
       "id": "DM-20",
-      "name": "onestratum.pro"
+      "name": "onestratum.pro",
+      "status": "➖ куплен 09.12; A → 95.163.244.138"
     },
     {
       "id": "DM-21",
-      "name": "onestratum.net"
+      "name": "onestratum.net",
+      "status": "➖ куплен 09.12; A → 95.163.244.138"
     },
     {
       "id": "DM-22",
-      "name": "onestratum.org"
+      "name": "onestratum.org",
+      "status": "➖ куплен 09.12; A → 95.163.244.138"
     },
     {
       "id": "DM-23",
-      "name": "onestratum.io"
+      "name": "onestratum.io",
+      "status": "➖ куплен 09.12; A → 95.163.244.138"
     },
     {
       "id": "DM-24",
-      "name": "onestratum.space"
+      "name": "onestratum.space",
+      "status": "➖ куплен 09.12; A → 95.163.244.138"
     },
     {
       "id": "DM-26",
-      "name": "stratumtasks.com"
+      "name": "stratumtasks.com",
+      "status": "➖ куплен 09.12; A/AAAA → хостинг reg.ru"
     },
     {
       "id": "DM-27",
-      "name": "stratumtasks.ru"
+      "name": "stratumtasks.ru",
+      "status": "➖ куплен 09.12; DNS не отвечает"
     },
     {
       "id": "DM-33",
-      "name": "bot.spiral.stratum.is"
+      "name": "bot.spiral.stratum.is",
+      "status": "⏳ запись `bot.spiral` есть; маршрута и сертификата пока нет"
     },
     {
       "id": "DM-36",
-      "name": "vpn.offlinenet.io"
+      "name": "vpn.offlinenet.io",
+      "status": "⏸ waived (владелец, 25.12): A→`82.23.177.216`; NPM/серта нет; Xray/3x-ui на 8443, панель loopback; хост не публикуется"
     },
     {
       "id": "DM-37",
-      "name": "desktop.offlinenet.io"
+      "name": "desktop.offlinenet.io",
+      "status": "⏳ A→`82.23.177.216` (16.12); NPM/серта нет; Guacamole не разворачивается до замера"
     }
   ],
-  "total": 92
+  "total": 93
 }

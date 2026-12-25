@@ -86,6 +86,7 @@ export async function verifyLive({ root = process.cwd(), base = (process.env.DSH
   if (en.status !== 200 || en.json?.lang !== 'en' || en.json?.exact !== true || en.json?.strings?.labels?.subtitle !== 'Mathematics Inside' || Object.keys(en.json?.strings?.nav || {}).length !== 22) throw new Error('i18n en bad: ' + JSON.stringify({ status: en.status, lang: en.json?.lang, exact: en.json?.exact, nav: Object.keys(en.json?.strings?.nav || {}).length }))
   const dp = await get('/api/stratum-spiral-home/dispatcher')
   if (dp.status !== 200 || dp.json?.ok !== true || !dp.json?.quotas || !Array.isArray(dp.json?.works)) throw new Error('dispatcher route bad: ' + dp.status)
+  if (!dp.json?.ledger || dp.json.ledger.present !== true || typeof dp.json.ledger.open !== 'number' || !Array.isArray(dp.json.ledger.items) || dp.json.ledger.open !== dp.json.ledger.items.length) throw new Error('dispatcher ledger bad: ' + JSON.stringify({ present: dp.json?.ledger?.present, open: dp.json?.ledger?.open, items: dp.json?.ledger?.items?.length }))
   const cat = await get('/spiral-dispatcher/api/session-catalog', 'POST', {})
   if (cat.status !== 200 || cat.json?.ok !== true || !Array.isArray(cat.json?.items) || cat.json.items.length < 1) throw new Error('session-catalog bad: ' + cat.status + ' ' + (cat.json && cat.json.error))
   const fav = await get('/spiral-dispatcher/api/session-history-favorites-list', 'POST', {})
@@ -117,7 +118,7 @@ export async function verifyLive({ root = process.cwd(), base = (process.env.DSH
     const res = await rawGet(m.prefix.replace(/\/+$/, '') + '/state')
     if (res.status !== 200 || res.json?.ok !== true) throw new Error('api v1 proxy ' + m.name + ' bad: ' + res.status)
   }
-  log('verify ok', JSON.stringify({ spiral: spiral.version, plugin: plugin.version, state: st.json.version, nav: Object.keys(en.json.strings.nav).length, enSubtitle: en.json.strings.labels.subtitle, dispatcherWorks: dp.json.works.length, sessions: cat.json.items.length, oldStatus: old.status, apiPlugins: apiPlugins.json.count, apiPaths: Object.keys(apiOpen.json.paths).length, expectedPaths: expected.length, apiHealth: apiHealth.json.ok, apiProxies: proxyManifests.length }))
+  log('verify ok', JSON.stringify({ spiral: spiral.version, plugin: plugin.version, state: st.json.version, nav: Object.keys(en.json.strings.nav).length, enSubtitle: en.json.strings.labels.subtitle, dispatcherWorks: dp.json.works.length, ledgerOpen: dp.json.ledger.open, ledgerItems: dp.json.ledger.items.length, sessions: cat.json.items.length, oldStatus: old.status, apiPlugins: apiPlugins.json.count, apiPaths: Object.keys(apiOpen.json.paths).length, expectedPaths: expected.length, apiHealth: apiHealth.json.ok, apiProxies: proxyManifests.length }))
   return { spiral: spiral.version, plugin: plugin.version, apiPaths: expected }
 }
 

@@ -14,6 +14,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { compareRegistry, parseRegistryText } from './lib/recon-classify.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const REGISTRY = join(ROOT, 'docs', 'recon', 'registry.md');
@@ -49,14 +50,7 @@ function portainer(path) {
 }
 
 function parseRegistry() {
-  const text = readFileSync(REGISTRY, 'utf8');
-  const items = [];
-  for (const line of text.split('\n')) {
-    const m = line.match(/^\|\s*([A-Z]{2}-\d{2})\s*\|\s*([^|]+?)\s*\|/);
-    if (!m) continue;
-    items.push({ id: m[1], name: m[2].replace(/`/g, '').trim() });
-  }
-  return items;
+  return parseRegistryText(readFileSync(REGISTRY, 'utf8'));
 }
 
 function norm(s) {
@@ -76,6 +70,7 @@ function collect() {
     'sudo -n docker exec npm sh -c "grep -h server_name /data/nginx/proxy_host/*.conf"',
     'sudo -n ls /opt/stacks/infra/npm/letsencrypt/live 2>/dev/null || true',
     "sudo -n docker exec tgbridge node -p \"require('/app/package.json').version\" 2>/dev/null",
+    'systemctl is-active xrdp 2>/dev/null || true',
   ].join('; echo "###"; ') + '; true');
 
   const parts = host.split('###').map((p) => p.trim());
@@ -88,7 +83,7 @@ function collect() {
     .map((m) => m[1].trim().split(/\s+/)[0]);
   const certs = parts[4].split('\n').map((s) => s.trim()).filter((s) => /^npm-\d+$/.test(s));
   const botVersion = (parts[5] || '').trim();
-
+  const hostServices = ((parts[6] || '').split('\n').map((s) => s.trim()).includes('active')) ? ['xrdp'] : [];
   // Мониторы: сначала база Kuma (точные имена), потом публичная статус-страница.
   let kuma = { monitors: null, names: [], source: 'none' };
   try {
@@ -104,55 +99,9 @@ function collect() {
     } catch { /* нет доступа — не повод падать */ }
   }
 
-  return { stacks, containers, volumes, networks, timers, domains, certs, botVersion, kuma };
+  return { stacks, containers, volumes, networks, timers, domains, certs, botVersion, hostServices, kuma };
 }
 
-function compare(registry, live) {
-  const byPrefix = (p) => registry.filter((r) => r.id.startsWith(p));
-  const known = new Map();
-  for (const r of registry) known.set(norm(r.name), r.id);
-  for (const r of byPrefix('CR')) known.set(norm(r.name), r.id);
-
-  const gaps = [];
-  const seen = new Set();
-
-  const check = (kind, prefix, values) => {
-    for (const raw of values) {
-      const name = norm(raw);
-      const id = known.get(name);
-      if (id && id.startsWith(prefix)) { seen.add(id); continue; }
-      gaps.push({ kind, name: raw });
-    }
-  };
-
-  check('стек', 'ST', live.stacks);
-  check('домен', 'DM', live.domains);
-  check('сертификат', 'CR', live.certs);
-  check('таймер', 'TM', live.timers);
-  check('том', 'DT', live.volumes.filter((v) => !/^[0-9a-f]{64}$/.test(v)));
-  check('сеть', 'NW', live.networks.filter((n) => !['bridge', 'host', 'none'].includes(n)));
-
-  if (live.containers.some((c) => c.name === 'portainer')) seen.add('ST-15');
-
-  const anon = live.volumes.filter((v) => /^[0-9a-f]{64}$/.test(v));
-  if (anon.length && !registry.some((r) => /анонимн/i.test(r.name))) {
-    gaps.push({ kind: 'том', name: anon.length + ' безымянных' });
-  }
-  try {
-    const repoBot = JSON.parse(readFileSync(join(ROOT, 'projects', 'tgbridge', 'package.json'), 'utf8')).version;
-    if (live.botVersion && repoBot && live.botVersion !== repoBot) {
-      gaps.push({ kind: 'версия', name: 'бот ' + live.botVersion + ' в проде, ' + repoBot + ' в git' });
-    }
-  } catch { /* нет package.json — не наша забота */ }
-
-
-  const ghosts = byPrefix('ST').concat(byPrefix('DM')).filter((r) => {
-    if (r.id.startsWith('DM') && /stratumuniverse|stratumworld/.test(r.name)) return false;
-    return !seen.has(r.id);
-  });
-
-  return { gaps, ghosts };
-}
 
 function recipeCheck(known) {
   let ui = '';
@@ -212,12 +161,14 @@ function readPrev() {
 
 const registry = parseRegistry();
 const live = collect();
-const { gaps, ghosts } = compare(registry, live);
+let repoBot = '';
+try { repoBot = JSON.parse(readFileSync(join(ROOT, 'projects', 'tgbridge', 'package.json'), 'utf8')).version } catch { /* нет — не проверяем */ }
+const { gaps, ghosts, planned } = compareRegistry(registry, live, repoBot);
 
 const blocks = new Map();
 for (const g of gaps) blocks.set(g.kind, (blocks.get(g.kind) || 0) + 1);
 const total = live.stacks.length + live.domains.length + live.certs.length
-  + live.timers.length + live.volumes.length + live.networks.length;
+  + live.timers.length + live.volumes.length + live.networks.length + live.hostServices.length;
 
 const report = {
   ranAt: new Date().toISOString(),
@@ -226,10 +177,10 @@ const report = {
     stacks: live.stacks.length, containers: live.containers.length,
     domains: live.domains.length, certs: live.certs.length,
     timers: live.timers.length, volumes: live.volumes.length,
-    networks: live.networks.length, botVersion: live.botVersion,
+    networks: live.networks.length, botVersion: live.botVersion, hostServices: live.hostServices,
     kuma: { monitors: live.kuma.monitors, source: live.kuma.source },
   },
-  gaps, ghosts, total,
+  gaps, ghosts, planned, total,
 };
 
 const prev = readPrev();
@@ -253,6 +204,10 @@ if (args.has('--report')) {
     ...(gaps.length ? gaps.map((g) => '- ✗ ' + g.kind + ': ' + g.name) : ['- нет']),
     ...(ghosts.length ? ghosts.map((g) => '- ✗ ' + g.id + ' ' + g.name + ' (есть в реестре, нет в рантайме)') : []),
     '',
+    '## Плановые и отложенные (не расхождения)',
+    '',
+    ...(planned.length ? planned.map((g) => '- ⏸ ' + g.id + ' ' + g.name + ' — ' + g.status) : ['- нет']),
+    '',
     '## С прошлого прогона',
     '',
     'Новых: ' + (fresh.length || 'нет') + (fresh.length ? ' — ' + fresh.join('; ') : ''),
@@ -271,6 +226,10 @@ console.log(`бот: ${live.botVersion || '?'} · Kuma: ${live.kuma.monitors ?? 
 if (gaps.length) {
   console.log('\nБез номера в реестре:');
   for (const g of gaps) console.log(`  ✗ ${g.kind}: ${g.name}`);
+}
+if (planned.length) {
+  console.log('\nПлановые/отложенные (не расхождения):');
+  for (const g of planned) console.log(`  ⏸ ${g.id} ${g.name} — ${g.status}`);
 }
 if (ghosts.length) {
   console.log('\nВ реестре есть, в рантайме нет:');

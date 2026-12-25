@@ -165,7 +165,7 @@ export function scan(root) {
   const snapshot = {
     schema: 1,
     generatedAt: new Date().toISOString(),
-    commit: gitCommit(root),
+    commit: snapshotCommit(root),
     totals: {
       files: files.length,
       bytes: totalBytes,
@@ -192,6 +192,23 @@ function gitCommit(root) {
   } catch {
     return ''
   }
+}
+
+function gitOut(root, args) {
+  try {
+    if (!existsSync(join(root, '.git'))) return ''
+    return execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+  } catch { return '' }
+}
+
+/** Коммит снимка: в ветке фиксируем базу origin/main, чтобы squash не рождал сироту. */
+export function snapshotCommit(root) {
+  const head = gitOut(root, ['rev-parse', '--short', 'HEAD'])
+  if (!head) return ''
+  const branch = gitOut(root, ['rev-parse', '--abbrev-ref', 'HEAD'])
+  if (!branch || branch === 'HEAD' || branch === 'main' || branch === 'master') return head
+  const base = gitOut(root, ['merge-base', 'HEAD', 'origin/main'])
+  return base ? base.slice(0, 12) : head
 }
 
 export function buildReport(snapshot) {
@@ -293,6 +310,15 @@ function main(argv = process.argv.slice(2)) {
   }
   const snap = scan(root)
   if (argv.includes('--write')) {
+    if (existsSync(out)) {
+      try {
+        const saved = JSON.parse(readFileSync(out, 'utf8'))
+        if (!compareSnapshots(snap, saved).length && !commitProblem(root, saved.commit)) {
+          console.log(`инвентарь уже актуален: ${out}`)
+          return 0
+        }
+      } catch { /* битый снимок — перепишем */ }
+    }
     mkdirSync(dirname(out), { recursive: true })
     writeFileSync(out, JSON.stringify(snap, null, 2) + '\n')
     mkdirSync(dirname(report), { recursive: true })

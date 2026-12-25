@@ -30,6 +30,7 @@
 | ST-22 | `school` | Школа ИТ Stratum: статический сайт, закрытый Access List | ✅ стек 22, HTTP 80 → NPM, HTTPS 401, 2026-12-16 |
 | ST-23 | `x-ui` | панель 3x-ui + Xray-core: резервный VPN VLESS+REALITY (8443/TCP), панель 127.0.0.1:2053 | ✅ 2026-12-17: стек Portainer id 24 Up, панель 2053 loopback, Xray 8443/REALITY (inbound id 1, 4 UUID); с ноутбука/телефона ждёт владельца |
 | ST-24 | `xrdp` | XRDP + XFCE на хосте: RDP только 127.0.0.1:3389 (хост-сервис, не контейнер) | ✅ 2026-12-17: XRDP 0.10.1+XFCE active/enabled, только 127.0.0.1:3389; снаружи закрыт; пароль agent не задан |
+| ST-25 | `ingress` | приёмник событий/вебхуков (стек `ingress`) | ✅ стек работает; 25.12 заведён по решению владельца P-04 (был без номера) |
 
 ## Домены и маршруты
 
@@ -67,9 +68,9 @@
 | DM-31 | `ai.stratum.is` | ИИ-сервисы (заглушка до появления) | ✅ NPM host 20, серт 19, HTTPS 200 |
 | DM-32 | `spiral.stratum.is` | сайт Spiral Stratum | ✅ NPM host 22 → spiral-site:80, серт 20, HTTPS 200 |
 | DM-33 | `bot.spiral.stratum.is` | бот Spiral | ⏳ запись `bot.spiral` есть; маршрута и сертификата пока нет |
-| DM-34 | `hooks.offlinenet.io` | публичная дверь событий (приёмник `ingress`) | ⏳ A→`82.23.177.216` TTL 3600 (12.12, владелец); маршрута в NPM и серта нет |
+| DM-34 | `hooks.offlinenet.io` | публичная дверь событий (приёмник `ingress`, ST-25) | ✅ NPM-маршрут и серт npm-22 (25.12); A→`82.23.177.216` |
 | DM-35 | `ai-school.offlinenet.io` | Школа ИТ Stratum (закрыто для нас) | ✅ A→`82.23.177.216`; NPM host 24, серт 23, Access List `Stratum_admin` (id 1), HTTPS 401; стек `school` (ST-22) |
-| DM-36 | `vpn.offlinenet.io` | резерв VPN (Xray); панель 3x-ui туда не публикуется | ✅ A→`82.23.177.216` (DNS 16.12); NPM/серта нет; Xray/3x-ui развёрнут на 8443, панель только loopback; vpn-хост не публикуется |
+| DM-36 | `vpn.offlinenet.io` | резерв VPN (Xray); панель 3x-ui туда не публикуется | ⏸ waived (владелец, 25.12): A→`82.23.177.216`; NPM/серта нет; Xray/3x-ui на 8443, панель loopback; хост не публикуется |
 | DM-37 | `desktop.offlinenet.io` | удалённый рабочий стол (Guacamole — только если нужен Chrome) | ⏳ A→`82.23.177.216` (16.12); NPM/серта нет; Guacamole не разворачивается до замера |
 
 ## Сертификаты
@@ -94,6 +95,8 @@
 | CR-16 | `npm-18` | plane.offlinenet.io | ✅ до 2027-03-08, выпущен 08.12 |
 | CR-17 | `npm-19` | one/docs/api/ai.stratum.is | ✅ до 2027-03-09, выпущен 09.12 |
 | CR-18 | `npm-20` | spiral.stratum.is | ✅ до 2027-03-09, выпущен 09.12 |
+| CR-19 | `npm-22` | hooks.offlinenet.io | ✅ NPM host 23 (ingress, ST-25), 25.12 |
+| CR-20 | `npm-23` | ai-school.offlinenet.io | ✅ NPM host 24 (school, ST-22), 25.12 |
 
 Пропущены номера 7 и 11 — удалённые сертификаты, в живых каталогах отсутствуют.
 
@@ -135,7 +138,7 @@
 | DT-16 | `plane_proxy_config` | конфиги прокси Plane (стек `plane`, ST-18) | ✅ в restic-снапшоте |
 | DT-17 | `plane_proxy_data` | данные прокси Plane (сертификаты внутри стека) (стек `plane`, ST-18) | ✅ в restic-снапшоте |
 | DT-18 | «анонимный» том MinIO стека `plane` — `172ff71ac8cf…d3c0` | вложения задач; Docker выдал имя хешем (compose без имени тома), переименовать нельзя — поэтому номер по хешу | ✅ используется `plane-plane-minio-1`; второй безымянный том 09.12 удалён как неиспользуемый |
-
+| DT-19 | `ollama_ollama-models` | модели Ollama (стек `ollama`, ST-21) | ✅ заведён 25.12 по P-04; используется контейнером `ollama` |
 ## Сети
 
 | ID | Имя | Статус |
@@ -143,7 +146,8 @@
 | NW-01 | `proxy_net` | ✅ |
 | NW-02 | `btc_btc_internal` | ✅ |
 | NW-03 | `plane_default` | ✅ сеть стека `plane` (ST-18) и `plane-hook` (ST-19) |
-
+| NW-04 | `ollama_default` | ✅ сеть стека `ollama` (ST-21), 25.12 |
+| NW-05 | `x-ui_xui_net` | ✅ сеть стека `x-ui` (ST-23), 25.12 |
 ## Бот
 
 Код — `projects/tgbridge/src/` (перенесён из `infra/tgbridge/`).

@@ -13,7 +13,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
 
 export const BASE = 'https://core.offlinenet.io'
-export const PAGES = ['/spiral.html', '/guide.html', '/analytics.html']
+export const PAGES = ['/spiral.html', '/guide.html', '/analytics.html', '/portal-loop.html', '/vscode.html']
 const TIMEOUT_MS = 10_000
 const SSH_HOST = process.env.PORTAL_SSH_HOST || 'agent@82.23.177.216'
 const SSH_PORT = process.env.PORTAL_SSH_PORT || '2222'

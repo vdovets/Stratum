@@ -719,6 +719,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/contour-keeper.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Контур-смотритель: детерминированно проверяет производные снимки и сам",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/contour-keeper.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/control-audit-report.mjs",
       "kind": "node",
       "group": "таймер",
@@ -1954,6 +1968,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/lib/recon-classify.mjs",
+      "kind": "node",
+      "group": "помощник",
+      "desc": "Чистая часть кросс-теста: разбор реестра и сопоставление с живым рантаймом.",
+      "switchIds": []
+    },
+    {
       "path": "scripts/lib/script-switch.mjs",
       "kind": "node",
       "group": "помощник",
@@ -2855,6 +2876,13 @@
     },
     {
       "path": "scripts/recall.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/recon-classify.test.mjs",
       "kind": "node",
       "group": "тест",
       "desc": "тест",

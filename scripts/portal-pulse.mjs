@@ -114,6 +114,17 @@ async function main() {
     const links = run(process.execPath, [join(wt, 'scripts', 'links-check.mjs')], { cwd: wt })
     if (links.status !== 0) problems.push('links-check: ' + (links.out.split('\n').pop() || 'ошибка').slice(0, 160))
     else notes.push('ссылки: чисто')
+    // 3b. живые страницы портала внутри контейнера (в обход Access List)
+    const live = run(process.execPath, [join(wt, 'scripts', 'portal-live-check.mjs'), '--internal', '--json'], { cwd: wt })
+    try {
+      const parsed = JSON.parse(live.out.slice(live.out.indexOf('{')))
+      if (live.status !== 0 || parsed.ok === false) {
+        const bad = [...(parsed.results || []), ...((parsed.internal && parsed.internal.results) || [])].filter((r) => !r.ok).map((r) => r.url + '=' + r.status).join(', ')
+        problems.push('живые страницы портала: ' + (bad || 'код ' + live.status))
+      } else notes.push('живые страницы: ок')
+    } catch (e) {
+      problems.push('живые страницы портала: ' + String(e.message || e).slice(0, 120))
+    }
     // 4. возраст глубокого прогона
     const stPath = join(wt, STATE)
     const state = JSON.parse(readFileSync(stPath, 'utf8'))

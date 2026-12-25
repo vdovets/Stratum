@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-24T18:54:53.002Z",
+  "generatedAt": "2026-12-25T18:30:42.095Z",
   "base": "origin/main",
-  "branch": "feat/voice-notes-e6-10-94",
+  "branch": "feat/recon-status-classification-132",
   "versions": [
     {
       "project": "tgbridge",
@@ -16,6 +16,11 @@
     "count": 6,
     "range": "T-240…T-245",
     "near": [
+      {
+        "max": 239,
+        "owner": "ветка `chore/recon-report-2026-12-24`",
+        "ref": "chore/recon-report-2026-12-24"
+      },
       {
         "max": 239,
         "owner": "ветка `docs/crypto-thoughts-1`",
@@ -33,18 +38,13 @@
       },
       {
         "max": 239,
+        "owner": "ветка `docs/journal-slot-2026-12-20-00`",
+        "ref": "docs/journal-slot-2026-12-20-00"
+      },
+      {
+        "max": 239,
         "owner": "ветка `docs/session-folders-012-close-87`",
         "ref": "docs/session-folders-012-close-87"
-      },
-      {
-        "max": 239,
-        "owner": "ветка `docs/token-incident-e4-92`",
-        "ref": "docs/token-incident-e4-92"
-      },
-      {
-        "max": 239,
-        "owner": "ветка `feat/ai-proxy-e3-2-95`",
-        "ref": "feat/ai-proxy-e3-2-95"
       }
     ]
   }
