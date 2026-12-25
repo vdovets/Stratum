@@ -1,0 +1,23 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Stratum spiral-guards read-only slice",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/facts": {
+      "get": {
+        "operationId": "getSpiralGuardsFacts",
+        "tags": [
+          "spiral-guards"
+        ],
+        "summary": "Read-only spiral-guards facts (proxy to /api/stratum-spiral-guards/facts)",
+        "responses": {
+          "200": {
+            "description": "Facts"
+          }
+        }
+      }
+    }
+  }
+}

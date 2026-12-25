@@ -1,0 +1,17 @@
+{
+  "name": "token-tweaks",
+  "package": "@stratum/token-tweaks",
+  "version": "0.2.5",
+  "prefix": "/api/stratum/v1/token-tweaks",
+  "upstream": "/api/stratum-token-tweaks",
+  "readOnly": true,
+  "proxy": true,
+  "permissions": [
+    "read"
+  ],
+  "openapi": "openapi.json",
+  "routes": [
+    "GET /state"
+  ],
+  "health": "/api/stratum/v1/health"
+}

@@ -1,0 +1,17 @@
+{
+  "name": "spiral-guards",
+  "package": "@stratum/spiral-guards",
+  "version": "0.1.0",
+  "prefix": "/api/stratum/v1/spiral-guards",
+  "upstream": "/api/stratum-spiral-guards",
+  "readOnly": true,
+  "proxy": true,
+  "permissions": [
+    "read"
+  ],
+  "openapi": "openapi.json",
+  "routes": [
+    "GET /facts"
+  ],
+  "health": "/api/stratum/v1/health"
+}

@@ -1,0 +1,23 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Stratum one-gate read-only slice",
+    "version": "0.1.2"
+  },
+  "paths": {
+    "/state": {
+      "get": {
+        "operationId": "getOneGateState",
+        "tags": [
+          "one-gate"
+        ],
+        "summary": "Read-only one-gate state (proxy to /api/stratum-one-gate/state)",
+        "responses": {
+          "200": {
+            "description": "State"
+          }
+        }
+      }
+    }
+  }
+}
