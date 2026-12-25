@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T05:55:30.914Z",
-  "commit": "1989fece",
+  "generatedAt": "2026-12-25T05:59:27.142Z",
+  "commit": "da98d617",
   "totals": {
-    "files": 2756,
-    "bytes": 25168791,
+    "files": 2758,
+    "bytes": 25175758,
     "byType": {
-      "docs": 1317,
+      "docs": 1319,
       "other": 37,
       "config": 314,
       "code": 539,
@@ -16,7 +16,7 @@
       "shell": 106
     },
     "typeBytes": {
-      "docs": 9457991,
+      "docs": 9464958,
       "other": 227610,
       "config": 921139,
       "code": 6159166,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "e28c855e2398eabea9ffe020165fc8125b7a12888beb67cb8b0ff4a05819b78f"
+    "hash": "a193b1b0d00cebd7a1cacc38ac4e9cf4ce576f47d7893160f202591b6031b478"
   },
   "modules": [
     {
@@ -1205,8 +1205,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 139961,
-      "sha256": "c2b580b1d6552cde03c9fd321cb3213e187d593bcb1fa78fc2bad171bcfcb3e0"
+      "bytes": 140250,
+      "sha256": "8861f6e55f4733eb500ced749a832bcdf0a897e2ffdfc6a7117c49629dcb39a8"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -2397,6 +2397,12 @@
       "sha256": "f425e9548709afd9b321a0a62a8821988f572a1da6c1c587dd5100f681d20806"
     },
     {
+      "path": "docs/history/dispatcher-debts-tab-2026-12-25.md",
+      "type": "docs",
+      "bytes": 2552,
+      "sha256": "d0e458b7d6ef9cab1b0fdeb43c0692185d171febfa3bc695dd5a205b784e696f"
+    },
+    {
       "path": "docs/history/domain-scan-2026-12-08.md",
       "type": "docs",
       "bytes": 2990,
@@ -3449,8 +3455,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 156268,
-      "sha256": "0a1a51f02baf038d308b9909dcad7c5907a0bb49a8c72372f8cb4d1231398130"
+      "bytes": 156869,
+      "sha256": "84937a5c813f56bb6e568492d34a7f355ecfe71c386f514aed1ac7966441edba"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -7167,10 +7173,16 @@
       "sha256": "b208a69a9a811b1ca0cfaa07da58d2b3db02d04557d8f7d1fcd48f2d8c159ed6"
     },
     {
+      "path": "docs/sessions/2026-12-25-dispatcher-debts-history.md",
+      "type": "docs",
+      "bytes": 3563,
+      "sha256": "62ba68af9de4e6b0abe3d973a52b0d1b1f4317f995ba1a8f5ed01fbfc27f9300"
+    },
+    {
       "path": "docs/sessions/2026-12-25-dispatcher-debts-tab.md",
       "type": "docs",
-      "bytes": 5129,
-      "sha256": "a25e7fb06053474cd338e0402dbfdd538b9e5e3d5e465fbb166fe2b89e7117a6"
+      "bytes": 5125,
+      "sha256": "1d8d2fd6e50597426c6b473cf98089900abe9d4435b44036870ffd58c0df648a"
     },
     {
       "path": "docs/sessions/2026-12-25-journal-release-00.md",
@@ -7181,8 +7193,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2278,
-      "sha256": "e433b359d2f0aebc2789d5e7939d946cee6ff105476da85aba5832650cbb34cd"
+      "bytes": 2244,
+      "sha256": "4efd72baa9434cb202361fcd31d003ea56ce2494afbc6b2bc318bfa066f1d88a"
     },
     {
       "path": "docs/share-sheet-ios.md",
