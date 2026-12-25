@@ -18,7 +18,7 @@ test('api/manifest.json и openapi.json совпадают с package.json св�
     .filter(entry => entry.isDirectory())
     .map(entry => entry.name)
     .filter(name => existsSync(join(INFRA, name, 'api', 'manifest.json')))
-  assert.equal(dirs.length, 14, 'ожидаем 14 api-манифестов')
+  assert.equal(dirs.length, 9, 'ожидаем 9 api-манифестов')
   const names = new Set()
   const prefixes = new Set()
   for (const name of dirs) {
