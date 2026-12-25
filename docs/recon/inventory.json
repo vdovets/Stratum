@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T22:06:33.826Z",
-  "commit": "60fae9542aad",
+  "generatedAt": "2026-12-25T22:15:14.340Z",
+  "commit": "e89d519bd002",
   "totals": {
     "files": 2934,
-    "bytes": 26675786,
+    "bytes": 26675851,
     "byType": {
       "docs": 1401,
       "other": 37,
@@ -18,7 +18,7 @@
     "typeBytes": {
       "docs": 10122686,
       "other": 227610,
-      "config": 946126,
+      "config": 946191,
       "code": 6890788,
       "tests": 2004478,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "462b30ac05f0443887e6fb4e45fa02d770de758cbe47036d29bce44351b39b09"
+    "hash": "9d572705de122f24da12f131424e37ee83e3d1c2f0d89ef4fadb977cba543bd5"
   },
   "modules": [
     {
@@ -10367,8 +10367,8 @@
     {
       "path": "infra/ollama/docker-compose.yml",
       "type": "config",
-      "bytes": 2366,
-      "sha256": "bffb6d8d4cb8262b9701b32ccabfeaaac47ccee984b34dd2d863ed5179164f38"
+      "bytes": 2431,
+      "sha256": "3eed47d6a230e922f1ac411b5c702794212e301a64a795706b5fec6dc1186f77"
     },
     {
       "path": "infra/ollama/README.md",
