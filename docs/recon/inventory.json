@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T22:01:37.709Z",
-  "commit": "52b3b87cb617",
+  "generatedAt": "2026-12-25T22:06:18.422Z",
+  "commit": "60fae9542aad",
   "totals": {
-    "files": 2933,
-    "bytes": 26671554,
+    "files": 2934,
+    "bytes": 26675405,
     "byType": {
-      "docs": 1400,
+      "docs": 1401,
       "other": 37,
       "config": 324,
       "code": 605,
@@ -16,9 +16,9 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10118731,
+      "docs": 10122686,
       "other": 227610,
-      "config": 945849,
+      "config": 945745,
       "code": 6890788,
       "tests": 2004478,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "ca7765bccdcd442fa0f777bc621c5b245fcc0eb88e2683dda9e25fd563911049"
+    "hash": "618c31b11bbc0d876f9f5e7e0cb81793a75e802045f2523d1ba65e2f6f8700f8"
   },
   "modules": [
     {
@@ -1229,8 +1229,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 143101,
-      "sha256": "c64a8985047121bdb4221529aaa032ea2c6c10a6b6e6ce156a2470fa3b0cd2d8"
+      "bytes": 143606,
+      "sha256": "56dfcadbb0f03384644623531770b351e16b282aa93b91ecee25a8170d6ace34"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -2409,6 +2409,12 @@
       "sha256": "5a471e5816b1f9b90f11b42f2087ea6c1bbc536181c67f7f3b88aa46861c9177"
     },
     {
+      "path": "docs/history/2026-12-26-spiral-notes-and-bot-1.33.7.md",
+      "type": "docs",
+      "bytes": 2329,
+      "sha256": "c923213b96cc9363db4c7abe0080434bf6a6b13a9d326a43f37ecce0257d17cc"
+    },
+    {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
       "type": "docs",
       "bytes": 5356,
@@ -2939,8 +2945,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 196860,
-      "sha256": "d083d22d970809946fe78e27be090a09a370aa21410184ab097b243367a2ddf0"
+      "bytes": 196871,
+      "sha256": "ca7b25dd46feec64e084bfb87180e0e2c73af3f2357240ca733f22a4fc6514ac"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -3953,8 +3959,8 @@
     {
       "path": "docs/recon/last-run.json",
       "type": "config",
-      "bytes": 2645,
-      "sha256": "3721083e94ca682a932deb4385340d996644e1ea43b521fdbbc458316d9abf92"
+      "bytes": 2541,
+      "sha256": "f3ecbcee72c464101601a31cef52e204bd72cb47f78877241d263850d0319637"
     },
     {
       "path": "docs/recon/loop/CHARTER.md",
@@ -4031,8 +4037,8 @@
     {
       "path": "docs/recon/run-report.md",
       "type": "docs",
-      "bytes": 1840,
-      "sha256": "dbeadb88f13f84656f2ca511c080f158d8c76c560d0ccc98e8c3f409085f6a2c"
+      "bytes": 1842,
+      "sha256": "5229dff884e4e04da8c692031f0aa595e9f369b599b032a045438f5799c2532a"
     },
     {
       "path": "docs/reconnect.md",
@@ -7373,8 +7379,8 @@
     {
       "path": "docs/sessions/2026-12-26-dispatcher-close.md",
       "type": "docs",
-      "bytes": 3385,
-      "sha256": "ba3ffcb6446748dd1a3cb2db8fac41f956a283106db41721c7075bbf30011777"
+      "bytes": 3409,
+      "sha256": "9dbef6a60c338f1efb890e20bb7fbfd8e38313f2d5519676d9b77017a1d51099"
     },
     {
       "path": "docs/sessions/2026-12-26-journal-release-00.md",
@@ -7625,8 +7631,8 @@
     {
       "path": "docs/tgbridge-deploy-log.md",
       "type": "docs",
-      "bytes": 109788,
-      "sha256": "375ad55f980315663e433ec94c5ecd8743c2aeee8f929c57291e48a667a1ac59"
+      "bytes": 110872,
+      "sha256": "f51fc53bad31a62fb8c4e21762f72f5f84e25f2c94c90701d6a7041b1d01b62a"
     },
     {
       "path": "docs/tgbridge-manual-run.md",
