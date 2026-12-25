@@ -10,6 +10,14 @@
       "summary": "docs(portal): deep pulse 2026-12-25 and show pulse on loop page (#1295)"
     },
     {
+      "project": "tgbridge",
+      "version": "1.33.7",
+      "tag": "tgbridge-v1.33.7",
+      "date": "2026-12-25",
+      "commit": "60fae95",
+      "summary": "/note <текст> / /note list и голосовое с подписью /note → черновик заметки с подтверждением; хранение var/spiral/telegram-notes.jsonl (600)."
+    },
+    {
       "project": "portal",
       "version": "1.47.3",
       "tag": "portal-v1.47.3",
