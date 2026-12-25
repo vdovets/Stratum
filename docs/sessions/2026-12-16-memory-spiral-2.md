@@ -3,7 +3,7 @@ topic: Память Spiral 2 — вернуть Hit@1 ≥ 8/12 на живом �
 branch: —
 worktree: —
 pr: —
-status: handoff
+status: архив
 date: 2026-12-16
 guards: не требовались (handoff-файл)
 приёмка: 3 вопроса — inbox/acceptance/2026-12-16-memory-spiral-2.md

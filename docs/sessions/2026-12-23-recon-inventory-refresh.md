@@ -3,9 +3,9 @@ topic: Обновление инвентаря после closure API v1 (ad0ae3
 branch: chore/recon-inventory-refresh-60
 worktree: .worktrees/recon-inventory-refresh-60
 pr: #1224
-status: handoff
-state: waiting
-last-touched: 2026-12-23
+status: влито
+state: archived
+last-touched: 2026-12-26
 date: 2026-12-23
 guards: логик 3, навигатор 3, методист 3
 приёмка: 0 вопросов — инвентарь и отчёт пересобраны после squash-мержа closure PR #1223; inventory --check и sessions-index --check чисто

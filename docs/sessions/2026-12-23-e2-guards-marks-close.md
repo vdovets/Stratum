@@ -3,9 +3,9 @@ topic: Закрытие карточки E2.4.3 (замер 10 сессий)
 branch: docs/e2-guards-marks-close-70
 worktree: .worktrees/e2-guards-marks-close-70
 pr: #1234
-status: handoff
-state: waiting
-last-touched: 2026-12-23
+status: влито
+state: archived
+last-touched: 2026-12-26
 date: 2026-12-23
 guards: логик 3, навигатор 3, методист 3
 приёмка: 0 вопросов — PR #1233 squash 1b871ba1 влит; E2.4.3 и E2.4 done, next E4; карточка закрыта (влито, archived, 1b871ba1); кода в этом PR нет

@@ -3,9 +3,9 @@ topic: Закрытие карточки finance-p3 (Spiral Home 0.21.0 live)
 branch: docs/finance-p3-close-73
 worktree: .worktrees/finance-p3-close-73
 pr: #1237
-status: handoff
-state: waiting
-last-touched: 2026-12-23
+status: влито
+state: archived
+last-touched: 2026-12-26
 date: 2026-12-23
 guards: логик 3, навигатор 3, методист 3
 приёмка: 0 вопросов — PR #1235 (ad7fdc0b) + #1236 (18f32b29) влиты; Spiral Home 0.21.0 live verify ok 07:45:54Z; GET finance stale true → POST finance/refresh 200 ok (generatedAt 2026-12-23T07:46:44.081Z) → stale false; карточка finance-p3 закрыта (выложено, archived); кода в этом PR нет
