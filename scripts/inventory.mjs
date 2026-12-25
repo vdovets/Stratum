@@ -310,6 +310,15 @@ function main(argv = process.argv.slice(2)) {
   }
   const snap = scan(root)
   if (argv.includes('--write')) {
+    if (existsSync(out)) {
+      try {
+        const saved = JSON.parse(readFileSync(out, 'utf8'))
+        if (!compareSnapshots(snap, saved).length && !commitProblem(root, saved.commit)) {
+          console.log(`инвентарь уже актуален: ${out}`)
+          return 0
+        }
+      } catch { /* битый снимок — перепишем */ }
+    }
     mkdirSync(dirname(out), { recursive: true })
     writeFileSync(out, JSON.stringify(snap, null, 2) + '\n')
     mkdirSync(dirname(report), { recursive: true })

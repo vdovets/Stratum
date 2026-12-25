@@ -126,6 +126,13 @@ async function main(argv) {
     return 0
   }
   const data = await snapshot(repo)
+  try {
+    const current = JSON.parse(readFileSync(out, 'utf8'))
+    if (comparable(current) === comparable(data)) {
+      console.log(`docs/portal/claims.json: без изменений (${data.versions.length} проектов)`)
+      return 0
+    }
+  } catch { /* файла нет или он битый — пишем заново */ }
   writeFileSync(out, JSON.stringify(data, null, 2) + '\n')
   console.log(`docs/portal/claims.json: ${data.versions.length} проектов, `
     + `T-ID ${data.testIds.range || '—'}`)

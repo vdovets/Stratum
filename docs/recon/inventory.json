@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T18:30:42.799Z",
+  "generatedAt": "2026-12-25T18:32:43.393Z",
   "commit": "f798c2eacf77",
   "totals": {
     "files": 2918,
-    "bytes": 26599370,
+    "bytes": 26600085,
     "byType": {
       "docs": 1389,
       "other": 37,
@@ -19,7 +19,7 @@
       "docs": 10053050,
       "other": 227610,
       "config": 942230,
-      "code": 6889487,
+      "code": 6890202,
       "tests": 2002895,
       "assets": 5820420,
       "data": 177676,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "2376d66a607df15a94e5e827a76eb4585c0cbeed7920785568f14e529e961a80"
+    "hash": "9baebfabc675916cc43521a9df5615ec6224f18c44e6d44f1344eb417e882d05"
   },
   "modules": [
     {
@@ -16367,8 +16367,8 @@
     {
       "path": "scripts/inventory.mjs",
       "type": "code",
-      "bytes": 13755,
-      "sha256": "a03ceea2b58183a423adde69e459cbd6b24802f8791d152eaea0530af286eec9"
+      "bytes": 14127,
+      "sha256": "b70f5cf11f10a132baf479d95e4da25ad99abe0e1516212ac5e7c2658fd9f348"
     },
     {
       "path": "scripts/inventory.test.mjs",
@@ -17171,8 +17171,8 @@
     {
       "path": "scripts/portal-claims.mjs",
       "type": "code",
-      "bytes": 6020,
-      "sha256": "804fd5f3a027fc2e873e61929c2b953ac40b2a9335effa34ffa99344ca684753"
+      "bytes": 6363,
+      "sha256": "8c56c0e78fc4c82c7285c7c3515c1440133e2ea6005d21374253c9e9e097e062"
     },
     {
       "path": "scripts/portal-claims.test.mjs",
