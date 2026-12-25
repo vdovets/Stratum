@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T21:41:58.574Z",
-  "commit": "42e81a5b37d4",
+  "generatedAt": "2026-12-25T22:01:37.709Z",
+  "commit": "52b3b87cb617",
   "totals": {
     "files": 2933,
-    "bytes": 26670824,
+    "bytes": 26671554,
     "byType": {
       "docs": 1400,
       "other": 37,
@@ -16,7 +16,7 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10118001,
+      "docs": 10118731,
       "other": 227610,
       "config": 945849,
       "code": 6890788,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "1795e12583b741d390e2a3ae7144f1666ff7524a20cbddf8826502ea3d5237d4"
+    "hash": "ca7765bccdcd442fa0f777bc621c5b245fcc0eb88e2683dda9e25fd563911049"
   },
   "modules": [
     {
@@ -1229,8 +1229,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 142371,
-      "sha256": "272f6534ae0cb7afdb769e565da062c6220081080fa623d50ceac82dc260ec8a"
+      "bytes": 143101,
+      "sha256": "c64a8985047121bdb4221529aaa032ea2c6c10a6b6e6ce156a2470fa3b0cd2d8"
     },
     {
       "path": "docs/dsh-portal.md",
