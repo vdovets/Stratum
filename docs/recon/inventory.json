@@ -1,42 +1,42 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T10:15:45.529Z",
-  "commit": "091b510c",
+  "generatedAt": "2026-12-25T18:29:46.465Z",
+  "commit": "f798c2eacf77",
   "totals": {
-    "files": 2912,
-    "bytes": 26564483,
+    "files": 2918,
+    "bytes": 26599370,
     "byType": {
-      "docs": 1387,
+      "docs": 1389,
       "other": 37,
       "config": 320,
-      "code": 603,
-      "tests": 354,
+      "code": 605,
+      "tests": 356,
       "assets": 98,
       "data": 2,
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10040386,
+      "docs": 10053050,
       "other": 227610,
-      "config": 940212,
-      "code": 6874483,
-      "tests": 1997932,
+      "config": 942230,
+      "code": 6889487,
+      "tests": 2002895,
       "assets": 5820420,
       "data": 177676,
-      "shell": 485764
+      "shell": 486002
     },
     "modules": 42,
     "codeModules": 33,
     "pages": 70,
-    "entities": 393,
+    "entities": 399,
     "entityByType": {
-      "ST": 23,
+      "ST": 24,
       "DM": 36,
-      "CR": 18,
+      "CR": 20,
       "TM": 11,
       "BK": 1,
-      "DT": 17,
-      "NW": 3,
+      "DT": 18,
+      "NW": 5,
       "BT": 8,
       "PR": 77,
       "DC": 130,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "7bac8a09fc61faf90b58b70e4c9af5fb3616862683a186a6d63bf01b56fa024f"
+    "hash": "5ba4df72ed5e1cfe164aeb2268d9846218d344e78af1775084e73bcd0f8119ee"
   },
   "modules": [
     {
@@ -743,8 +743,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 38169,
-      "sha256": "9de92e4228eaff75b0e9ea476b2d0566fd288b7ea5842273159563b597fa400e"
+      "bytes": 38721,
+      "sha256": "96342d778a77597ca7d76fc2c5e615f16b7538f695a6846edbbd4f999ac02fa8"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -919,6 +919,12 @@
       "type": "docs",
       "bytes": 6934,
       "sha256": "6904b3e546d864e7b6087fb863ef739467a54d889ddf1390b6644dc8c7cf68bf"
+    },
+    {
+      "path": "docs/contour.md",
+      "type": "docs",
+      "bytes": 5135,
+      "sha256": "e665beefd64474284abf0906d81917986609d8378e1b6c6aa1279fec3ba2a388"
     },
     {
       "path": "docs/control-and-safety.md",
@@ -2861,8 +2867,8 @@
     {
       "path": "docs/improvements.json",
       "type": "config",
-      "bytes": 12711,
-      "sha256": "054aa7ff6dea6777b68163316bb3fd538b1ae7b59fbb2502c05b5edafe7137be"
+      "bytes": 12994,
+      "sha256": "3a4ce4fa19aa96345411e41aeaaad28624d2f60f9a41a63ecf9571b0cdac2fa8"
     },
     {
       "path": "docs/incidents.md",
@@ -2921,8 +2927,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 195764,
-      "sha256": "e46934989376e249900e69b7960b286a1ea6108b67ed30793d5805b562701890"
+      "bytes": 196413,
+      "sha256": "559ce3c4a35950b6d0c5b4ee5fa2f5d4d5cf20ad0da594629e569723e84d5187"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -3287,8 +3293,8 @@
     {
       "path": "docs/portal/claims.json",
       "type": "config",
-      "bytes": 1186,
-      "sha256": "7c1b19f664b075e72b0b5ca3b85044c963b7f5e26c32ec13d41f7337b879bc1d"
+      "bytes": 1225,
+      "sha256": "1939ca2ff5f5103b5e253bf521c823e3e17a17cbe15dad80358be4a069724bca"
     },
     {
       "path": "docs/portal/code_page.py",
@@ -3635,8 +3641,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 50493,
-      "sha256": "2d8ef7b0dfe87d6949cefd0466e93b0decf0fb2ce4a9062e89d84254e4c5cf07"
+      "bytes": 51045,
+      "sha256": "46025e855617a0014522bcefa3aba6ae7cc43d4d7112bdca74bd3b24d1006c88"
     },
     {
       "path": "docs/portal/vscode_page.py",
@@ -3935,8 +3941,8 @@
     {
       "path": "docs/recon/last-run.json",
       "type": "config",
-      "bytes": 1931,
-      "sha256": "a2ee4662b47795e35303ee6e8d9190ef108772f062f5a4fc6655fadc02308da3"
+      "bytes": 2645,
+      "sha256": "3721083e94ca682a932deb4385340d996644e1ea43b521fdbbc458316d9abf92"
     },
     {
       "path": "docs/recon/loop/CHARTER.md",
@@ -3965,8 +3971,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 54606,
-      "sha256": "3f4587a558e898ddc82a366cdb9a8f63a9458d4e4a787df8f2e621e45bfdf6ab"
+      "bytes": 55191,
+      "sha256": "883187fb177690a2339895b4f012a4407cb137a0650571554a63bd06445554a3"
     },
     {
       "path": "docs/recon/notify.json",
@@ -4001,20 +4007,20 @@
     {
       "path": "docs/recon/README.md",
       "type": "docs",
-      "bytes": 9115,
-      "sha256": "fecaf2c95db7e57cdabf2958eebabce83eedd6bea88b76f66ef93fa0ecb37c16"
+      "bytes": 9920,
+      "sha256": "b44e7cc4042077ae3eaaab21e446adcb3477ebc59ce21f310b145399462076f6"
     },
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 87491,
-      "sha256": "d1cf690ce45853845275ade6b0b03d962c0169386546b0c41de6fc199113d7f7"
+      "bytes": 88175,
+      "sha256": "d821da60d6412f0a259cbb20d76a14921236db19370cfd7031d62dd3f2263c41"
     },
     {
       "path": "docs/recon/run-report.md",
       "type": "docs",
-      "bytes": 1810,
-      "sha256": "103dcb1ce92c385342d8af02087bbd38ce9d335e2957593ce7329474efccdf62"
+      "bytes": 1840,
+      "sha256": "dbeadb88f13f84656f2ca511c080f158d8c76c560d0ccc98e8c3f409085f6a2c"
     },
     {
       "path": "docs/reconnect.md",
@@ -4271,8 +4277,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 124627,
-      "sha256": "2c207e0a19b2b9a7a706c237be8dfe6b8eec236d1c34d89e3240d5f8bcabdff0"
+      "bytes": 125523,
+      "sha256": "f712f8fd883e1c6cec298018a29b0c7a5cad6cdb473d0afe096ffc50afb08b28"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -7323,6 +7329,12 @@
       "sha256": "e15449fb5e15f5a326dba76db2ddf7fd85d92ec2f421b75b8d595fd525713beb"
     },
     {
+      "path": "docs/sessions/2026-12-25-recon-statuses-automation.md",
+      "type": "docs",
+      "bytes": 3672,
+      "sha256": "92685442f7c1e477f406a6e33bb3d621dee35e3b0a683fb4504f80631fe1a7af"
+    },
+    {
       "path": "docs/sessions/2026-12-25-spiral-popover-debts.md",
       "type": "docs",
       "bytes": 4413,
@@ -7505,8 +7517,8 @@
     {
       "path": "docs/tasks/registry.json",
       "type": "config",
-      "bytes": 15688,
-      "sha256": "cb8e19ea9a3308dc8ae9f3b348f5cbb1df09cfeb656dd9241f6cdc4244a92291"
+      "bytes": 15774,
+      "sha256": "afcd79edf31bba49118890cb9aa399a054fce547fcb9486e8ea83f4579cd9c8b"
     },
     {
       "path": "docs/tasks/savings-baseline.json",
@@ -15555,6 +15567,18 @@
       "sha256": "afa1441f7a4d2ec111b29fe4cea104c0c9f2de2905fbe515e197008828a981c1"
     },
     {
+      "path": "scripts/contour-keeper.mjs",
+      "type": "code",
+      "bytes": 8321,
+      "sha256": "8bdc8ade3d9d19cd3e048a688c2a27031c367cbf8965145dba5450d33857c2c9"
+    },
+    {
+      "path": "scripts/contour-keeper.test.mjs",
+      "type": "tests",
+      "bytes": 815,
+      "sha256": "de1e257c2cf6efecb6adedd23b70d7a809e31dedbd50c5eb2b3765c20be97f29"
+    },
+    {
       "path": "scripts/control-audit-report.mjs",
       "type": "code",
       "bytes": 11020,
@@ -16079,8 +16103,8 @@
     {
       "path": "scripts/gh-pr.mjs",
       "type": "code",
-      "bytes": 45758,
-      "sha256": "d7410471cfcf931c3ed47a2d0abfac0b6c1ccbc26ba1cda5593a335bcd103eb8"
+      "bytes": 48168,
+      "sha256": "0252420b0c6c69b688dfac68c48b06839c780c1ae5a7105dd12126ed22fcf422"
     },
     {
       "path": "scripts/gh-pr.test.mjs",
@@ -16127,8 +16151,8 @@
     {
       "path": "scripts/github-cycle-run.sh",
       "type": "shell",
-      "bytes": 1345,
-      "sha256": "47b840ff964865a0d5dc2f5123de590f4317067c79a0ae72ae58040154e2a73b"
+      "bytes": 1583,
+      "sha256": "3ec530dcbb7262c9c1f2bd9cd3c1bf8214ea18a4bf039c77e864c9041ebb4ac5"
     },
     {
       "path": "scripts/github-mail.mjs",
@@ -16343,14 +16367,14 @@
     {
       "path": "scripts/inventory.mjs",
       "type": "code",
-      "bytes": 12979,
-      "sha256": "0578e67d3e4406319d7761101fe08cfd9976936dd2825f58a4ce825990852baf"
+      "bytes": 13755,
+      "sha256": "a03ceea2b58183a423adde69e459cbd6b24802f8791d152eaea0530af286eec9"
     },
     {
       "path": "scripts/inventory.test.mjs",
       "type": "tests",
-      "bytes": 5128,
-      "sha256": "25712255d1f0c1bad6016d534eeffd536c73356b8bab0336341151a561f1a05c"
+      "bytes": 6163,
+      "sha256": "14974646d3531f7c62eec70e9b9e92411e442898185090889903f4a04d392ecb"
     },
     {
       "path": "scripts/journal-check.mjs",
@@ -16591,6 +16615,12 @@
       "type": "code",
       "bytes": 2690,
       "sha256": "9c3bc529311ce16a92e3f06cdcf51141f7e33c074bfa281a4840301953815730"
+    },
+    {
+      "path": "scripts/lib/recon-classify.mjs",
+      "type": "code",
+      "bytes": 3314,
+      "sha256": "c7ccf345541e7e38427af36153c509106d3298e5a3e592281e5f1c55ef6358e2"
     },
     {
       "path": "scripts/lib/script-switch.mjs",
@@ -17165,8 +17195,8 @@
     {
       "path": "scripts/portal-live-check.mjs",
       "type": "code",
-      "bytes": 5875,
-      "sha256": "410e07640be30bb2f72539946bc08fa6f5f035bdfdcc58a3870d067e065b5d60"
+      "bytes": 5912,
+      "sha256": "f1ce247e9eba871e2f81d00399b6985b83329c4d7be9b349f0e57ef8d3cabe82"
     },
     {
       "path": "scripts/portal-live-check.test.mjs",
@@ -17207,8 +17237,8 @@
     {
       "path": "scripts/portal-pulse.mjs",
       "type": "code",
-      "bytes": 12677,
-      "sha256": "baabb99c48866e242a04e0840048d3a1c000578b807f6718b68d6e41151e4d00"
+      "bytes": 13521,
+      "sha256": "783fe2683cf0fd9ffa97ec1a9ff9e40f9346766815ccb3bfd8579b771fce39c9"
     },
     {
       "path": "scripts/portal-pulse.test.mjs",
@@ -17361,6 +17391,12 @@
       "sha256": "0750688edf5d398cfeb3a5d404932b042df47a22accafd0445acf117cf01cce7"
     },
     {
+      "path": "scripts/recon-classify.test.mjs",
+      "type": "tests",
+      "bytes": 3113,
+      "sha256": "d1afc1de6e0a6abedae85c8fd01dde5f14e339f1a901143345b2c5ead831249a"
+    },
+    {
       "path": "scripts/recon-ids.test.mjs",
       "type": "tests",
       "bytes": 1963,
@@ -17375,8 +17411,8 @@
     {
       "path": "scripts/recon-run.mjs",
       "type": "code",
-      "bytes": 12964,
-      "sha256": "3795622e5657a22419e14a6efe0a22465cb779cf4e9dbac1c433dd3ffc50a29f"
+      "bytes": 11827,
+      "sha256": "c79e0c5ad6648929ec04ba688754112bc769d21771b72eefac8645b31fbf89b0"
     },
     {
       "path": "scripts/recon-tg.mjs",
@@ -17957,8 +17993,8 @@
     {
       "path": "scripts/verify-stratum-live.mjs",
       "type": "code",
-      "bytes": 9061,
-      "sha256": "07fa85e1e1bd0f54c03373045127ffafe99e78d16dd6e50f2471478f4cb8ff01"
+      "bytes": 9500,
+      "sha256": "346221204a288638bc814778df2b4e5708250e58a7cf437f4096e0d053fe47e3"
     },
     {
       "path": "scripts/verify-stratum-live.test.mjs",

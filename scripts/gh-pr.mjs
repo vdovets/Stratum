@@ -577,10 +577,51 @@ function conflictedFiles() {
 const SNAPSHOT_STEPS = [
   { script: 'scripts/sessions-index.mjs', args: [], files: ['docs/sessions/active.md'] },
   { script: 'scripts/releases.mjs', args: ['--write'], files: ['docs/portal/releases.json'] },
-  { script: 'scripts/inventory.mjs', args: ['--write'], files: ['docs/recon/inventory.json', 'docs/recon/inventory-report.md'] },
   { script: 'scripts/maps-sync.mjs', args: ['--write'], files: ['docs/portal/tools.md', 'docs/portal/rules.md', 'docs/scripts/registry.json'] },
+  { script: 'scripts/portal-claims.mjs', args: [], files: ['docs/portal/claims.json'] },
+  { script: 'scripts/inventory.mjs', args: ['--write'], files: ['docs/recon/inventory.json', 'docs/recon/inventory-report.md'] },
 ]
 
+/** Перед созданием PR: на чистом дереве обновить производные снимки и запушить. */
+function syncSnapshotsBeforePr() {
+  if (git('status', '--porcelain', '--untracked-files=no').trim()) return false
+  const currentBranch = git('rev-parse', '--abbrev-ref', 'HEAD')
+  if (!currentBranch || currentBranch === 'main' || currentBranch === 'master' || currentBranch === 'HEAD') return false
+  const changed = new Set()
+  for (const step of SNAPSHOT_STEPS) {
+    if (!existsSync(join(root, step.script))) continue
+    try {
+      execFileSync(process.execPath, [join(root, step.script), ...step.args], { cwd: root, stdio: 'pipe' })
+    } catch (error) {
+      const detail = String(error.stderr || error.stdout || error.message || '').trim()
+      console.error('ошибка: снимок перед PR не обновлён — ' + step.script)
+      if (detail) console.error('   ' + detail.split('\n').slice(-3).join('\n   '))
+      process.exit(1)
+    }
+    for (const file of step.files) {
+      if (!existsSync(join(root, file))) continue
+      try { if (gitRaw('-C', root, 'status', '--porcelain', '--', file).trim()) changed.add(file) } catch { /* нет файла */ }
+    }
+  }
+  for (const line of String(gitRaw('-C', root, 'status', '--porcelain', '--untracked-files=no')).split('\n').filter(Boolean)) {
+    const file = line.slice(3).trim()
+    if (file) changed.add(file)
+  }
+  if (!changed.size) return false
+  const files = [...changed]
+  try {
+    gitRaw('-C', root, 'add', '--', ...files)
+    gitRaw('-C', root, 'commit', '-m', 'chore: refresh snapshots before PR', '--', ...files)
+    gitRaw('-C', root, 'push', '-u', 'origin', currentBranch)
+    console.log('   снимки перед PR обновлены и запушены: ' + files.join(', '))
+  } catch (error) {
+    const detail = String(error.stdout || error.stderr || '')
+    console.error('ошибка: не удалось закоммитить/запушить снимки перед PR')
+    if (detail.trim()) console.error(detail.trim().split('\n').slice(-4).join('\n'))
+    process.exit(1)
+  }
+  return true
+}
 function refreshSnapshotsAfterRebase() {
   const changed = new Set()
   for (const step of SNAPSHOT_STEPS) {
@@ -790,6 +831,8 @@ async function updateFlow() {
 
 async function createFlow() {
   if (!ownerRepo) fail('не разобрал origin: ' + remote)
+  // Автоснимки до гейтов: только на чистом дереве (чужие правки не коммитим).
+  syncSnapshotsBeforePr()
   // Снимок грязного дерева — ДО пересборки индекса: иначе active.md, который gh-pr
   // сам переписывает, делает дерево «грязным» и гейт краснел бы всегда.
   const treeDirty = git('status', '--porcelain', '--untracked-files=no').trim()

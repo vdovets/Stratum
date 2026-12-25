@@ -30,6 +30,7 @@
 | ST-22 `school` | ✅ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ | стек 22, HTTPS 401 (Access List 1), 2026-12-16 |
 | ST-23 `x-ui` | ✅ | ➖ | ➖ | ➖ | ➖ | ✅ | ➖ | стек 24, панель 2053 loopback, Xray 8443/REALITY, inbound id 1 (4 UUID), 17.12; с ноутбука/телефона ждёт владельца |
 | ST-24 `xrdp` | ✅ | ➖ | ➖ | ➖ | ➖ | ✅ | ➖ | хост-сервис; active/enabled, только 127.0.0.1:3389, ufw 3389 нет, 17.12 |
+| ST-25 `ingress` | ✅ | ➖ | ➖ | ➖ | ➖ | ✅ | ➖ | стек ingress; приёмник событий, 25.12 заведён по P-04 |
 
 ## Домены
 
@@ -67,9 +68,9 @@
 | DM-31 `ai.stratum.is` | ✅ | ➖ | ➖ | ✅ | ✅ | NPM 20, серт 19, HTTPS 200 |
 | DM-32 `spiral.stratum.is` | ✅ | ➖ | ➖ | ✅ | ✅ | NPM 22, серт 20, HTTPS 200 |
 | DM-33 `bot.spiral.stratum.is` | ✅ | ➖ | ➖ | ➖ | ⏳ | запись `bot.spiral` есть; маршрут и серт позже |
-| DM-34 `hooks.offlinenet.io` | ✅ | ➖ | ➖ | ➖ | ⏳ | A→`82.23.177.216` TTL 3600 (12.12); NPM и серт — после деплоя приёмника |
+| DM-34 `hooks.offlinenet.io` | ✅ | ➖ | ➖ | ➖ | ✅ | NPM-маршрут и серт npm-22 (25.12); приёмник `ingress` (ST-25) |
 | DM-35 `ai-school.offlinenet.io` | ✅ | ➖ | ➖ | ✅ | ✅ | A→`82.23.177.216` (16.12); NPM 24, серт 23, Access List 1, HTTPS 401 |
-| DM-36 `vpn.offlinenet.io` | ✅ | ➖ | ➖ | ➖ | ✅ | A→`82.23.177.216` (16.12, DNS готов); NPM/серта нет; Xray/3x-ui на 8443, панель loopback |
+| DM-36 `vpn.offlinenet.io` | ✅ | ➖ | ➖ | ➖ | ✅ | ⏸ waived владельцем 25.12: A→`82.23.177.216`; NPM/серта нет; Xray/3x-ui на 8443, панель loopback |
 | DM-37 `desktop.offlinenet.io` | ✅ | ➖ | ➖ | ➖ | ✅ | A→`82.23.177.216` (16.12); NPM/серта нет; Guacamole не разворачивается до замера |
 
 ## Сертификаты
@@ -94,6 +95,8 @@
 | CR-16 `npm-18` | ✅ | ✅ | plane · до 2027-03-08 |
 | CR-17 `npm-19` | ✅ | ✅ | четыре имени | выпущен 09.12, до 2027-03-09 |
 | CR-18 `npm-20` | ✅ | ✅ | spiral.stratum.is | выпущен 09.12, до 2027-03-09 |
+| CR-19 `npm-22` | ✅ | ✅ | hooks.offlinenet.io | NPM host 23 (ingress, ST-25), 25.12 |
+| CR-20 `npm-23` | ✅ | ✅ | ai-school.offlinenet.io | NPM host 24 (school, ST-22), 25.12 |
 
 Автопродление Let's Encrypt включено; Kuma предупреждает за 21 день.
 
@@ -130,9 +133,12 @@
 | DT-16 `plane_proxy_config` | ✅ | ✅ |  |
 | DT-17 `plane_proxy_data` | ✅ | ✅ |  |
 | DT-18 MinIO стека `plane` | ➖ | ✅ | имя задаёт Docker; том держит вложения и используется контейнером |
+| DT-19 `ollama_ollama-models` | ✅ | ✅ | модели Ollama (ST-21), 25.12 по P-04 |
 | NW-01 `proxy_net` | ✅ | ✅ | |
 | NW-02 `btc_btc_internal` | ✅ | ✅ |
 | NW-03 `plane_default` | ✅ | ✅ | сеть стека `plane` и приёмника `plane-hook` | |
+| NW-04 `ollama_default` | ✅ | ✅ | сеть стека `ollama` (ST-21), 25.12 |
+| NW-05 `x-ui_xui_net` | ✅ | ✅ | сеть стека `x-ui` (ST-23), 25.12 |
 
 ## Бот
 
