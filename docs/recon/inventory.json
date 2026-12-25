@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T07:47:06.201Z",
-  "commit": "95d16658",
+  "generatedAt": "2026-12-25T07:55:26.114Z",
+  "commit": "8583769a",
   "totals": {
-    "files": 2905,
-    "bytes": 26538619,
+    "files": 2906,
+    "bytes": 26540786,
     "byType": {
-      "docs": 1380,
+      "docs": 1381,
       "other": 37,
       "config": 320,
       "code": 603,
@@ -16,10 +16,10 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10021536,
+      "docs": 10023070,
       "other": 227610,
-      "config": 935981,
-      "code": 6872571,
+      "config": 936225,
+      "code": 6872960,
       "tests": 1997190,
       "assets": 5820420,
       "data": 177676,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "1bf86c2f7c342e3f0637ec08f0e5c7b2bac1b92f42a5dacb249e7b72968f0e9e"
+    "hash": "67b41cee4e9b2893ee6b9381d8172c775a48aeb859d7446c642d1d0a3ad51615"
   },
   "modules": [
     {
@@ -3527,8 +3527,8 @@
     {
       "path": "docs/portal/releases.json",
       "type": "config",
-      "bytes": 29952,
-      "sha256": "0bb512563c198764af39bb9b19716f2e2f6aeb2e34b57ea943d0d9ea363e8c5d"
+      "bytes": 30196,
+      "sha256": "d17fad8b59fa4645940ac7d9a16632eebdcd4dedc2fa31567ba77cfee742045f"
     },
     {
       "path": "docs/portal/rules.md",
@@ -3954,7 +3954,7 @@
       "path": "docs/recon/loop/state.json",
       "type": "config",
       "bytes": 4416,
-      "sha256": "890f7acf658df813b5346689d92161830c9af509a2a95891a5f43281f014e110"
+      "sha256": "872c614be28184cfa4e71746249eb0389de544fcbf427fdcd0949b539301ebfe"
     },
     {
       "path": "docs/recon/matrix.md",
@@ -7285,6 +7285,12 @@
       "type": "docs",
       "bytes": 4055,
       "sha256": "442ab3f26b4ba44d2142250e3cf2755d59452d284740e7743d434ce853884bf2"
+    },
+    {
+      "path": "docs/sessions/2026-12-25-portal-pulse.md",
+      "type": "docs",
+      "bytes": 1534,
+      "sha256": "e15449fb5e15f5a326dba76db2ddf7fd85d92ec2f421b75b8d595fd525713beb"
     },
     {
       "path": "docs/sessions/active.md",
@@ -17165,8 +17171,8 @@
     {
       "path": "scripts/portal-pulse.mjs",
       "type": "code",
-      "bytes": 12288,
-      "sha256": "faf1ddfc8495cb0bce16e4cff08edebd8c23f7662fcd9e9b02ae76fbf325ae6b"
+      "bytes": 12677,
+      "sha256": "baabb99c48866e242a04e0840048d3a1c000578b807f6718b68d6e41151e4d00"
     },
     {
       "path": "scripts/portal-pulse.test.mjs",

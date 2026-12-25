@@ -178,6 +178,10 @@ async function main() {
       'Простыми словами: пульс портала снят автоматически, замечания записаны.',
       'Без ИИ: проверки, коммит и PR — скриптом.',
     ].join('\n') + '\n')
+    // Снимки, зависящие от новой карточки/тега: без них CI red (inventory/releases).
+    run(process.execPath, [join(wt, 'scripts', 'sessions-index.mjs')], { cwd: wt })
+    run(process.execPath, [join(wt, 'scripts', 'releases.mjs'), '--write'], { cwd: wt })
+    run(process.execPath, [join(wt, 'scripts', 'inventory.mjs'), '--write'], { cwd: wt })
     // коммит state и PR (если состояние изменилось)
     run('git', ['-c', 'user.name=dsh-agent', '-c', 'user.email=agent@stratum.local', 'add', STATE, cardRel], { cwd: wt })
     const diff = run('git', ['diff', '--cached', '--quiet'], { cwd: wt })
