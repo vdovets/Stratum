@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T22:32:55.146Z",
-  "commit": "a8860b5a9e4d",
+  "generatedAt": "2026-12-25T22:35:46.467Z",
+  "commit": "61529204efef",
   "totals": {
-    "files": 2936,
-    "bytes": 26682035,
+    "files": 2937,
+    "bytes": 26683491,
     "byType": {
       "docs": 1403,
-      "other": 37,
+      "other": 38,
       "config": 324,
       "code": 605,
       "tests": 356,
@@ -17,8 +17,8 @@
     },
     "typeBytes": {
       "docs": 10128003,
-      "other": 227610,
-      "config": 947058,
+      "other": 228992,
+      "config": 947132,
       "code": 6890788,
       "tests": 2004478,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "97eb4625c6debae7081336a89dce1998836855a9aacee88e0344e69bed2b97d6"
+    "hash": "9da4abc96eba58d2b6c6424274885418a4be712b0c73cff5b431b6f49462c74d"
   },
   "modules": [
     {
@@ -10413,10 +10413,16 @@
       "sha256": "fe324664464b845b02cd8d18b0f22fa1939d443f0f7a02a6288cd95ac8f8ff2d"
     },
     {
+      "path": "infra/plane/Caddyfile",
+      "type": "other",
+      "bytes": 1382,
+      "sha256": "38d94012bf910f86c225a2fce8dbd1534167b11b1b1f4e755977199bbe01eec7"
+    },
+    {
       "path": "infra/plane/docker-compose.yml",
       "type": "config",
-      "bytes": 7366,
-      "sha256": "0a2af6da08ac3f16f48eb945395bee38c713d166b34b72a0a2863eb3be055e4a"
+      "bytes": 7440,
+      "sha256": "80962b6598ccd0e73d9642de4f7e9194b243b0116f4dc4802c43813ea1e0d6fc"
     },
     {
       "path": "infra/plane/engine/install.sh",
