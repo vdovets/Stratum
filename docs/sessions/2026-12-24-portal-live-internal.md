@@ -2,9 +2,9 @@
 topic: portal-live-check: внутренняя проверка страниц в обход Access List (5xx за авторизацией)
 branch: fix/portal-live-internal-120
 worktree: .worktrees/portal-live-internal-120
-pr: —
-status: в работе
-state: active
+pr: #1287
+status: влито
+state: archived
 last-touched: 2026-12-24
 date: 2026-12-24
 guards: логик 5, навигатор 5, методист 3
@@ -29,7 +29,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `node --test scripts/portal-live-check.test.mjs scripts/deploy-portal-live.test.mjs` — 4/4; живой `node scripts/portal-live-check.mjs --internal` — код 0 (внешние 401, internal 200×3).
 ## Публикация
-нет
+cf21f447
 ## Дифф
 scripts/portal-live-check.mjs; scripts/portal-live-check.test.mjs; scripts/deploy-tgbridge.sh; scripts/deploy-portal-live.test.mjs; карточка; снимки.
 ## Долги

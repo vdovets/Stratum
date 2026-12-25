@@ -5319,6 +5319,7 @@ window.__ModuleLoader__.load({
 		/** 页签 id（导出供测试断言）。 */
 		const TAB_HEALTH = "dms-tab-health";
 		const TAB_DISPATCH = "dms-tab-dispatch";
+		const TAB_DEBTS = "dms-tab-debts";
 		const TAB_MANAGE = "dms-tab-manage";
 		const TAB_CLEANUP = "dms-tab-cleanup";
 		/**
@@ -5549,6 +5550,65 @@ window.__ModuleLoader__.load({
 				Array.isArray(data.errors) && data.errors.length ? e("p", { key: "errs", className: "sdq_error" }, data.errors.join("; ")) : null
 			]);
 		}
+		function DispatcherDebts() {
+			const e = (0, react.createElement);
+			const [data, setData] = (0, react.useState)(null);
+			const [error, setError] = (0, react.useState)("");
+			const [loading, setLoading] = (0, react.useState)(false);
+			const [updatedAt, setUpdatedAt] = (0, react.useState)("");
+			const load = async (refresh) => {
+				setLoading(true);
+				try {
+					const res = await fetch(DISPATCHER_QUEUE_API + (refresh === true ? "?refresh=1" : ""), {
+						credentials: "same-origin",
+						headers: { accept: "application/json" }
+					});
+					const payload = await res.json().catch(() => null);
+					if (!res.ok || !payload || payload.ok === false && !payload.quotas) throw new Error(payload && (payload.message || payload.error) ? String(payload.message || payload.error) : "хост ответил " + res.status);
+					setData(payload);
+					setUpdatedAt((/* @__PURE__ */ new Date()).toISOString());
+					setError("");
+				} catch (err) {
+					setError(String(err && err.message ? err.message : err));
+				} finally {
+					setLoading(false);
+				}
+			};
+			(0, react.useEffect)(() => {
+				sdqInjectCss();
+				void load(false);
+				const timer = setInterval(() => { void load(false); }, 6e4);
+				return () => clearInterval(timer);
+			}, []);
+			if (!data) return e("div", { className: "sdq_root", "data-spiral-dispatcher-debts": true }, [
+				e("div", { key: "head", className: "sdq_head" }, [
+					e("h3", { key: "title", className: "sdq_title" }, "Диспетчерская: долги простыми словами"),
+					e("button", { key: "refresh", type: "button", className: "sdq_btn", onClick: () => { void load(true); }, disabled: loading }, loading ? "Считаю…" : "Обновить")
+				]),
+				error ? e("p", { key: "error", className: "sdq_error", role: "alert" }, "Долги: " + error) : e("p", { key: "load", className: "sdq_muted" }, "Читаю очередь долгов…")
+			]);
+			const ledger = data.ledger || { present: false, open: 0, items: [], source: "inbox/duty/ledger.md" };
+			const items = Array.isArray(ledger.items) ? ledger.items : [];
+			const list = items.length ? e("ul", { className: "sdq_list" }, items.map((item) => e("li", { key: "debt-" + item.line, className: "sdq_card", "data-spiral-dispatcher-debt": item.line }, [
+				e("div", { key: "t", className: "sdq_row" }, [
+					e("b", { key: "b" }, (item.priority || "без приоритета") + " · " + (item.date || "без даты") + " · строка " + item.line),
+					e("span", { key: "m", className: "sdq_muted" }, item.importance || "")
+				]),
+				e("div", { key: "what", className: "sdq_meta" }, "Что это: " + (item.what || item.text || "")),
+				e("div", { key: "details", className: "sdq_muted sdq_meta" }, "Подробности и что сделать: " + (item.details || "—")),
+				e("div", { key: "purpose", className: "sdq_muted sdq_meta" }, item.purpose || ("Источник: строка " + item.line + " в " + (ledger.source || "inbox/duty/ledger.md")))
+			]))) : e("p", { className: "sdq_muted" }, "Открытых долгов нет.");
+			return e("div", { className: "sdq_root", "data-spiral-dispatcher-debts": true }, [
+				e("div", { key: "head", className: "sdq_head" }, [
+					e("h3", { key: "title", className: "sdq_title" }, "Диспетчерская: долги простыми словами"),
+					e("button", { key: "refresh", type: "button", className: "sdq_btn", onClick: () => { void load(true); }, disabled: loading }, loading ? "Считаю…" : "Обновить")
+				]),
+				error ? e("p", { key: "error", className: "sdq_error", role: "alert" }, "Долги: " + error) : null,
+				e("p", { key: "meta", className: "sdq_muted" }, "Открытых долгов: " + (ledger.open ?? items.length) + (ledger.present ? "" : " (файл ledger не найден)") + " · источник: " + (ledger.source || "inbox/duty/ledger.md") + " · 0 токенов ИИ"),
+				e("div", { key: "list" }, [list]),
+				e("p", { key: "snap", className: "sdq_muted" }, "Снимок " + sdqTime(data.generatedAt) + " · обновлено " + sdqTime(updatedAt))
+			]);
+		}
 		/** 会话管理对话框 / 整页。 */
 		function StewardPanel({ t, healthCheck, historyFiles = true, openSession, onClose, variant = "dialog", services, columns }) {
 			const [tab, setTab] = (0, react.useState)("dispatch");
@@ -5591,6 +5651,16 @@ window.__ModuleLoader__.load({
 				}
 			}, "Очередь"));
 			tabs.push((0, react.createElement)("button", {
+				key: TAB_DEBTS,
+				id: TAB_DEBTS,
+				type: "button",
+				className: `dms_tab${tab === "debts" ? " dms_tabActive" : ""}`,
+				"aria-selected": tab === "debts",
+				onClick: () => {
+					setTab("debts");
+				}
+			}, "Долги"));
+			tabs.push((0, react.createElement)("button", {
 				key: TAB_MANAGE,
 				id: TAB_MANAGE,
 				type: "button",
@@ -5623,7 +5693,7 @@ window.__ModuleLoader__.load({
 			const body = tab === "dispatch" ? (0, react.createElement)(DispatcherQueue, {
 				openSession,
 				deferOpen: variant === "page"
-			}) : tab === "manage" ? (0, react.createElement)("div", { style: {
+			}) : tab === "debts" ? (0, react.createElement)(DispatcherDebts, {}) : tab === "manage" ? (0, react.createElement)("div", { style: {
 				display: "flex",
 				flexDirection: "column",
 				flex: "1 1 auto",
@@ -6939,6 +7009,7 @@ window.__ModuleLoader__.load({
 		exports.STEWARD_ENTRY_ID = STEWARD_ENTRY_ID;
 		exports.STEWARD_SETTINGS_NAMESPACE = STEWARD_SETTINGS_NAMESPACE;
 		exports.StewardEntry = StewardEntry;
+		exports.TAB_DEBTS = TAB_DEBTS;
 		exports.TAB_HEALTH = TAB_HEALTH;
 		exports.apply = apply;
 		exports.hasPanelToolSeat = hasPanelToolSeat;
