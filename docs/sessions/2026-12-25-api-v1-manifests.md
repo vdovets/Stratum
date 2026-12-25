@@ -26,7 +26,7 @@ guards: pending
 - `docs/portal/plugins.md`, `docs/dsh-plugins.md` — каталог 14/22/12 и статус «в PR, live не перезапускался».
 ## Проверки
 - `node --test scripts/api-manifest-versions.test.mjs infra/spiral-home/test/api-v1.test.mjs` — 5/5.
-- Тесты: 9/9 (`api-manifest-versions`, `api-v1`, `verify-stratum-live.test`); Spiral Home 132/132; плагины 33/33; `check-secrets`, `knowledge-map --check`, `check-session-card --all`, `docs-structure`, `maps-sync`, `admin-scripts-catalog` — ок; `portal-sync --check`, `inventory --check`, `pr-ready --scope=own` — после коммита (финальная проверка перед PR).
+- Тесты: 9/9 (`api-manifest-versions`, `api-v1`, `verify-stratum-live.test`); Spiral Home 132/132; плагины 33/33; `check-secrets`, `knowledge-map --check`, `check-session-card --all`, `docs-structure`, `maps-sync`, `admin-scripts-catalog`, `portal-sync --check` — чисто; `inventory --check` и `pr-ready --scope=own` — после финального обновления снимка и коммита.
 ## Сомнения
 - Нужен рестарт DSH для регистрации новых proxy-маршрутов Spiral Home: без «да» live остаётся 7 плагинов / 15 путей; до рестарта `verify-stratum-live` увидит расхождение expected 22 / live 15.
 ## Публикация
