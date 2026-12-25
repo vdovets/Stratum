@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T08:03:44.649Z",
-  "commit": "4b4248a4",
+  "generatedAt": "2026-12-25T08:06:00.393Z",
+  "commit": "e1b9e3e3",
   "totals": {
-    "files": 2910,
-    "bytes": 26559929,
+    "files": 2911,
+    "bytes": 26562332,
     "byType": {
-      "docs": 1385,
+      "docs": 1386,
       "other": 37,
       "config": 320,
       "code": 603,
@@ -16,7 +16,7 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10035832,
+      "docs": 10038235,
       "other": 227610,
       "config": 940212,
       "code": 6874483,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "f5bb18097319d5ae58bff7fa54627badfb3e0d0df603296bb24180c071d99929"
+    "hash": "b6e9b631fcc2dbf5e4ffa3da55dc5f9bac2a49c84e3fff111be36129dd38bfaa"
   },
   "modules": [
     {
@@ -7279,6 +7279,12 @@
       "type": "docs",
       "bytes": 3572,
       "sha256": "eb1f6728ffc41a4947746250ed53a8e538da59cff3a2ece532a75144b85b9fca"
+    },
+    {
+      "path": "docs/sessions/2026-12-25-inventory-base-analytics.md",
+      "type": "docs",
+      "bytes": 2403,
+      "sha256": "ce67c88ec182c8c28f2003c232b3a7ce9fa38b97208b54998baa96cda5a33d77"
     },
     {
       "path": "docs/sessions/2026-12-25-inventory-base.md",
