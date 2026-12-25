@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T21:33:44.723Z",
-  "commit": "71521189d260",
+  "generatedAt": "2026-12-25T21:37:06.037Z",
+  "commit": "3b2a312b0439",
   "totals": {
     "files": 2933,
-    "bytes": 26669965,
+    "bytes": 26670452,
     "byType": {
       "docs": 1400,
       "other": 37,
@@ -16,7 +16,7 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10117142,
+      "docs": 10117629,
       "other": 227610,
       "config": 945849,
       "code": 6890788,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "82307117419c7f17afe261db2305598ee980f7124e182fa279376755b6490bed"
+    "hash": "3c3be59af9fc09f3806573ffab1113afaa4cebea97b29166af639ce21033d6f3"
   },
   "modules": [
     {
@@ -761,8 +761,8 @@
     {
       "path": "docs/agents-details.md",
       "type": "docs",
-      "bytes": 85606,
-      "sha256": "1c380061e5f6aeb42692830336d72f135e53c1055fb6a4cdef3d73fac520aaf9"
+      "bytes": 85974,
+      "sha256": "8f4ed76fdf04b0b46cdaaa7f973cb25960de026450cd1d39977632362b13c2a6"
     },
     {
       "path": "docs/agents-diet-rules.md",
@@ -929,8 +929,8 @@
     {
       "path": "docs/control-and-safety.md",
       "type": "docs",
-      "bytes": 84641,
-      "sha256": "86914e62664bd6b44c175f95e19f2046f2131b2fedd42adb3af4be2d22e18b10"
+      "bytes": 84730,
+      "sha256": "98d2990efeedb8d55e126043fc0e0cc6c713a86bd95bdd542c55fbdab37572e9"
     },
     {
       "path": "docs/core-language.md",
@@ -7373,8 +7373,8 @@
     {
       "path": "docs/sessions/2026-12-26-dispatcher-close.md",
       "type": "docs",
-      "bytes": 3379,
-      "sha256": "5fc735aab5f0f122ece087863c45d0928af0497fbaa99fc29c8588a124f94939"
+      "bytes": 3407,
+      "sha256": "33dd4b360e77c9a754c6a1b6708988b6bf6833d83bdc2d5d3ee5d7d04cbd4b25"
     },
     {
       "path": "docs/sessions/2026-12-26-journal-release-00.md",
@@ -7385,8 +7385,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2033,
-      "sha256": "5d6ef3bd7165e6deaaa84fc74db7d5041cd304b790800e57e7d15f24c5a4bccf"
+      "bytes": 2035,
+      "sha256": "2eddd0432a2f3bb70f3411f027e1731b2ca5be6e29e9e18125484b550621713c"
     },
     {
       "path": "docs/share-sheet-ios.md",

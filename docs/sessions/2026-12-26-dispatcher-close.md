@@ -1,8 +1,8 @@
 ---
 topic: Диспетчерская — закрыть 26 незакрытых сессий и долги
-branch: docs/dispatcher-debts-26
-branches: [docs/dispatcher-close-26]
-worktree: .worktrees/dispatcher-debts-26
+branch: docs/dispatcher-debts2-26
+branches: [docs/dispatcher-close-26, docs/dispatcher-debts-26]
+worktree: .worktrees/dispatcher-debts2-26
 pr: —
 status: в работе
 state: active
