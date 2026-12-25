@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T22:15:14.340Z",
-  "commit": "e89d519bd002",
+  "generatedAt": "2026-12-25T22:18:46.757Z",
+  "commit": "6e168e5e9427",
   "totals": {
-    "files": 2934,
-    "bytes": 26675851,
+    "files": 2935,
+    "bytes": 26678019,
     "byType": {
-      "docs": 1401,
+      "docs": 1402,
       "other": 37,
       "config": 324,
       "code": 605,
@@ -16,7 +16,7 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10122686,
+      "docs": 10124854,
       "other": 227610,
       "config": 946191,
       "code": 6890788,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "9d572705de122f24da12f131424e37ee83e3d1c2f0d89ef4fadb977cba543bd5"
+    "hash": "3e5eb7a55929b3bbc9a949b89ea62b1ff13fee31ca17e69cd7e06bb44ab2a14e"
   },
   "modules": [
     {
@@ -1115,8 +1115,8 @@
     {
       "path": "docs/decisions/2026-12-18-c4-updates.md",
       "type": "docs",
-      "bytes": 7784,
-      "sha256": "b0d2ef93b008a569548095227c233173c494f1d4ee77d37964faa8811f8b02fb"
+      "bytes": 8243,
+      "sha256": "d56988ff1bd1b2bdc066df6f731ba1af85ffca3b77f8d0808901ee57ff5b2c7a"
     },
     {
       "path": "docs/decisions/2026-12-18-c5-agent.md",
@@ -2407,6 +2407,12 @@
       "type": "docs",
       "bytes": 3343,
       "sha256": "5a471e5816b1f9b90f11b42f2087ea6c1bbc536181c67f7f3b88aa46861c9177"
+    },
+    {
+      "path": "docs/history/2026-12-26-r28-ollama-digest-pin.md",
+      "type": "docs",
+      "bytes": 1709,
+      "sha256": "a7a937ff2254ce710caff1ac1baab72ecd79660687d1dbef1bd78d6fee0b5975"
     },
     {
       "path": "docs/history/2026-12-26-spiral-notes-and-bot-1.33.7.md",
