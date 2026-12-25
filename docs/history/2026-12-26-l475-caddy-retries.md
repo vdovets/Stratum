@@ -1,0 +1,8 @@
+# L475: Caddy lb_try_duration для Plane — 2026-12-26
+
+- Что: в окно L475 (владелец разрешил окна R-28/DNS по одному с бэкапом и откатом) добавлен `infra/plane/Caddyfile` — те же маршруты, что в образе `makeplane/plane-proxy`, плюс `lb_try_duration 5s` / `lb_try_interval 250ms` во всех `reverse_proxy`; compose монтирует его read-only в `/etc/caddy/Caddyfile`. PR [#1322](https://github.com/vdovets/Stratum/pull/1322), merge `655c85b7`.
+- Проверка до деплоя: `docker run --rm --entrypoint caddy ... validate --config /etc/caddy/Caddyfile --adapter caddyfile` с реальным окружением → `Valid configuration`; старый compose сохранён: `inbox/backups/20261226-plane-caddy-try/compose.yml` (экспорт Portainer, env-names).
+- Деплой: `node scripts/portainer-stack.mjs deploy plane infra/plane/docker-compose.yml` → стек обновлён (id 17); `plane-proxy-1` running, restarts 0, mounts `/config /data /etc/caddy/Caddyfile`; `https://plane.offlinenet.io/` → 200; остальные контейнеры Plane remain running/healthy.
+- `health_uri` не добавлялся: на каждом маршруте один upstream, активная health-проверка могла бы вернуть 503 при временной недоступности; `lb_try` покрывает короткий рестарт бэкенда. Это осознанный остаток рекомендации L475.
+- Откат: вернуть compose без bind-монтирования `Caddyfile` (из бэкапа или `git show 655c85b7^:infra/plane/docker-compose.yml`) и переразвернуть стек; либо удалить монтирование и `infra/plane/Caddyfile` отдельным PR.
+- Остаток L475 (строка ledger 475): Node/Go retries, синтетический мониторинг 502 и периодический drift-аудит, жёсткий gateway IP/ufw/DOCKER-USER; повтор pwm3 e2e — строка 449 закрыта.
