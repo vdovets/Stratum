@@ -1,0 +1,23 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Stratum ai-proxy read-only slice",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/state": {
+      "get": {
+        "operationId": "getAiProxyState",
+        "tags": [
+          "ai-proxy"
+        ],
+        "summary": "Read-only ai-proxy state (proxy to /api/stratum-ai-proxy/state)",
+        "responses": {
+          "200": {
+            "description": "State"
+          }
+        }
+      }
+    }
+  }
+}

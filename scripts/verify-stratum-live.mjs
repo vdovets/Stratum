@@ -21,6 +21,20 @@ export function expectedApiPaths(manifests) {
   return [...new Set(paths)].sort()
 }
 
+/** Живые пути read-only proxy-маршрутов (GET) из манифестов. */
+export function proxyApiPaths(manifests) {
+  const out = []
+  for (const m of manifests) {
+    if (!m || m.proxy !== true || typeof m.prefix !== 'string' || !Array.isArray(m.routes)) continue
+    for (const route of m.routes) {
+      const parts = String(route).trim().split(/\s+/)
+      if (parts.length !== 2 || parts[0] !== 'GET') continue
+      out.push({ name: String(m.name || ''), path: m.prefix.replace(/\/+$/, '') + '/' + parts[1].replace(/^\/+/, '') })
+    }
+  }
+  return out
+}
+
 /** Версия установленного live-плагина из DSH_HOME/plugins-live (DSH_HOME или /root/.dsh). */
 export function installedPluginVersion(dshHome, dir) {
   const file = path.join(dshHome, 'plugins-live', dir, 'package.json')
@@ -114,9 +128,9 @@ export async function verifyLive({ root = process.cwd(), base = (process.env.DSH
   const apiQueue = await get('/api/stratum/v1/dispatcher/queue')
   if (apiQueue.status !== 200 || apiQueue.json?.ok !== true || !Array.isArray(apiQueue.json?.works)) throw new Error('api v1 dispatcher queue bad: ' + apiQueue.status)
   const proxyManifests = manifests.filter((m) => m && m.proxy === true && typeof m.prefix === 'string')
-  for (const m of proxyManifests) {
-    const res = await rawGet(m.prefix.replace(/\/+$/, '') + '/state')
-    if (res.status !== 200 || res.json?.ok !== true) throw new Error('api v1 proxy ' + m.name + ' bad: ' + res.status)
+  for (const { name, path: proxyPath } of proxyApiPaths(manifests)) {
+    const res = await rawGet(proxyPath)
+    if (res.status !== 200 || res.json?.ok !== true) throw new Error('api v1 proxy ' + name + ' bad: ' + res.status)
   }
   log('verify ok', JSON.stringify({ spiral: spiral.version, plugin: plugin.version, state: st.json.version, nav: Object.keys(en.json.strings.nav).length, enSubtitle: en.json.strings.labels.subtitle, dispatcherWorks: dp.json.works.length, ledgerOpen: dp.json.ledger.open, ledgerItems: dp.json.ledger.items.length, sessions: cat.json.items.length, oldStatus: old.status, apiPlugins: apiPlugins.json.count, apiPaths: Object.keys(apiOpen.json.paths).length, expectedPaths: expected.length, apiHealth: apiHealth.json.ok, apiProxies: proxyManifests.length }))
   return { spiral: spiral.version, plugin: plugin.version, apiPaths: expected }

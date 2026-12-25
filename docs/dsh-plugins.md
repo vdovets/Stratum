@@ -1033,6 +1033,12 @@ Discover и 282 официальных пакета. Наше измерение
 - 24.12: Stratum API v1 — `infra/dsh-session-folders/api/{manifest.json,openapi.json}` (read-only, `proxy:true`): `/api/stratum/v1/plugins` показывает `session-folders:0.1.1`, `GET /api/stratum/v1/session-folders/state` → `/api/stratum-folders/state`; live 24.12 после рестарта `20261224-session-folders-api` (guard ok 10:11:35Z, verify ok 10:12:21Z: apiPlugins 7, apiPaths 15=expectedPaths 15, apiProxies 5; прокси → 200 `ok:true`, version 1/storeVersion 1, folders 2).
 - 24.12, 0.1.2 live (PR #1255 merge b827dc12; установка 20261224-session-folders-012, бэкап 0.1.1; рестарт guard ok 15:56:13Z, verify ok 15:57:08Z): исправлен контракт версии в ответах `/api/stratum-folders/state` и `/api/stratum-folders/action` — `version` = версия плагина (`0.1.2`), `storeVersion` = версия хранилища (`1`); контракт-тест сверяет `VERSION`, `package.json`, `api/manifest.json` и `api/openapi.json`; живая проба: `/api/stratum/v1/plugins` → `session-folders:0.1.2`, `/api/stratum/v1/session-folders/state` → 200 `version:0.1.2`, `storeVersion:1`, folders 2. Урок: профиль подключает плагин симлинком на `/workspace/infra/dsh-session-folders`, поэтому без обновления main и рестарта остаётся старый код (первый рестарт показал 0.1.1).
 
+## 2026-12-25: Stratum API v1 — срезы ещё семи плагинов с GET-состоянием (в PR)
+
+- Добавлены `api/{manifest.json,openapi.json}` семи плагинам с read-only GET-маршрутом: `dsh-agent-diet`, `dsh-ai-proxy`, `dsh-no-ai-window`, `dsh-one-gate`, `dsh-spiral-guards` (`/facts`), `dsh-token-tweaks`, `dsh-vision-guard`; манифесты `readOnly:true`, `proxy:true`, версии совпадают с `package.json`, код плагинов не менялся.
+- Каталог Stratum API v1: 14 плагинов, OpenAPI 22 пути, 12 proxy-манифестов; `scripts/api-manifest-versions.test.mjs` требует ровно 14 манифестов и проверяет уникальность имени и prefix, версии и наличие каждого объявленного маршрута в OpenAPI.
+- Выкладка/рестарт DSH не выполнялись: live-каталог остаётся 7 плагинов / 15 путей, пока владелец не даст «да» на рестарт; после рестарта ожидается `apiPlugins 14, apiPaths 22, apiProxies 12`. `scripts/verify-stratum-live.mjs` берёт proxy-пути из `manifest.routes` (поддержан `GET /facts` у `spiral-guards`), тест `proxyApiPaths`.
+
 ## Готовятся в PR #814 (draft, не установлены)
 
 | Пакет | Версия | Что делает | Строка в профиле |

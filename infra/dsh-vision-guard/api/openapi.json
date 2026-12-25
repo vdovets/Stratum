@@ -1,0 +1,23 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Stratum vision-guard read-only slice",
+    "version": "0.1.3"
+  },
+  "paths": {
+    "/state": {
+      "get": {
+        "operationId": "getVisionGuardState",
+        "tags": [
+          "vision-guard"
+        ],
+        "summary": "Read-only vision-guard state (proxy to /api/stratum-vision-guard/state)",
+        "responses": {
+          "200": {
+            "description": "State"
+          }
+        }
+      }
+    }
+  }
+}

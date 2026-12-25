@@ -18,17 +18,27 @@ test('api/manifest.json и openapi.json совпадают с package.json св�
     .filter(entry => entry.isDirectory())
     .map(entry => entry.name)
     .filter(name => existsSync(join(INFRA, name, 'api', 'manifest.json')))
-  assert.ok(dirs.length >= 7, 'ожидаем минимум 7 api-манифестов')
+  assert.equal(dirs.length, 14, 'ожидаем 14 api-манифестов')
+  const names = new Set()
+  const prefixes = new Set()
   for (const name of dirs) {
     const pluginDir = join(INFRA, name)
     const manifest = readJson(join(pluginDir, 'api', 'manifest.json'))
     const pkg = readJson(join(pluginDir, 'package.json'))
     assert.equal(manifest.package, pkg.name, name + ': manifest.package')
     assert.equal(manifest.version, pkg.version, name + ': manifest.version')
+    assert.ok(String(manifest.prefix).startsWith('/api/stratum/v1/'), name + ': prefix')
+    assert.ok(!names.has(manifest.name), name + ': имя plugin в каталоге уникально')
+    names.add(manifest.name)
+    assert.ok(!prefixes.has(manifest.prefix), name + ': prefix уникален')
+    prefixes.add(manifest.prefix)
     const openapiPath = join(pluginDir, 'api', manifest.openapi || 'openapi.json')
-    if (existsSync(openapiPath)) {
-      const openapi = readJson(openapiPath)
-      assert.equal(openapi.info?.version, pkg.version, name + ': openapi info.version')
+    assert.ok(existsSync(openapiPath), name + ': нет файла openapi')
+    const openapi = readJson(openapiPath)
+    assert.equal(openapi.info?.version, pkg.version, name + ': openapi info.version')
+    for (const route of manifest.routes || []) {
+      const [method, routePath] = String(route).split(/\s+/)
+      assert.ok(openapi.paths?.[routePath]?.[String(method).toLowerCase()], name + ': openapi не описывает ' + route)
     }
   }
 })

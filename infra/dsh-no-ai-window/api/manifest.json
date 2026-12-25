@@ -1,0 +1,17 @@
+{
+  "name": "no-ai-window",
+  "package": "@stratum/no-ai-window",
+  "version": "0.2.2",
+  "prefix": "/api/stratum/v1/no-ai-window",
+  "upstream": "/api/stratum-no-ai",
+  "readOnly": true,
+  "proxy": true,
+  "permissions": [
+    "read"
+  ],
+  "openapi": "openapi.json",
+  "routes": [
+    "GET /state"
+  ],
+  "health": "/api/stratum/v1/health"
+}

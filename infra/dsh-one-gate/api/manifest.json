@@ -1,0 +1,17 @@
+{
+  "name": "one-gate",
+  "package": "@stratum/one-gate",
+  "version": "0.1.2",
+  "prefix": "/api/stratum/v1/one-gate",
+  "upstream": "/api/stratum-one-gate",
+  "readOnly": true,
+  "proxy": true,
+  "permissions": [
+    "read"
+  ],
+  "openapi": "openapi.json",
+  "routes": [
+    "GET /state"
+  ],
+  "health": "/api/stratum/v1/health"
+}
