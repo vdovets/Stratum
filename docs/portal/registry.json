@@ -48,6 +48,13 @@
       "checked": "2026-12-04"
     },
     {
+      "slug": "vscode.html",
+      "title": "VS Code",
+      "group": "DSH",
+      "source": "docs/portal/vscode.md",
+      "checked": "2026-12-22"
+    },
+    {
       "slug": "agent.html",
       "title": "агент",
       "group": "DSH",

@@ -1,34 +1,34 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T07:38:02.356Z",
-  "commit": "66ad14af",
+  "generatedAt": "2026-12-25T07:44:23.375Z",
+  "commit": "14ca06aa",
   "totals": {
-    "files": 2872,
-    "bytes": 26304763,
+    "files": 2903,
+    "bytes": 26524941,
     "byType": {
-      "docs": 1370,
+      "docs": 1378,
       "other": 37,
-      "config": 314,
-      "code": 592,
-      "tests": 353,
+      "config": 320,
+      "code": 603,
+      "tests": 354,
       "assets": 98,
       "data": 2,
-      "shell": 106
+      "shell": 111
     },
     "typeBytes": {
-      "docs": 9925828,
+      "docs": 10009668,
       "other": 227610,
-      "config": 921139,
-      "code": 6788471,
-      "tests": 1981133,
+      "config": 935098,
+      "code": 6871644,
+      "tests": 1997190,
       "assets": 5820420,
       "data": 177676,
-      "shell": 462486
+      "shell": 485635
     },
-    "modules": 41,
-    "codeModules": 32,
-    "pages": 69,
-    "entities": 391,
+    "modules": 42,
+    "codeModules": 33,
+    "pages": 70,
+    "entities": 393,
     "entityByType": {
       "ST": 23,
       "DM": 36,
@@ -38,14 +38,14 @@
       "DT": 17,
       "NW": 3,
       "BT": 8,
-      "PR": 76,
+      "PR": 77,
       "DC": 130,
       "EX": 12,
-      "PL": 41,
+      "PL": 42,
       "EN": 5,
       "RC": 10
     },
-    "hash": "3b0cc67d8198528952d9c88aec65e1abeea1b2d6560a887887148c75517334f6"
+    "hash": "49b30574e3434c7fced222a81f8666d3c9e83c91a9545c214cd7a5cd6944637f"
   },
   "modules": [
     {
@@ -539,6 +539,18 @@
       "bytes": 13995,
       "hash": "1b057809bafaf2330efd8d5e2cab2f5cf996eec25326531bda7e19bba0549a4b",
       "source": "package"
+    },
+    {
+      "id": "PL-42",
+      "name": "dsh-sessions",
+      "version": "0.1.8",
+      "path": "infra/vscode-dsh-sessions",
+      "description": "Persistent tree of DSH sessions (active/archive), DSH plugins and VS Code extensions with click-to-open.",
+      "status": "🕓 2026-12-22: пакет/установщик в ветке; после мержа — установка и проверка",
+      "files": 4,
+      "bytes": 61545,
+      "hash": "76169e042db718de90c1fad67c37c5fbd0a4763a6cf4778cfaf6fd707c9fcaf4",
+      "source": "package"
     }
   ],
   "files": [
@@ -731,8 +743,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 37169,
-      "sha256": "c625adf11f9032a6b4fd893ebe7197131576c4313ba4878b473da2d0ff140fd9"
+      "bytes": 38169,
+      "sha256": "9de92e4228eaff75b0e9ea476b2d0566fd288b7ea5842273159563b597fa400e"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -1463,8 +1475,8 @@
     {
       "path": "docs/finance-prices.json",
       "type": "config",
-      "bytes": 1588,
-      "sha256": "1bdbfe2ba2edf76354d028758caff4ce6dc44b29b9c5625f76d32444230437cf"
+      "bytes": 1586,
+      "sha256": "62555b7b1080762386396c274784bf83da212419e47b7efaa1a8c407e632f552"
     },
     {
       "path": "docs/github-rules.md",
@@ -2325,6 +2337,12 @@
       "sha256": "19e278dbadff09a8cb3576bf693cf3e9e5dceb58711a55056d89ea39a388dbd7"
     },
     {
+      "path": "docs/history/2026-12-22-vscode-link-workspace.md",
+      "type": "docs",
+      "bytes": 31735,
+      "sha256": "80266bf6994b43b0141aa0a5f89ee931a2acdf72e6462e661401dd42d727b20c"
+    },
+    {
       "path": "docs/history/2026-12-23-api-approval-web.md",
       "type": "docs",
       "bytes": 2895,
@@ -2349,6 +2367,12 @@
       "sha256": "6866807d7d6da33d40feb957b580fdf519cd646d77e93649216023e8e4d59a83"
     },
     {
+      "path": "docs/history/2026-12-23-ioainet-sshfs-remount.md",
+      "type": "docs",
+      "bytes": 3370,
+      "sha256": "0239b9c9b1c8d8cf373ff43f07dfc4205ae226d999233054d047b3024cf09b3f"
+    },
+    {
       "path": "docs/history/2026-12-24-folders-dispatcher.md",
       "type": "docs",
       "bytes": 5878,
@@ -2359,6 +2383,12 @@
       "type": "docs",
       "bytes": 2735,
       "sha256": "0e919a7c75960890b9edd8d9069a8a2ed55ac511b9ea79f0cb4c75e75f6b64af"
+    },
+    {
+      "path": "docs/history/2026-12-24-memory-vault.md",
+      "type": "docs",
+      "bytes": 2605,
+      "sha256": "ed26c6fadc0813b11bb4d14dc5043c2995d6b192dff11a7b8206138e375f3f08"
     },
     {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
@@ -2885,8 +2915,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 194135,
-      "sha256": "2556dae7cb12f00b067020c87559875515c39b80e5e6fd58095000b596f2b46d"
+      "bytes": 195202,
+      "sha256": "f67157576534d67df1f32df90b2cb0e6200dfc044a9007788b9369ccdfe47574"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -2977,6 +3007,12 @@
       "type": "docs",
       "bytes": 22676,
       "sha256": "e02542ec6ccbde54a2be78d25c07c513e428f1d90a11dfbf0ba69f90a03a0bfe"
+    },
+    {
+      "path": "docs/memory-vault.md",
+      "type": "docs",
+      "bytes": 5725,
+      "sha256": "3b8821adfccf49a37d94fa9b9824eefc23a6b69e1cd0f84ccb070360742d3b27"
     },
     {
       "path": "docs/models-by-task.json",
@@ -3161,8 +3197,8 @@
     {
       "path": "docs/portal-map.md",
       "type": "docs",
-      "bytes": 22917,
-      "sha256": "f968e0df5f58fe582a787db2beeb29e436e06009670f00848a490c8c19d29478"
+      "bytes": 23140,
+      "sha256": "f085e98fcf2fa02e60274826fc785ccaa8a0f13c32a5a4ddb31bec39931b90e1"
     },
     {
       "path": "docs/portal-pulse.md",
@@ -3215,8 +3251,8 @@
     {
       "path": "docs/portal/build.py",
       "type": "code",
-      "bytes": 119683,
-      "sha256": "1d2ec90f06ddce3b0af436569bb4de3fb50345b02a0fe1bae022b3abd75c037b"
+      "bytes": 120005,
+      "sha256": "255b5c61721bce00bb468af828ec70fbb1124d6bf5a4d9d1096cf3b652fba3c9"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -3233,8 +3269,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 61110,
-      "sha256": "a15b3f9078870a99f0f75d0547c0821e94d6cc1735fcbeb45e690e00d7d31cd7"
+      "bytes": 62884,
+      "sha256": "92de390823cecdf92b4246f7ea9e4522d9b07c8349878197498f1300622b192e"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -3479,8 +3515,8 @@
     {
       "path": "docs/portal/registry.json",
       "type": "config",
-      "bytes": 14068,
-      "sha256": "592039ba1da2150e496a9493905c3e166c8adc6968fba2d699b173b1766b5c3d"
+      "bytes": 14229,
+      "sha256": "3fda0dcda5478ebda06a3c4b9c44f92c9568243c9f2dc525572c8133e2c21ab9"
     },
     {
       "path": "docs/portal/releases_page.py",
@@ -3593,8 +3629,20 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 49493,
-      "sha256": "90872842f5f9fc0f62efeafca6a041484ad80a7eb38f7fc5fe1939fd064b9545"
+      "bytes": 50493,
+      "sha256": "2d8ef7b0dfe87d6949cefd0466e93b0decf0fb2ce4a9062e89d84254e4c5cf07"
+    },
+    {
+      "path": "docs/portal/vscode_page.py",
+      "type": "code",
+      "bytes": 1065,
+      "sha256": "9d26e52293589c1c4dc3b3c5b76bdda81ed630c801551a02ed98126436ecf151"
+    },
+    {
+      "path": "docs/portal/vscode.md",
+      "type": "docs",
+      "bytes": 19331,
+      "sha256": "daabe18e665feedd63621e9dfe4dd80d11b918ed94a39f10c3f1ff321e0be3e3"
     },
     {
       "path": "docs/preflight.md",
@@ -3911,8 +3959,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 54138,
-      "sha256": "3dd528aa902450e7598f3d8bc4dd919a33c89e881b50e433d60f55807287a228"
+      "bytes": 54606,
+      "sha256": "3f4587a558e898ddc82a366cdb9a8f63a9458d4e4a787df8f2e621e45bfdf6ab"
     },
     {
       "path": "docs/recon/notify.json",
@@ -3953,8 +4001,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 86550,
-      "sha256": "d65e3f3d4898e755f9c6fd6d74edb35819a6b3488cc8f8cf8d0bc13ca7ef5048"
+      "bytes": 87491,
+      "sha256": "d1cf690ce45853845275ade6b0b03d962c0169386546b0c41de6fc199113d7f7"
     },
     {
       "path": "docs/recon/run-report.md",
@@ -4211,8 +4259,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 121698,
-      "sha256": "c4b476ad86c1ab9c85e742f8620c1c6d53c39ce6748508d15bdd2b88fac58817"
+      "bytes": 124627,
+      "sha256": "2c207e0a19b2b9a7a706c237be8dfe6b8eec236d1c34d89e3240d5f8bcabdff0"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -7125,6 +7173,12 @@
       "sha256": "cfd59b8304b6464175eb47c2d3d9980592452c7a18531604f483de54bf41464b"
     },
     {
+      "path": "docs/sessions/2026-12-24-prodolzhenie-raboty-po-faylu-api.md",
+      "type": "docs",
+      "bytes": 3160,
+      "sha256": "0a99e1d6798200e5747ca730995839903caf8280f7a7f3ff0d5108c47793050e"
+    },
+    {
       "path": "docs/sessions/2026-12-24-recon-report.md",
       "type": "docs",
       "bytes": 3443,
@@ -7199,8 +7253,14 @@
     {
       "path": "docs/sessions/2026-12-25-foreign-crypto.md",
       "type": "docs",
-      "bytes": 3006,
-      "sha256": "79477df0f55aba40112d95bc757d5ba0dedb98f8f61a9ba623f790e4ac1f985f"
+      "bytes": 3007,
+      "sha256": "aeaf364f80a25da3b15d53ac908cce941a3da552483bb759f532db2cfdbf66af"
+    },
+    {
+      "path": "docs/sessions/2026-12-25-foreign-vscode.md",
+      "type": "docs",
+      "bytes": 3571,
+      "sha256": "d938fafd8e4c5b62081c5c09abc456f47b665cc7faabbd2371ccb4a99414b956"
     },
     {
       "path": "docs/sessions/2026-12-25-journal-release-00.md",
@@ -7217,8 +7277,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2235,
-      "sha256": "323cd38faabd510085021c1e7357c545180f892ee4fe59dfb9df5d38c6c5e676"
+      "bytes": 2249,
+      "sha256": "c03d9f510b949f184c22712b4404566da075ecdf57cf8645fe34f847b7553cd3"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -7885,6 +7945,12 @@
       "type": "docs",
       "bytes": 2057,
       "sha256": "37682fba93b29346cf2747f7a85b2dd872c642e5031225203f10265eb83a1c18"
+    },
+    {
+      "path": "infra/code/docker-compose.yml",
+      "type": "config",
+      "bytes": 4519,
+      "sha256": "b1c151411d19ef2211c87916a5618084b27ee91f817f4b5d0ea1e0a3682c8310"
     },
     {
       "path": "infra/command-dictionary/dictionary.json",
@@ -9945,6 +10011,18 @@
       "sha256": "948bd6ba2efe22d24c62081edef9d608c8799fc095944d6675abc83a5de6d574"
     },
     {
+      "path": "infra/ioainet-volume/install-remount-hook.sh",
+      "type": "shell",
+      "bytes": 1759,
+      "sha256": "b6e23ba37d62879a595bb4111e760f288069e4135e9f12204a395818f4fa71d9"
+    },
+    {
+      "path": "infra/ioainet-volume/ioainet-dsh-remount.sh",
+      "type": "shell",
+      "bytes": 2913,
+      "sha256": "da91bbe570ac71ad1287b9dade8bd084989e05f8be71ea3b24128fe1c09a5c89"
+    },
+    {
       "path": "infra/journal-tests/Dockerfile",
       "type": "other",
       "bytes": 340,
@@ -10129,6 +10207,18 @@
       "type": "tests",
       "bytes": 1898,
       "sha256": "d36328ada03a8e3b25d7a12fb4b09bb10f21657dcc996f87b861ed61d043b002"
+    },
+    {
+      "path": "infra/memory-vault/memory-vault-sync.service",
+      "type": "config",
+      "bytes": 261,
+      "sha256": "f1e8560b9cc60c9d9d81d090e6508ab1803105819dc785cdc35be042ecb11d52"
+    },
+    {
+      "path": "infra/memory-vault/memory-vault-sync.timer",
+      "type": "config",
+      "bytes": 172,
+      "sha256": "efa7119db684baaa0eee78362b7c7b1d5ef0e117cb6692b36906e85635bb888b"
     },
     {
       "path": "infra/ollama/apply-limits.sh",
@@ -11857,6 +11947,42 @@
       "type": "docs",
       "bytes": 1785,
       "sha256": "4b1c655e83e2039101e1931872579e5cdc13c64d5d854a5416fe7f392b2b3346"
+    },
+    {
+      "path": "infra/vscode-dsh-sessions/build-vsix.mjs",
+      "type": "code",
+      "bytes": 4395,
+      "sha256": "4c3defa7e3472b820265f7403300aa4c39b5cf4ea8f0ae82110c57f48cb871db"
+    },
+    {
+      "path": "infra/vscode-dsh-sessions/extension.js",
+      "type": "code",
+      "bytes": 45096,
+      "sha256": "9711dea60f64f615022f1b9fd8dae39e8d13ab4213405730245497dd724d3f0e"
+    },
+    {
+      "path": "infra/vscode-dsh-sessions/package.json",
+      "type": "config",
+      "bytes": 4199,
+      "sha256": "38542d0d118a828d3e71442abecb6a4cfa36036b23620f91cb4f9aa3241dc53a"
+    },
+    {
+      "path": "infra/vscode-dsh-sessions/README.md",
+      "type": "docs",
+      "bytes": 7855,
+      "sha256": "2bbc6ea6bd9c103bfc4927671a977d2b487221cff92aad86c049563ec0576f7b"
+    },
+    {
+      "path": "infra/vscode-token-sync/vscode-dsh-token-sync.service",
+      "type": "config",
+      "bytes": 963,
+      "sha256": "c4a0de6e8c378911d6313f4b26afe344c1dc831328debca310ffea24c09594da"
+    },
+    {
+      "path": "infra/vscode-token-sync/vscode-dsh-token-sync.timer",
+      "type": "config",
+      "bytes": 757,
+      "sha256": "877822581df2f2f6039d3f23f7ebe652043e2bb69ca5a4d97e52c9f6a57b256d"
     },
     {
       "path": "infra/x-ui/deploy.sh",
@@ -15801,6 +15927,12 @@
       "sha256": "e97e0a1a4100f53af6efd1517aa00130fa566ac58863a91f9f253ed65e79b5e2"
     },
     {
+      "path": "scripts/enable-ui-sidebar-browser.mjs",
+      "type": "code",
+      "bytes": 2670,
+      "sha256": "a97ec4eaae279aa35d4984466152ce8b5ca8bfe679b70751c351f97e3ca7fab3"
+    },
+    {
       "path": "scripts/entity-registry-check.mjs",
       "type": "code",
       "bytes": 3277,
@@ -16089,6 +16221,12 @@
       "sha256": "4d70090229a8f9f5a786e776bf012034961a71b24d2d7c6e2419ae4649a41590"
     },
     {
+      "path": "scripts/install-memory-vault-sync.sh",
+      "type": "shell",
+      "bytes": 5683,
+      "sha256": "f0d1ef976edf76fd99ca780c0595f9b2300407f89d67a7d8cf21407340e22b58"
+    },
+    {
       "path": "scripts/install-ocr.sh",
       "type": "shell",
       "bytes": 3357,
@@ -16135,6 +16273,18 @@
       "type": "shell",
       "bytes": 2801,
       "sha256": "27f2d378337ea2497b59471f892a232750ff20030bb51b42db43aefeb717b770"
+    },
+    {
+      "path": "scripts/install-vscode-dsh-sessions.mjs",
+      "type": "code",
+      "bytes": 2750,
+      "sha256": "36009bfcd74da14cc0992ad0fd0f58a64a664dc8cc82a45fb6170ac637072cf3"
+    },
+    {
+      "path": "scripts/install-vscode-token-sync.sh",
+      "type": "shell",
+      "bytes": 2962,
+      "sha256": "1195b38b8a3a9e058cd32e6163ac1661de2fbcdcfdeb59ed881ebaeee2f74bef"
     },
     {
       "path": "scripts/inventory.mjs",
@@ -16563,6 +16713,12 @@
       "sha256": "729f081e73ab40ea20ec56c50727d4f36927a35dd621caa40e1aebf1a1a3c279"
     },
     {
+      "path": "scripts/memory-vault-sync.sh",
+      "type": "shell",
+      "bytes": 9832,
+      "sha256": "ffc084e93d69251aa13479afc21856c989bfeb1caf05507671b11955a1f71431"
+    },
+    {
       "path": "scripts/memory.mjs",
       "type": "code",
       "bytes": 29782,
@@ -16699,6 +16855,36 @@
       "type": "tests",
       "bytes": 2585,
       "sha256": "f402ab67e842706531a10998974f3977218887ca7b000557e78bcd660540192e"
+    },
+    {
+      "path": "scripts/patch-harcochen-dynamic-start.mjs",
+      "type": "code",
+      "bytes": 3098,
+      "sha256": "30bc361963c99a5fadab84e7be4a96ac3cd4d72837b1c5a5f160bf6eb6e00f85"
+    },
+    {
+      "path": "scripts/patch-harcochen-health-timeout.mjs",
+      "type": "code",
+      "bytes": 3017,
+      "sha256": "1fea7649d6b7b0950d283f1e0d4e4195b65e6a7fb5f11551583033894cc5d556"
+    },
+    {
+      "path": "scripts/patch-harcochen-image-attachment.mjs",
+      "type": "code",
+      "bytes": 7038,
+      "sha256": "9cea8846a9bdb7185e1014c3254941b323a67211386f603ef5a3bf28dd0bb2be"
+    },
+    {
+      "path": "scripts/patch-harcochen-open-session.mjs",
+      "type": "code",
+      "bytes": 3305,
+      "sha256": "1bc6cfa4bd2d603ce3f693dfd4879d67ee61f5a2cc04d26c0fb18a1aa14d1743"
+    },
+    {
+      "path": "scripts/patch-harcochen-token-refresh.mjs",
+      "type": "code",
+      "bytes": 3551,
+      "sha256": "901e2f5b82226a311d12e0f0e953626ef1e9e4e081b9c58db771d60fd9ebe597"
     },
     {
       "path": "scripts/pdf-text.mjs",
@@ -16979,8 +17165,8 @@
     {
       "path": "scripts/portal-sync.mjs",
       "type": "code",
-      "bytes": 18152,
-      "sha256": "6f2b15f6084eebbca68b5af2b5955760e39e884fd37cfbf3a1c2d55e4fd3ce9b"
+      "bytes": 18273,
+      "sha256": "e738f3172d6c7d4b6d08dbfa4a38607e9ff86b976a82165860d1d327baf74fcf"
     },
     {
       "path": "scripts/portal-sync.test.mjs",
@@ -17727,6 +17913,12 @@
       "sha256": "36a6f30ccaffe6c3569863ed57f3c99a0b6eee2ae3237cf55e7bdd5d84bb1130"
     },
     {
+      "path": "scripts/vscode-dsh-token-sync.mjs",
+      "type": "code",
+      "bytes": 6745,
+      "sha256": "0ac021a662a015d2f3019370f563ce0b908d3267ea38984181c51c7511f18de3"
+    },
+    {
       "path": "scripts/web-text.mjs",
       "type": "code",
       "bytes": 5164,
@@ -17761,6 +17953,12 @@
       "type": "tests",
       "bytes": 7650,
       "sha256": "61b761c6776695d091bf92021ebb7303891e9eed4708fdd8a4c5a34822f2af27"
+    },
+    {
+      "path": "test/dsh-sessions.vsix",
+      "type": "tests",
+      "bytes": 16057,
+      "sha256": "9b547b2a3d3ec07edec92ce4bf9f5b094399208d06a6364663ca3687035b0bab"
     },
     {
       "path": "test/session-watchdog.test.mjs",

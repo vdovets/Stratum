@@ -59,7 +59,7 @@ export const AREAS = [
       'infra/dsh-spiral-dispatcher/', 'infra/spiral-home/', 'infra/spiral-adapter/', 'infra/spiral-notes/', 'infra/spiral-bookmarks/', 'infra/spiral-finance/',
       'infra/dsh-stratum-mcp/', 'infra/dsh-tags/', 'infra/ingress/', 'infra/pwa/',
       'infra/questions-plugin/', 'infra/search/', 'infra/search-mcp/', 'infra/stratum-mcp/',
-      'infra/stt/',
+      'infra/stt/', 'infra/vscode-dsh-sessions/', 'infra/vscode-token-sync/', 'infra/code/', 'infra/ioainet-volume/', 'infra/memory-vault/',
     ],
     pages: ['docs/portal/plugins.md', 'docs/portal/mcp.md', 'docs/portal/second-opinion.md',
       'docs/portal/perplexity.md', 'docs/portal/tools.md'],

@@ -1,5 +1,17 @@
 # Журнал изменений портала
 
+## 1.48.2 — 2026-12-22
+
+Страница `/vscode.html`: зафиксирована transient-ошибка `invalid JSON` после ответа (HarcoChen `refreshDynamicPlugins` повторно вызывал `runtime.start()`, health-check падал) и патч `patch-harcochen-dynamic-start.mjs` — при running Runtime `start()` пропускается. Также в логах остаётся отдельный долг: `schedule/list` DSH 0.2.2 имеет новый формат (`{items, rrule}`), HarcoChen 0.12.0 ждёт старый массив.
+
+## 1.48.1 — 2026-12-22
+
+Страница `/vscode.html` уточнена по логам 401 и новому источнику сессий: DSH restart 17:31 UTC, токен 17:32 UTC, старый токен HarcoChen → 401; companion 0.1.8 читает `session/list` + `workspace/follow` (`sessionIds`/`archivedSessionIds`) и показывает active 17 / archive 210, скрывая 965 сессий вне registry. Добавлен патч `patch-harcochen-token-refresh.mjs` (авто-переподключение при смене токена); патч archived-ids откатан. См. `infra/vscode-dsh-sessions/README.md`.
+
+## 1.48.0 — 2026-12-22
+
+Новая страница `/vscode.html`: VS Code в Stratum — code-server + DSH, три боковых дерева (`DSH Sessions`, `DSH Плагины`, `Расширения VS Code`), exclusive-галочка архива, разбор мыслей/reasoning, вложения (фикс `session/attachment`), общий `/workspace`, настройки, списки расширений и патчей, ограничения. Источник — `docs/portal/vscode.md`, сборка — `vscode_page.py`.
+
 ## 1.47.3 — 2026-12-21
 
 Страница «Долги»: очередь и счётчики читаются из канона `inbox/duty/ledger.md` (парсер — зеркало `scripts/lib/duty-ledger.mjs`), `docs/backlog.md` помечен как исторический снимок; выкладка передаёт ledger в сборку, без него страница честно пишет «недоступен». Закрытия по ссылкам считаются как в ledger; исправлены счётчики активных сессий и полнота `docs/tasks/status.json` (PR счётчиков дел).

@@ -1,0 +1,148 @@
+{
+  "name": "dsh-sessions",
+  "displayName": "DSH Sessions Tree",
+  "description": "Persistent tree of DSH sessions (active/archive), DSH plugins and VS Code extensions with click-to-open.",
+  "version": "0.1.8",
+  "publisher": "stratum",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "views": {
+      "dsh": [
+        {
+          "id": "stratum.dshSessions",
+          "name": "DSH Sessions",
+          "icon": "$(list-tree)",
+          "visibility": "visible"
+        },
+        {
+          "id": "stratum.dshPlugins",
+          "name": "DSH Плагины",
+          "icon": "$(package)",
+          "visibility": "visible"
+        },
+        {
+          "id": "stratum.vscodeExtensions",
+          "name": "Расширения VS Code",
+          "icon": "$(extensions)",
+          "visibility": "visible"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "stratum.dshSessions.refresh",
+        "title": "DSH Sessions: Refresh",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "stratum.dshSessions.toggleArchived",
+        "title": "DSH Sessions: Only Archived",
+        "icon": "$(archive)"
+      },
+      {
+        "command": "stratum.dshSessions.openSession",
+        "title": "DSH Sessions: Open Session"
+      },
+      {
+        "command": "stratum.dshPlugins.refresh",
+        "title": "DSH Плагины: Обновить",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "stratum.dshPlugins.openManager",
+        "title": "DSH Плагины: Управление",
+        "icon": "$(gear)"
+      },
+      {
+        "command": "stratum.vscodeExtensions.refresh",
+        "title": "Расширения VS Code: Обновить",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "stratum.vscodeExtensions.open",
+        "title": "Расширения VS Code: Открыть карточку"
+      },
+      {
+        "command": "stratum.vscodeExtensions.settings",
+        "title": "Расширения VS Code: Настройки"
+      },
+      {
+        "command": "stratum.vscode.openPortal",
+        "title": "VS Code: Раздел на портале",
+        "icon": "$(globe)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "stratum.dshSessions.toggleArchived",
+          "when": "view == stratum.dshSessions",
+          "group": "navigation"
+        },
+        {
+          "command": "stratum.dshSessions.refresh",
+          "when": "view == stratum.dshSessions",
+          "group": "navigation"
+        },
+        {
+          "command": "stratum.dshPlugins.openManager",
+          "when": "view == stratum.dshPlugins",
+          "group": "navigation"
+        },
+        {
+          "command": "stratum.dshPlugins.refresh",
+          "when": "view == stratum.dshPlugins",
+          "group": "navigation"
+        },
+        {
+          "command": "stratum.vscode.openPortal",
+          "when": "view == stratum.vscodeExtensions",
+          "group": "navigation"
+        },
+        {
+          "command": "stratum.vscodeExtensions.refresh",
+          "when": "view == stratum.vscodeExtensions",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "stratum.dshSessions.toggleArchived",
+          "when": "true"
+        },
+        {
+          "command": "stratum.dshSessions.openSession",
+          "when": "false"
+        },
+        {
+          "command": "stratum.vscodeExtensions.open",
+          "when": "false"
+        },
+        {
+          "command": "stratum.vscodeExtensions.settings",
+          "when": "false"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "DSH Sessions Tree",
+      "properties": {
+        "stratum.dshSessions.showArchived": {
+          "type": "boolean",
+          "default": false,
+          "description": "Показывать только архивные сессии. Снятая галочка — только активные; смешанного списка нет."
+        }
+      }
+    }
+  }
+}

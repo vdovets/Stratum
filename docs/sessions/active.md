@@ -22,6 +22,6 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| Перенос крипто-наработок из /workspace в ветку и PR | `chore/foreign-crypto-128` | `.worktrees/foreign-crypto-128` | — | в работе | 2026-12-25 |
+| Перенос VS Code, memory-vault и ioainet-наработок из /workspace в ветку | `chore/foreign-vscode-129` | `.worktrees/foreign-vscode-129` | — | в работе | 2026-12-25 |
 | журнал — ночной выпуск 2026-12-25 00:00 (каталог Диспетчерской и E6.10) | `journal/2026-12-25-00` | `.worktrees/journal-2026-12-25-00` | — | в работе | 2026-12-25 |
 <!-- sessions:end -->

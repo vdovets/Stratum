@@ -468,3 +468,5 @@ S7 — ручной вход в кабинет: раз в месяц, 9 серв
 
 | PL-40 `@stratum/spiral-dispatcher` | 0.1.0 | ✅ | Диспетчерская: очередь работ + консоль сессий (скелет dsh-manage-session 2.1.4), панель spiral-dispatcher; live 22.12 (verify ok ts 00:06:26Z pub 401): state 0.12.0, catalog 200/items 1203, favorites/health 200, старый API 405, works 5; старый менеджер удалён из профиля web; автопилот не вызывается; тесты 6/6 (всего 128/128) |
 | PL-41 `@stratum/ai-proxy` | 0.1.0 | 🕓 | E3.2 AI-прокси: `llm/stream` — политика отказа, кэш (по умолчанию off), токены на модуль, отчёт /state; 6 тестов; в PR |
+| PL-42 `@stratum/vscode-dsh-sessions` | 0.1.8 | 🕓 | companion VS Code: деревья DSH Sessions/Плагины/Расширения, exclusive-архив, session/list + workspace/follow; 0 токенов ИИ; в ветке, установка после мержа |
+| PR-77 `/vscode.html` | VS Code в Stratum: страница `vscode_page.py`, портал 1.48.0; live 22.12, PR/мерж для воспроизводимости в этой ветке |

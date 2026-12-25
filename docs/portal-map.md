@@ -99,6 +99,7 @@
 | `/recovery.html` | восстановление сервера и бэкапов (из `docs/recovery.md`) |
 | `/recipes.html` | рецепты частых задач для `/ask` (из `docs/recipes.json`) |
 | `/dsh.html` | возможности агента: инструменты, плагины, «что попробовать» (из `docs/portal/dsh.md`) |
+| `/vscode.html` | VS Code в Stratum: DSH-чат, сессии с exclusive-архивом, плагины DSH, расширения, вложения, настройки и границы (из `docs/portal/vscode.md`) |
 | `/second-opinion.html` | второе мнение: сценарии, отправка, разбор ответа, границы (из `docs/portal/second-opinion.md`) |
 | `/perplexity.html` | Perplexity: второй агент и наш мост — сценарии с телефона, кредиты тарифа, границы (из `docs/portal/perplexity.md`) |
 | `/tools.html` | Инструменты агента: что можно позвать — Perplexity с ноутбука, плагины, мосты — зачем, сколько стоит в квоте и токенах, пример вызова (из `docs/portal/tools.md`) |
