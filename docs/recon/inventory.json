@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T18:30:18.819Z",
+  "generatedAt": "2026-12-25T18:30:42.799Z",
   "commit": "f798c2eacf77",
   "totals": {
     "files": 2918,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "fb07fe3faf3c1cf6f29b371e1b0d0b7528f104e8a72fff755fbc7b6e1c98aea4"
+    "hash": "2376d66a607df15a94e5e827a76eb4585c0cbeed7920785568f14e529e961a80"
   },
   "modules": [
     {
@@ -3294,7 +3294,7 @@
       "path": "docs/portal/claims.json",
       "type": "config",
       "bytes": 1225,
-      "sha256": "30f807492f3db561555d9aba7a50816dc85bb9e183687b5b11bc6a8255455739"
+      "sha256": "00d971f88c91fe7f1251a1ac187c22e3d162821577769230326578291f7a4dfe"
     },
     {
       "path": "docs/portal/code_page.py",
