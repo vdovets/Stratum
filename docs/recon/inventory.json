@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T07:23:01.295Z",
-  "commit": "f0ff2c31",
+  "generatedAt": "2026-12-25T07:38:02.356Z",
+  "commit": "66ad14af",
   "totals": {
-    "files": 2759,
-    "bytes": 25180195,
+    "files": 2872,
+    "bytes": 26304763,
     "byType": {
-      "docs": 1320,
+      "docs": 1370,
       "other": 37,
       "config": 314,
-      "code": 539,
-      "tests": 343,
+      "code": 592,
+      "tests": 353,
       "assets": 98,
       "data": 2,
       "shell": 106
     },
     "typeBytes": {
-      "docs": 9469395,
+      "docs": 9925828,
       "other": 227610,
       "config": 921139,
-      "code": 6159166,
-      "tests": 1942303,
+      "code": 6788471,
+      "tests": 1981133,
       "assets": 5820420,
       "data": 177676,
       "shell": 462486
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "d3de037399b230abcf1d44c28853f9e4eb0fbda714d3ca14903898d242807b0c"
+    "hash": "3b0cc67d8198528952d9c88aec65e1abeea1b2d6560a887887148c75517334f6"
   },
   "modules": [
     {
@@ -2885,8 +2885,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 193845,
-      "sha256": "deb54d445464f37c58883de09bbd5d2cbbde7d3076640a085051166cc799aa03"
+      "bytes": 194135,
+      "sha256": "2556dae7cb12f00b067020c87559875515c39b80e5e6fd58095000b596f2b46d"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -3305,8 +3305,8 @@
     {
       "path": "docs/portal/crypto.md",
       "type": "docs",
-      "bytes": 2161,
-      "sha256": "0bfcf8868209b7570d58821600fbe6513676cbc9bee46c881e7256f7d923264f"
+      "bytes": 11627,
+      "sha256": "bf08823c796beb82a26365185312c55b677079bd3b5415f648d622904be79070"
     },
     {
       "path": "docs/portal/deploy_page.py",
@@ -6783,6 +6783,12 @@
       "sha256": "97287f69dfc5a7398e4638aea041dbb9015e15b14dbc22fa7cfe3193c1a9db75"
     },
     {
+      "path": "docs/sessions/2026-12-23-crypto-signal-research.md",
+      "type": "docs",
+      "bytes": 5541,
+      "sha256": "7cad4fd02ac6134e251ee42d25e57a5a29298d5cd9d5e476fa872baeafd78dbe"
+    },
+    {
       "path": "docs/sessions/2026-12-23-dispatcher-optimistic-rename.md",
       "type": "docs",
       "bytes": 4409,
@@ -6919,6 +6925,12 @@
       "type": "docs",
       "bytes": 2240,
       "sha256": "e119c8cc3ed99c65fd0d266d8e7a9b8a0a064db292e8a244c21d8190ae04c8e0"
+    },
+    {
+      "path": "docs/sessions/2026-12-23-truestats-11m.md",
+      "type": "docs",
+      "bytes": 5090,
+      "sha256": "96e9a24b7f738775854dbf2f0dafd4499da4aabf5cc343bba13029841855855a"
     },
     {
       "path": "docs/sessions/2026-12-24-ai-proxy-e3-2.md",
@@ -7185,6 +7197,12 @@
       "sha256": "1d8d2fd6e50597426c6b473cf98089900abe9d4435b44036870ffd58c0df648a"
     },
     {
+      "path": "docs/sessions/2026-12-25-foreign-crypto.md",
+      "type": "docs",
+      "bytes": 3006,
+      "sha256": "79477df0f55aba40112d95bc757d5ba0dedb98f8f61a9ba623f790e4ac1f985f"
+    },
+    {
       "path": "docs/sessions/2026-12-25-journal-release-00.md",
       "type": "docs",
       "bytes": 3590,
@@ -7193,14 +7211,14 @@
     {
       "path": "docs/sessions/2026-12-25-live-debts-tab-verify.md",
       "type": "docs",
-      "bytes": 3583,
-      "sha256": "d53d6883ac71dbab357e1547237990a876169393cde294a3499627501d42217a"
+      "bytes": 3584,
+      "sha256": "13e5f5a52417900af911518bfee6da71df898c9b8e34ea5c74ad98a713bf8e25"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2251,
-      "sha256": "ecb4a1f8a40d563eb5621f98154526951d116d456727f8057a0cc931b61e3321"
+      "bytes": 2235,
+      "sha256": "323cd38faabd510085021c1e7357c545180f892ee4fe59dfb9df5d38c6c5e676"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -12843,6 +12861,18 @@
       "sha256": "c5049c183f87267ff36ee98b52517e1f78670639f3a060baa89d4093a555f59b"
     },
     {
+      "path": "projects/crypto/base-arb-scan.mjs",
+      "type": "code",
+      "bytes": 5250,
+      "sha256": "f927536704a039b18827063cc11179a0d70671e995a36ad384737fb0f1d9d0d3"
+    },
+    {
+      "path": "projects/crypto/base-lp-sim.mjs",
+      "type": "code",
+      "bytes": 19934,
+      "sha256": "7e66f23064a0f416d07cd1753586592e764b6fe2d714835b94559940e64f0455"
+    },
+    {
       "path": "projects/crypto/btc-collector/.dockerignore",
       "type": "config",
       "bytes": 24,
@@ -13191,10 +13221,196 @@
       "sha256": "da0169426853289527f87d8cc4fc9f6850dd6a4d29280b17aedc8b1d3378ac0d"
     },
     {
+      "path": "projects/crypto/btc-eth-ratio.mjs",
+      "type": "code",
+      "bytes": 15928,
+      "sha256": "f2a09555ff5ca6573bd9305a14f05acf4b0dee53a722c123235f1307dabe09c0"
+    },
+    {
+      "path": "projects/crypto/btc-mentions.mjs",
+      "type": "code",
+      "bytes": 12814,
+      "sha256": "9e216854662e6d52a4aa5855e24ded35c436e223f63cf806ba2552c14e55ac67"
+    },
+    {
+      "path": "projects/crypto/btc-signal.mjs",
+      "type": "code",
+      "bytes": 5703,
+      "sha256": "a23e537ca24b08b8f100daba6eabe8eb1fa8b864de962e9159570d6bb7594b87"
+    },
+    {
+      "path": "projects/crypto/candle-patterns.mjs",
+      "type": "code",
+      "bytes": 13282,
+      "sha256": "fe22a566f500660c214e807bdab07608d6fa66fada348e659f281799029f5825"
+    },
+    {
+      "path": "projects/crypto/capital-1y-tests.mjs",
+      "type": "code",
+      "bytes": 11898,
+      "sha256": "37fb44ae499b6167a234b866482b81b91531ff855dcce0af6fa02f5120e57ddb"
+    },
+    {
+      "path": "projects/crypto/capital-1y-tests.test.mjs",
+      "type": "tests",
+      "bytes": 2132,
+      "sha256": "185df0776dbb5178a8e8eb3e40d088f0fc24b8968a69604c5cd7ed89d83f8572"
+    },
+    {
+      "path": "projects/crypto/capital-best-sim.mjs",
+      "type": "code",
+      "bytes": 7337,
+      "sha256": "78cd7a6bdfbeb165652ee90fddd2632555f581721d504e0bcb66cc3ee80e26eb"
+    },
+    {
+      "path": "projects/crypto/capital-best-sim.test.mjs",
+      "type": "tests",
+      "bytes": 3319,
+      "sha256": "1d9f6ca4a747952dda308892ddf8a7751c1aaec57fd1ab9201565de785d2a910"
+    },
+    {
+      "path": "projects/crypto/capital-compound-sim.mjs",
+      "type": "code",
+      "bytes": 17753,
+      "sha256": "f351b2e2b4978f0f31e7370952fce5666b286d99f70e65bb873f791d68c5ae21"
+    },
+    {
+      "path": "projects/crypto/capital-compound-sim.test.mjs",
+      "type": "tests",
+      "bytes": 5989,
+      "sha256": "19b6ab61bede316852ce5de63d730394d11db545e29f86b5718c60dd66139f3b"
+    },
+    {
+      "path": "projects/crypto/capital-guard-sim.mjs",
+      "type": "code",
+      "bytes": 24161,
+      "sha256": "aea460114b643343fed719d091b9c09cc96cd380c835ae2e4998ffa84b356a6d"
+    },
+    {
+      "path": "projects/crypto/capital-guard-sim.test.mjs",
+      "type": "tests",
+      "bytes": 7478,
+      "sha256": "fbc21549ea2fcc401eba199caf2caebed850148a19672796707d00c36fbd0b9e"
+    },
+    {
+      "path": "projects/crypto/capital-history.mjs",
+      "type": "code",
+      "bytes": 15270,
+      "sha256": "a43d038444bd2bb6130902acfb4d1185bed1afed43965284d8968381e8c10767"
+    },
+    {
+      "path": "projects/crypto/capital-history.test.mjs",
+      "type": "tests",
+      "bytes": 2107,
+      "sha256": "7e361374cf40ebebe31373668fa579ba0bdf0da4cec472a5d7904f11ba411596"
+    },
+    {
+      "path": "projects/crypto/capital-paper-test.mjs",
+      "type": "code",
+      "bytes": 11972,
+      "sha256": "584e1c6d8c3def409b346e16e5e8cf04ad44006f72c9361b60e47b23f41709a3"
+    },
+    {
+      "path": "projects/crypto/capital-paper-test.test.mjs",
+      "type": "tests",
+      "bytes": 1898,
+      "sha256": "bcfdacc48bc616ba0ffe695e17fd12efb557a8c46b6bee7d9b6adaf78bb98a18"
+    },
+    {
+      "path": "projects/crypto/capital-plan-sim.mjs",
+      "type": "code",
+      "bytes": 9193,
+      "sha256": "083aeea2db53c1b9c1b8310608453cc42fa6eff1cb47fecbc1e655abc8fe48f3"
+    },
+    {
+      "path": "projects/crypto/capital-plan-sim.test.mjs",
+      "type": "tests",
+      "bytes": 3044,
+      "sha256": "0ec1dad07c1ee00b2e8de05235253687420e3252630b3e797c696dcb0e0b627a"
+    },
+    {
+      "path": "projects/crypto/capital-rebalance-sim.mjs",
+      "type": "code",
+      "bytes": 16346,
+      "sha256": "d89fa21b7acd6dbf2e6c0595efb8a9f486a047ea1379aacb404849114af8c306"
+    },
+    {
+      "path": "projects/crypto/capital-rebalance-sim.test.mjs",
+      "type": "tests",
+      "bytes": 5909,
+      "sha256": "7647e8cf1f1de42b1188e0587f071b2aa037829f802f04d47f4308c6fa3db823"
+    },
+    {
+      "path": "projects/crypto/carry-model.mjs",
+      "type": "code",
+      "bytes": 6700,
+      "sha256": "f872b84bf3445180018371545ca6f8f29f9920d941ed3b7ea6e7b1141f7d416b"
+    },
+    {
+      "path": "projects/crypto/collect-l2.mjs",
+      "type": "code",
+      "bytes": 3867,
+      "sha256": "17efe44205bf1f9651a902fba92dd0b0cd4d95d8158f140c2194b4bd29fc4c95"
+    },
+    {
+      "path": "projects/crypto/daily-long-test.mjs",
+      "type": "code",
+      "bytes": 28191,
+      "sha256": "e8bb517ad5589f87d59a13cd1603956cc230bfbf5c358a968946814a7ef09732"
+    },
+    {
+      "path": "projects/crypto/data-mine.mjs",
+      "type": "code",
+      "bytes": 8164,
+      "sha256": "8a0b466b527c8ba0ebf6e43d830f042506f844703540c52f7a47f8e10271647c"
+    },
+    {
+      "path": "projects/crypto/defi-yield-scan.mjs",
+      "type": "code",
+      "bytes": 1558,
+      "sha256": "29ec3cc1b7b423554c3b4bc08ac65070f8040d49dbba97a302101102a0713ca6"
+    },
+    {
+      "path": "projects/crypto/docs/analysis-indicator-articles-2026-12-23.md",
+      "type": "docs",
+      "bytes": 17745,
+      "sha256": "f0af550f2b416a0a1138b1644aa5fd8412828802f3269d4d270a3c7a811a690d"
+    },
+    {
       "path": "projects/crypto/docs/architecture.md",
       "type": "docs",
       "bytes": 19096,
       "sha256": "437ac3edd8a468a5b7b8694c81d3e172ca5c8d9786333bc8a7419dde6209719c"
+    },
+    {
+      "path": "projects/crypto/docs/base-arb-scan-2026-12-22.md",
+      "type": "docs",
+      "bytes": 4578,
+      "sha256": "1eb12200f0be4d0a3d33f1e058e7faa92ad488b5da2431e469069b48ab644c44"
+    },
+    {
+      "path": "projects/crypto/docs/base-lp-sim-2026-12-22.md",
+      "type": "docs",
+      "bytes": 4789,
+      "sha256": "cae185ecaffb2f494fb98b5b4f930e713fa859c56afffb1d6e0b39f8f39c3db6"
+    },
+    {
+      "path": "projects/crypto/docs/base-lp-tp-2026-12-22.md",
+      "type": "docs",
+      "bytes": 5810,
+      "sha256": "8baf2fd9549d1876e881c14d65bb7b69b3b3eedb870e197ac01e412d5d07d602"
+    },
+    {
+      "path": "projects/crypto/docs/bitcoin-mentions-2026-12-22.md",
+      "type": "docs",
+      "bytes": 5242,
+      "sha256": "65db9e4c35d8153b419a4f2359a9d4c34002ff8c0caf79926f9ebe374dc8b391"
+    },
+    {
+      "path": "projects/crypto/docs/btc-eth-ratio-2026-12-22.md",
+      "type": "docs",
+      "bytes": 6926,
+      "sha256": "58b47adfd1d0b2882526b34175e76872ab0dca2a8b87dce23e898000fd17f4fa"
     },
     {
       "path": "projects/crypto/docs/btc-node.md",
@@ -13203,10 +13419,88 @@
       "sha256": "c1978212e4dbcbfbe56c7deaf26474d0f52d91ca84f311af51843081543428ac"
     },
     {
+      "path": "projects/crypto/docs/btc-schemes-pdf-2026-12-22.md",
+      "type": "docs",
+      "bytes": 23027,
+      "sha256": "8f168ab56a5658ecd710a708d0c781dd3d1c8e8831c41915f66c01f7daf7b30b"
+    },
+    {
+      "path": "projects/crypto/docs/candle-patterns-2026-12-22.md",
+      "type": "docs",
+      "bytes": 8416,
+      "sha256": "af1bd215018065357f932f738204338049dfd4cfd40de6e7da45d70dcb8bbb38"
+    },
+    {
+      "path": "projects/crypto/docs/capital-1y-tests-2026-12-24.md",
+      "type": "docs",
+      "bytes": 14792,
+      "sha256": "ca93020d88149e726c4989e5cdcbdedfe2f460b4a871552fecd796ad41284a0a"
+    },
+    {
+      "path": "projects/crypto/docs/capital-best-2026-12-23.md",
+      "type": "docs",
+      "bytes": 8444,
+      "sha256": "862e0378763dc6350de447fb9ad41b70b2cf884c639bdb556013a257ed5728b3"
+    },
+    {
+      "path": "projects/crypto/docs/capital-compound-2026-12-23.md",
+      "type": "docs",
+      "bytes": 10687,
+      "sha256": "8a727d1ba0c35a0d9a39ac2b623f049faa1366d21c19bbe12b01305e296713f7"
+    },
+    {
+      "path": "projects/crypto/docs/capital-guard-2026-12-23.md",
+      "type": "docs",
+      "bytes": 11138,
+      "sha256": "f16bd5ab51c3fedb07afda1f93ce56d2d48f1bf57c0b5c7950679e1783a2175c"
+    },
+    {
+      "path": "projects/crypto/docs/capital-history-2026-12-23.md",
+      "type": "docs",
+      "bytes": 5879,
+      "sha256": "b6064bd6eb772d176565d05e9d65e3651398c54b966a00d2a179cfebdcfb3533"
+    },
+    {
+      "path": "projects/crypto/docs/capital-paper-2026-12-23.md",
+      "type": "docs",
+      "bytes": 4022,
+      "sha256": "4324e77ec03aa9234528004fbb125b02da2060c573f9627d7833b7cb3c02ee88"
+    },
+    {
+      "path": "projects/crypto/docs/capital-plan-2026-12-23.md",
+      "type": "docs",
+      "bytes": 7761,
+      "sha256": "55d2d758a7bd0f673b2cefd69a7c30127fa50b2e7d5092c6f6b1f856a6f07d2c"
+    },
+    {
+      "path": "projects/crypto/docs/capital-rebalance-2026-12-23.md",
+      "type": "docs",
+      "bytes": 10334,
+      "sha256": "060d7db679095c268f861d6838bed3a0b30c288ca8e29e61501f1285984afbaf"
+    },
+    {
+      "path": "projects/crypto/docs/carry-pairs-lp-live-2026-12-23.md",
+      "type": "docs",
+      "bytes": 9562,
+      "sha256": "67d1964ed90e775c4291f98c512ab8296e56aa373eccb3c9da5aa05b33f3ad9d"
+    },
+    {
       "path": "projects/crypto/docs/crypto-map.md",
       "type": "docs",
       "bytes": 4694,
       "sha256": "9c1dbf1a991a2c8e09d0520ca9f57987ec3ab12a4a4f3d7ab1414e16ea06c069"
+    },
+    {
+      "path": "projects/crypto/docs/daily-long-test-2026-12-23.md",
+      "type": "docs",
+      "bytes": 9617,
+      "sha256": "1eca779b0c057eabc0a05bec1c1bda5319a4690425e022a727618746e8a13cdf"
+    },
+    {
+      "path": "projects/crypto/docs/data-monetization-2026-12-22.md",
+      "type": "docs",
+      "bytes": 7259,
+      "sha256": "9c75df2deb5f0744ba784f8f28fe994e8936314ff3c446c404042f453aaf182a"
     },
     {
       "path": "projects/crypto/docs/data-sources.md",
@@ -13215,16 +13509,136 @@
       "sha256": "a54738bed0ad2e0bfe98c3923aea28227160296118a3be237693a3e968223f11"
     },
     {
+      "path": "projects/crypto/docs/debank-wallets-1000-2026-12-23.md",
+      "type": "docs",
+      "bytes": 9292,
+      "sha256": "a8e36278027e07c4bc2b883e3407c922b10dc740524fb0e95bb1c6d9b435f8c2"
+    },
+    {
+      "path": "projects/crypto/docs/earn-scan-2026-12-22.md",
+      "type": "docs",
+      "bytes": 4698,
+      "sha256": "5c0513b348cd5f912dbc812020b2db8a6c3ca71ddd81c736eb6995c087257e61"
+    },
+    {
+      "path": "projects/crypto/docs/eth-lp-10k-2026-12-23.md",
+      "type": "docs",
+      "bytes": 11452,
+      "sha256": "fc2fd292f1eef0349861579d1d8874447fdf6489da837f56ca792dd4692a33e6"
+    },
+    {
+      "path": "projects/crypto/docs/eth-node-32-2026-12-23.md",
+      "type": "docs",
+      "bytes": 9197,
+      "sha256": "4ae4bf0ed1ade774f1dc236bdee60da9277ac4910d73a2785d8e6c7e61baf1a1"
+    },
+    {
+      "path": "projects/crypto/docs/eth-predict-2026-12-22.md",
+      "type": "docs",
+      "bytes": 7703,
+      "sha256": "2d0541f1aa1d0f01727d099f5d16e4f1bafc0dbafe47fc3c5c1eb7ac773465b6"
+    },
+    {
+      "path": "projects/crypto/docs/eth-predict-v2-2026-12-22.md",
+      "type": "docs",
+      "bytes": 8089,
+      "sha256": "7087b8ccb574c1539f1e0013d911f0c7f20097ec18dd70e6afbce52642d7e42c"
+    },
+    {
+      "path": "projects/crypto/docs/eth-predict-v3-2026-12-22.md",
+      "type": "docs",
+      "bytes": 7350,
+      "sha256": "d3981714b4ba55486fa1d7b3461679c3f280d413d669858e4ca276e5b53b1b10"
+    },
+    {
+      "path": "projects/crypto/docs/eth-predict-v4-2026-12-22.md",
+      "type": "docs",
+      "bytes": 8627,
+      "sha256": "bffc688cf29a1f67df94358f7a7d7a0521fae9aab4e5e6e56278bc5dbcd63f9f"
+    },
+    {
+      "path": "projects/crypto/docs/eth-predict-v5-2026-12-23.md",
+      "type": "docs",
+      "bytes": 10396,
+      "sha256": "a66acafaf3872584954f7f3eeb65a87544737a4a4b0812453ed2f7418e652bb8"
+    },
+    {
+      "path": "projects/crypto/docs/eth-predict-v6-2026-12-23.md",
+      "type": "docs",
+      "bytes": 6720,
+      "sha256": "dd98534c3ea649827746899310554de2a379ff43ffb9b4d913934fb791b4f6d4"
+    },
+    {
+      "path": "projects/crypto/docs/final-strategy-2026-12-21.md",
+      "type": "docs",
+      "bytes": 6606,
+      "sha256": "fcc80c9e09d4e84f8082c7480f929982d9e94f645003eb20f14cc7dfb84b6de1"
+    },
+    {
+      "path": "projects/crypto/docs/free-crypto-systems-catalog-2026-12-23.md",
+      "type": "docs",
+      "bytes": 26692,
+      "sha256": "1b732d12720881f789ff3c42d3054ec0edd0fe69ac77ca861adb5f210693ec76"
+    },
+    {
+      "path": "projects/crypto/docs/grid-model-2026-12-23.md",
+      "type": "docs",
+      "bytes": 16051,
+      "sha256": "152bdc09f95fa3e3b21c090f84d76f4c3e60ebe1d97625aab6e42a542f35115e"
+    },
+    {
+      "path": "projects/crypto/docs/ideas-next-2026-12-23.md",
+      "type": "docs",
+      "bytes": 12622,
+      "sha256": "2b2654801851b99c68484e23431a38e2da5d52f5e306c1892c6e32ea309421de"
+    },
+    {
+      "path": "projects/crypto/docs/leveraged-lp-2026-12-23.md",
+      "type": "docs",
+      "bytes": 12735,
+      "sha256": "4e34d67e32736d78ce81d5c4a920c16da5c85b055eb5b3a3704688f742241b08"
+    },
+    {
+      "path": "projects/crypto/docs/leveraged-lp-50k-2026-12-23.md",
+      "type": "docs",
+      "bytes": 13198,
+      "sha256": "7cf3397813324dec86ff34950237be13aa5fe38502717b4c898463383bff108b"
+    },
+    {
+      "path": "projects/crypto/docs/ls-ratio-test-2026-12-22.md",
+      "type": "docs",
+      "bytes": 9921,
+      "sha256": "96c18abb1c42dae547492479acf37387b6623f5e1832265f631ea08f11199c0d"
+    },
+    {
       "path": "projects/crypto/docs/market-map.md",
       "type": "docs",
       "bytes": 10564,
       "sha256": "18b96ca75052da370466fa5ad0f2b1caf0a9bcb93565eccc70b7d1c6e34e7570"
     },
     {
+      "path": "projects/crypto/docs/no-race-ideas-2026-12-23.md",
+      "type": "docs",
+      "bytes": 5657,
+      "sha256": "ced16ec03e53ff314f8169877ce793875f634ca09d7a084ba3229a6971ffff3b"
+    },
+    {
       "path": "projects/crypto/docs/node-market-2026-11-30.md",
       "type": "docs",
       "bytes": 5049,
       "sha256": "96f25c4e8b27bc887c01d5c089dfe306ad9d445f7faf583e4d822721f8a8d6c1"
+    },
+    {
+      "path": "projects/crypto/docs/oi-accumulation-2026-12-22.md",
+      "type": "docs",
+      "bytes": 5687,
+      "sha256": "431c95305da3d5ff97c58f9cb2ae9a5aa65d73f50cb9b5720b7055865fb979e9"
+    },
+    {
+      "path": "projects/crypto/docs/open-indicator-systems-2026-12-23.md",
+      "type": "docs",
+      "bytes": 14046,
+      "sha256": "a885917ea579ec36c2888e08036af82b8f378799bb205c18a6ede6b8c62fedf4"
     },
     {
       "path": "projects/crypto/docs/product-plan.md",
@@ -13251,6 +13665,12 @@
       "sha256": "6dc993a99342bc90c069eed4dfcab39cf9b5edc9960eb5d478e008b7651021b5"
     },
     {
+      "path": "projects/crypto/docs/reverse-70-2026-12-22.md",
+      "type": "docs",
+      "bytes": 9186,
+      "sha256": "19331053e052b28f9dc8198c66a13b3ef30bca50b92670d3fc1d8ccd07d30d3a"
+    },
+    {
       "path": "projects/crypto/docs/review-data-models.md",
       "type": "docs",
       "bytes": 26409,
@@ -13269,16 +13689,274 @@
       "sha256": "f2ee1e8113f1c2a09c0001b346c64a9144edea0707833be08b55be27a0d339f2"
     },
     {
+      "path": "projects/crypto/docs/scalp-scan-2026-12-22.md",
+      "type": "docs",
+      "bytes": 8767,
+      "sha256": "710e7360272b2dee879ad92204d2d9034efd1983aefdd9f4e16d03229ce83bc1"
+    },
+    {
+      "path": "projects/crypto/docs/sessions/2026-12-22-crypto-thoughts.md",
+      "type": "docs",
+      "bytes": 3541,
+      "sha256": "9a1d521502618a9d0b47fd9cf0f54022bf8d8674537e46d5acd8bc7596de32d0"
+    },
+    {
+      "path": "projects/crypto/docs/sessions/2026-12-23-crypto-capital-polygon.md",
+      "type": "docs",
+      "bytes": 2845,
+      "sha256": "04a7d85725467b32faee15ad9b1d39eb152780fdb5ecfea7c373798402aadf7f"
+    },
+    {
+      "path": "projects/crypto/docs/signal-70-2026-12-22.md",
+      "type": "docs",
+      "bytes": 5408,
+      "sha256": "99730aea1cb6b3a416db1426ba6d6647162eb53dffd8cf7e7f1367d492bdebbe"
+    },
+    {
+      "path": "projects/crypto/docs/software-plan-2026-12-21.md",
+      "type": "docs",
+      "bytes": 4531,
+      "sha256": "6d8da07066678659aeea1a421216fa9912d1fe4800ea8670072d04a389a6b2c3"
+    },
+    {
+      "path": "projects/crypto/docs/ton-dex-api-2026-12-23.md",
+      "type": "docs",
+      "bytes": 7689,
+      "sha256": "da7e2176c4b0fea6da777cd787c6436fbfc05254251ff3c4330d4f8e1805f347"
+    },
+    {
+      "path": "projects/crypto/docs/ton-flow-model-2026-12-23.md",
+      "type": "docs",
+      "bytes": 8321,
+      "sha256": "81bdbe3ea2f8afe5007dfde8ec359fb0f789444b751c2f158b2c5028e5eb04c3"
+    },
+    {
       "path": "projects/crypto/docs/tradingview-pricing-2026-11.md",
       "type": "docs",
       "bytes": 62441,
       "sha256": "8f159ea52fd13790cb1c208c6f4f99cbdb992c1d532db61336e8b6507bef8138"
     },
     {
+      "path": "projects/crypto/earn-scan.mjs",
+      "type": "code",
+      "bytes": 6876,
+      "sha256": "4804310d1c76459cfb2045762c27f6b826d258823b9f2126e38eb98060875c0c"
+    },
+    {
+      "path": "projects/crypto/eth-lp-10k-sim.mjs",
+      "type": "code",
+      "bytes": 16201,
+      "sha256": "1c3ea43b5897a64a5b6bd190d61f8c928b524f8cbbafbbd979218158656524ab"
+    },
+    {
+      "path": "projects/crypto/eth-lp-10k-sim.test.mjs",
+      "type": "tests",
+      "bytes": 2452,
+      "sha256": "3e4e4d9eb5deb114d2773f65e154f95b09c820718257390beb939bc83b1a5731"
+    },
+    {
+      "path": "projects/crypto/eth-predict-v2.mjs",
+      "type": "code",
+      "bytes": 23083,
+      "sha256": "9b075922cb9cdd63b085c7f9ccbd1ef79f8415895edd1e823c384981335ca515"
+    },
+    {
+      "path": "projects/crypto/eth-predict-v3.mjs",
+      "type": "code",
+      "bytes": 27443,
+      "sha256": "f7e6052e59c708a28098f86887750975863bd658d387db147ade7a5e4f597b5a"
+    },
+    {
+      "path": "projects/crypto/eth-predict-v4.mjs",
+      "type": "code",
+      "bytes": 33074,
+      "sha256": "f460edb51817537255a4091842b20c4221bb4e39f68c6a6f71461572cfd15eed"
+    },
+    {
+      "path": "projects/crypto/eth-predict-v5.mjs",
+      "type": "code",
+      "bytes": 42801,
+      "sha256": "f5738a0360681f6629980827d94b4cf74f28d2ca11cd113df0a8680ebcf7a8db"
+    },
+    {
+      "path": "projects/crypto/eth-predict-v6.mjs",
+      "type": "code",
+      "bytes": 52778,
+      "sha256": "f9c03f0dcd2f39a76a14241d80603c53b20074cb57b58e6eea0d2139da0403cd"
+    },
+    {
+      "path": "projects/crypto/eth-predict.mjs",
+      "type": "code",
+      "bytes": 23251,
+      "sha256": "dbb7b1e14abd6703bfaf255c1db23efe84fbf9707af668bb2156fc90dd58f3da"
+    },
+    {
+      "path": "projects/crypto/fetch-capital-rates.mjs",
+      "type": "code",
+      "bytes": 4834,
+      "sha256": "b2f81fa202c72df032c739fdc3f3d4f18f26a16e134f070b99a6c598150fa9c2"
+    },
+    {
+      "path": "projects/crypto/fetch-daily-long.mjs",
+      "type": "code",
+      "bytes": 2342,
+      "sha256": "4c978bfaaf77696d1747a10c6dd2b945dc11d45b1a9e21cd4223471dfed49e14"
+    },
+    {
+      "path": "projects/crypto/fetch-eth-lp-quote.mjs",
+      "type": "code",
+      "bytes": 5689,
+      "sha256": "d7531074adae3ec140f21719460a416fc9b43bb4ef7dce875ca4047920947efd"
+    },
+    {
+      "path": "projects/crypto/fetch-funding-3y.mjs",
+      "type": "code",
+      "bytes": 1735,
+      "sha256": "ad6356b8863b9dbe26f72bdb3129b59930214dd7ea1e74c11f7924435920917b"
+    },
+    {
+      "path": "projects/crypto/fetch-funding-btc-3y.mjs",
+      "type": "code",
+      "bytes": 1735,
+      "sha256": "27ba4aa41f528eb7e8c3403e5000c9302a4371dc0fe2fd701429da93e084b28a"
+    },
+    {
+      "path": "projects/crypto/fetch-perp-15m.mjs",
+      "type": "code",
+      "bytes": 1849,
+      "sha256": "d88473d1b5d2b57b1f42f36eeca6e86cdc81fb1c61678151323fa91332cdadd3"
+    },
+    {
+      "path": "projects/crypto/fetch-v4-data.mjs",
+      "type": "code",
+      "bytes": 5644,
+      "sha256": "496d44a3a84ade781641d419af60a20011002212dbd71ca391e191e98acac0b5"
+    },
+    {
+      "path": "projects/crypto/fetch-v4-extend.mjs",
+      "type": "code",
+      "bytes": 4689,
+      "sha256": "737463d43cb5b3b4ab0de5308a7ee25512c8f92065606d4feccf110312226523"
+    },
+    {
+      "path": "projects/crypto/fetch-v4-extra.mjs",
+      "type": "code",
+      "bytes": 2266,
+      "sha256": "a9721137ca68e9cb5026fe70c9a1f1bf8b6c267c83e18c10bb3135d975ecd6e9"
+    },
+    {
+      "path": "projects/crypto/grid-model.mjs",
+      "type": "code",
+      "bytes": 14530,
+      "sha256": "176e50e0164fc57ea858ed1bf55cd669b972c4cd2e73b9975babb55dfec975be"
+    },
+    {
+      "path": "projects/crypto/launch-scan.mjs",
+      "type": "code",
+      "bytes": 1806,
+      "sha256": "bf7ad5dd40186582261969d46d1441f5a37b0851be4586f07faee3f45006cf7d"
+    },
+    {
+      "path": "projects/crypto/leveraged-lp-sim.mjs",
+      "type": "code",
+      "bytes": 23870,
+      "sha256": "4c7dcf718a32c51084a94a59a770f79c5cd51c559f0aa50400f2bcfb050935d7"
+    },
+    {
+      "path": "projects/crypto/leveraged-lp-sim.test.mjs",
+      "type": "tests",
+      "bytes": 4502,
+      "sha256": "f5b7a9ceb8e04e45d863596ab0970bbb103b80b8bea3bb1025b0166ce93fb289"
+    },
+    {
+      "path": "projects/crypto/lp-model.mjs",
+      "type": "code",
+      "bytes": 5472,
+      "sha256": "4624afbcf977fdd331a01bdbaecf24fa0b7ddcdd5a254b6f7e4dd93867306220"
+    },
+    {
+      "path": "projects/crypto/ls-ratio-test.mjs",
+      "type": "code",
+      "bytes": 13967,
+      "sha256": "c8babf4b6c5411cb9544bfb69d90b02162f595d2d7d754d6e77f3fbcf97a1bbd"
+    },
+    {
+      "path": "projects/crypto/metrics-builder.mjs",
+      "type": "code",
+      "bytes": 6082,
+      "sha256": "8293e71577d0db7c619288dbd98d37e301fe8cb08891e6fd9569ff5e272ff8bb"
+    },
+    {
+      "path": "projects/crypto/oi-accumulation.mjs",
+      "type": "code",
+      "bytes": 10090,
+      "sha256": "88bf5791d931ce74c3ae84ef0bdc00c5bfb0c82e193a5aa9a861f1eb5c772f4b"
+    },
+    {
+      "path": "projects/crypto/pairs-model.mjs",
+      "type": "code",
+      "bytes": 6112,
+      "sha256": "5aa560162ce3242a6189a6c32e36f4f5c62c2d73cd368027adf565a6f976d352"
+    },
+    {
+      "path": "projects/crypto/parse-google-mhtml.mjs",
+      "type": "code",
+      "bytes": 4441,
+      "sha256": "862591da2ef198ed3352474e88d9a82be38ac0779f784ae61fcd9add1d746a5d"
+    },
+    {
       "path": "projects/crypto/README.md",
       "type": "docs",
       "bytes": 2430,
       "sha256": "6bec6c15687119c04cfe127a8e89be315fa8b0312e44eb4f42e8544fb62c896f"
+    },
+    {
+      "path": "projects/crypto/reverse-70.mjs",
+      "type": "code",
+      "bytes": 14843,
+      "sha256": "8b5be560241932d03c77d5b74b8b1b7174818c7cc3f3adbca04931e1d3fbc587"
+    },
+    {
+      "path": "projects/crypto/scalp-scan.mjs",
+      "type": "code",
+      "bytes": 9616,
+      "sha256": "225e4692aefcf7c6809fa46063fe26a2d3c3fec7e8228a8c784e89cc5b40501f"
+    },
+    {
+      "path": "projects/crypto/signal-70.mjs",
+      "type": "code",
+      "bytes": 4523,
+      "sha256": "1069ff839621534a7c2d021129611ab93647a663ebd887db0e59f92d60cadef2"
+    },
+    {
+      "path": "projects/crypto/strategy-model.mjs",
+      "type": "code",
+      "bytes": 6518,
+      "sha256": "c3665733a6a754c5bbde75da0eed7f97193a56a0de6a2540c4d41cf0970dc7b4"
+    },
+    {
+      "path": "projects/crypto/ton-dex-monitor.mjs",
+      "type": "code",
+      "bytes": 3652,
+      "sha256": "7b46d83e2f0da992d28c1c707d9ca2a2e71d88f85bda0c7be15d899fc3e50e40"
+    },
+    {
+      "path": "projects/crypto/ton-flow-model.mjs",
+      "type": "code",
+      "bytes": 4527,
+      "sha256": "0d87a43f1f1665a284ec3e374be64ab805c13a217cd91c0e6d2c730edc7f909d"
+    },
+    {
+      "path": "projects/crypto/ton-flow-monitor.mjs",
+      "type": "code",
+      "bytes": 3644,
+      "sha256": "83f822340ca4ec792d2d80e121a76090ea21fb6ac4962eb31a636a75a36cd10e"
+    },
+    {
+      "path": "projects/crypto/verify-20pct.mjs",
+      "type": "code",
+      "bytes": 4001,
+      "sha256": "6ea7598965ec47dadf35a08cf16e4ae857075f986d9e599cd9300817b1f9b3e9"
     },
     {
       "path": "projects/tgbridge/.editorconfig",
