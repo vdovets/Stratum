@@ -12,6 +12,26 @@
           "spiral-guards"
         ],
         "summary": "Read-only spiral-guards facts (proxy to /api/stratum-spiral-guards/facts)",
+        "parameters": [
+          {
+            "name": "card",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Путь карточки docs/sessions/*.md"
+          },
+          {
+            "name": "session",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Идентификатор сессии"
+          }
+        ],
         "responses": {
           "200": {
             "description": "Facts"

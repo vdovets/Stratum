@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T19:19:08.052Z",
+  "generatedAt": "2026-12-25T19:54:10.371Z",
   "commit": "82001b05eb08",
   "totals": {
     "files": 2934,
-    "bytes": 26616769,
+    "bytes": 26619642,
     "byType": {
       "docs": 1391,
       "other": 37,
@@ -16,11 +16,11 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10062885,
+      "docs": 10063869,
       "other": 227610,
-      "config": 947909,
-      "code": 6890202,
-      "tests": 2004065,
+      "config": 948451,
+      "code": 6890788,
+      "tests": 2004826,
       "assets": 5820420,
       "data": 177676,
       "shell": 486002
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "e1ef7fcee34d9b8a73f21e727fc2d0998744ced5e86e8d3fea20d4ea2adfdfcc"
+    "hash": "1ac9cd2889741c16516ff94536a9ae094100221ccb9a48a9e7e359f57cd88a97"
   },
   "modules": [
     {
@@ -440,8 +440,8 @@
       "description": "Read-only host route: deterministic guard facts for the three Spiral guards",
       "status": "🕓 2026-12-16: live-плагин; маршрут ok после синхронизации /workspace",
       "files": 9,
-      "bytes": 7414,
-      "hash": "2ed4b2f81cda092220910984600a20ca03089a3e70ae39e18aa803dbe47bda44",
+      "bytes": 7956,
+      "hash": "f47153d2ee91b58da91ef29090998d7b4a07665338c5d39f63264beb38bc1d05",
       "source": "package"
     },
     {
@@ -1223,8 +1223,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 141803,
-      "sha256": "5f11082aeb8b0e79d2e82f396d23251640173a8d3353b007e47185970228e451"
+      "bytes": 141999,
+      "sha256": "ff7fff4c405615bf8979eb4a5274c04c63b5a9346956207743db0fbf102000eb"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -3503,8 +3503,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 158907,
-      "sha256": "2a16a41b8ea5cc5d46abd476fe104e6a8d26f5d8e74d9ba8dec142643e4d9640"
+      "bytes": 159085,
+      "sha256": "b65bea4f7f6f0a5c0d959577c101b9b2fea5cf9848befc5043f9ae02a2d2e528"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -7271,8 +7271,8 @@
     {
       "path": "docs/sessions/2026-12-25-api-v1-manifests.md",
       "type": "docs",
-      "bytes": 3664,
-      "sha256": "81e6253ce1293f5c956a2ea606d81152a675984c8b96f06c1bce442150907b9d"
+      "bytes": 4274,
+      "sha256": "66172640a9aac0b99602a9bc8de0a136f9591b2bcbd0798fe25f4ea8b099b192"
     },
     {
       "path": "docs/sessions/2026-12-25-dispatcher-debts-history.md",
@@ -9713,8 +9713,8 @@
     {
       "path": "infra/dsh-spiral-guards/api/openapi.json",
       "type": "config",
-      "bytes": 479,
-      "sha256": "e787141afec714919eff3df460ca769f4c4cc9e66e42d32d34060b49a6927821"
+      "bytes": 1021,
+      "sha256": "93b9bf28749e8ba06996310505a828dcdcd7bbc6488720d6e21a56f0fa07d878"
     },
     {
       "path": "infra/dsh-spiral-guards/CHANGELOG.md",
@@ -15341,8 +15341,8 @@
     {
       "path": "scripts/api-manifest-versions.test.mjs",
       "type": "tests",
-      "bytes": 2132,
-      "sha256": "437b8dfa83caee276a02fa8355fe975269ab5f1bc2baafd75d5848cf76dd5c0e"
+      "bytes": 2263,
+      "sha256": "9096c432a0f07f07be6ea6e317d387e4f7756ce37f13eef39c9debef557cfdb6"
     },
     {
       "path": "scripts/api-smoke.mjs",
@@ -18089,14 +18089,14 @@
     {
       "path": "scripts/verify-stratum-live.mjs",
       "type": "code",
-      "bytes": 9500,
-      "sha256": "346221204a288638bc814778df2b4e5708250e58a7cf437f4096e0d053fe47e3"
+      "bytes": 10086,
+      "sha256": "f9560b00869e27153946b2b818b24e203952c1756d04807ad8ef6ac48af70158"
     },
     {
       "path": "scripts/verify-stratum-live.test.mjs",
       "type": "tests",
-      "bytes": 1545,
-      "sha256": "36a6f30ccaffe6c3569863ed57f3c99a0b6eee2ae3237cf55e7bdd5d84bb1130"
+      "bytes": 2175,
+      "sha256": "1e1393b3405f0d6f4d0df54be1da961a24da2b55cdbaa44063c02a56cf1eb82f"
     },
     {
       "path": "scripts/vscode-dsh-token-sync.mjs",
