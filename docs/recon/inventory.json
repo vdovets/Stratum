@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T21:10:37.602Z",
-  "commit": "b10a0ddeedaf",
+  "generatedAt": "2026-12-25T21:15:10.490Z",
+  "commit": "734605b2ab3a",
   "totals": {
     "files": 2932,
-    "bytes": 26665970,
+    "bytes": 26665972,
     "byType": {
       "docs": 1399,
       "other": 37,
@@ -16,7 +16,7 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10113905,
+      "docs": 10113907,
       "other": 227610,
       "config": 945091,
       "code": 6890788,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "0d1277c2ea664df222e2dae94547d7fccc30479e3a19a4e59d8f229e06604f55"
+    "hash": "9e6664bb7a214d1056ac15d5bf075dfe72325f4cad1befe3e265b8644dac47d1"
   },
   "modules": [
     {
@@ -6695,8 +6695,8 @@
     {
       "path": "docs/sessions/2026-12-22-btc-rebind-close.md",
       "type": "docs",
-      "bytes": 3377,
-      "sha256": "1e8f6a5672d357770a16f7a079e68041d471e1c9e32430d0aaa341b82fa17617"
+      "bytes": 3379,
+      "sha256": "4ce15d2b2467ad219768f272b71d2841c8ad2b501adfe508ac568b43147786ba"
     },
     {
       "path": "docs/sessions/2026-12-22-content-lang-frontmatter.md",

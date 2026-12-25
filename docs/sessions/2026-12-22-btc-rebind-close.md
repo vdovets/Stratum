@@ -2,7 +2,7 @@
 topic: Хвост 77a6db1c (перепривязка) и «Мысли» в roadmap BTC-проекта
 branch: docs/crypto-thoughts-1
 worktree: .worktrees/crypto-thoughts-1
-pr: —
+pr: #1309
 status: влито
 state: archived
 last-touched: 2026-12-26
