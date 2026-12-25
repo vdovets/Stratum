@@ -107,9 +107,11 @@ updated: 2026-12-16
 - Секрет, попавший в чат или в git, считать скомпрометированным и ротировать;
   случай записать в `docs/incidents.md`.
 - **Профиль не читать целиком.** `/root/.dsh/profiles/*/cordis.patch.yml` и его
-  бэкапы `*.bak-*` содержат живые токены (MCP, API). Разрешены только точечные
-  проверки без вывода значения: `grep -c`, `plugin_manager list_plugins`. Правило
-  и конструкция стража — `docs/control-and-safety.md` §24.
+  бэкапы `*.bak-*` содержат живые токены (MCP, API). Точечная проверка без вывода
+  значения — `plugin_manager list_plugins`; shell-`grep` по профилю (включая `grep -c`)
+  страж `BASH_SECRET_READS` спрашивает карточкой в любом режиме, т.к. шаблон может
+  захватить значение; путь профиля в `read`/`grep`/`glob` тоже под `PROTECTED_READ`.
+  Правило и конструкция стража — `docs/control-and-safety.md` §27.
 - **Секрет проходит только через готовый инструмент (10.12).** Значение читает
   либо `scripts/secret-shape.sh` (форма, длина, имена — и ничего больше), либо
   `curl`/`grep` прямо по файлу там, где значение нужно целиком. Разбор файла с
@@ -479,7 +481,7 @@ DSH не рестартит та сессия, где идёт работа; п�
 
 ## Секреты
 
-Никогда не выводить пароли/токены/ключи/`.env`; не коммитить секреты; приватные ключи — только в `ops/ssh/` (в `.gitignore`). Профиль целиком не читать (только `grep -c` и `plugin_manager list_plugins`); форма секрета — только `bash scripts/secret-shape.sh` (никогда `cat`/маски/`grep` по значениям); перед коммитом `bash scripts/check-secrets.sh`. Правила и страж — [docs/control-and-safety.md](../docs/control-and-safety.md) §24, [docs/secrets-contour.md](../docs/secrets-contour.md).
+Никогда не выводить пароли/токены/ключи/`.env`; не коммитить секреты; приватные ключи — только в `ops/ssh/` (в `.gitignore`). Профиль целиком не читать (`plugin_manager list_plugins`; shell-`grep` профиля, включая `grep -c`, идёт через карточку стража — §27); форма секрета — только `bash scripts/secret-shape.sh` (никогда `cat`/маски/`grep` по значениям); перед коммитом `bash scripts/check-secrets.sh`. Правила и страж — [docs/control-and-safety.md](../docs/control-and-safety.md) §24, §27, [docs/secrets-contour.md](../docs/secrets-contour.md).
 
 ## Терминал (жёсткое правило, 2026-12-05)
 
