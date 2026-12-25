@@ -1224,6 +1224,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/enable-ui-sidebar-browser.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Включает встроенный правый sidebar-browser в Web-профиле DSH.",
+      "switchIds": []
+    },
+    {
       "path": "scripts/entity-registry-check.mjs",
       "kind": "node",
       "group": "страж",
@@ -1570,6 +1577,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/install-memory-vault-sync.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Установка таймера синхронизации личного vault (memory-vault-sync) на хост stratum.",
+      "switchIds": []
+    },
+    {
       "path": "scripts/install-ocr.sh",
       "kind": "bash",
       "group": "админ-операция",
@@ -1625,6 +1639,20 @@
       "kind": "bash",
       "group": "скрипт",
       "desc": "Положить токен тегов туда, откуда его читает клиентский плагин «Теги».",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/install-vscode-dsh-sessions.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Устанавливает/проверяет/удаляет companion-расширение stratum.dsh-sessions в code-server.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/install-vscode-token-sync.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Установка таймера синхронизации launch-токена DSH в настройки code-server.",
       "switchIds": []
     },
     {
@@ -2129,6 +2157,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/memory-vault-sync.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Синхронизация личного Obsidian-vault (Яндекс.Диск, WebDAV) с сервером.",
+      "switchIds": []
+    },
+    {
       "path": "scripts/memory.mjs",
       "kind": "node",
       "group": "скрипт",
@@ -2287,6 +2322,41 @@
       "kind": "node",
       "group": "тест",
       "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/patch-harcochen-dynamic-start.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Патч HarcoChen 0.12.0: refreshDynamicPlugins не должен повторно вызывать",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/patch-harcochen-health-timeout.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Локальный обход для HarcoChen 0.12.0: health-check ждёт session/list 1.5 с,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/patch-harcochen-image-attachment.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Локальный патч HarcoChen 0.12.0 под DSH 0.2.2-rc.5:",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/patch-harcochen-open-session.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Локальный патч HarcoChen 0.12.0: команда dsh.switchSession принимает sessionId",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/patch-harcochen-token-refresh.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Патч HarcoChen 0.12.0: после смены dsh.serverUrl/serverToken (token-sync)",
       "switchIds": []
     },
     {
@@ -3507,6 +3577,13 @@
       "kind": "node",
       "group": "тест",
       "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/vscode-dsh-token-sync.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Синхронизация launch-токена DSH в пользовательские настройки code-server",
       "switchIds": []
     },
     {

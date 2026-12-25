@@ -18,6 +18,7 @@ import journal_tests
 import loop_page
 import one_page
 import control_page
+import vscode_page
 import spiral_page
 import program_page
 import tasks_page
@@ -79,7 +80,7 @@ KUMA_SLUG = os.environ.get('KUMA_SLUG', 'stratum')
 
 # Одна версия на сборку. Перед правкой любой страницы поднимать выше последнего
 # тега portal-v*: деплой не выпускает ту же версию дважды.
-VERSION = '1.47.3'
+VERSION = '1.48.2'
 
 # Хеш страницы (docs/spiral-stratum.md §13): sha256 от HTML, в котором поля хеша
 # пусты, а версия, коммит и время сборки заменены метками. Так хеш зависит только
@@ -1906,6 +1907,10 @@ def main():
         open(os.path.join(OUT, 'control.html'), 'w', encoding='utf-8').write(control_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал
         print('control.html: сборка не удалась —', exc)
+    try:
+        open(os.path.join(OUT, 'vscode.html'), 'w', encoding='utf-8').write(vscode_page.page(shell))
+    except Exception as exc:  # одна страница не должна ронять остальной портал
+        print('vscode.html: сборка не удалась —', exc)
     try:
         open(os.path.join(OUT, 'code-review.html'), 'w', encoding='utf-8').write(code_review_page.page(shell))
     except Exception as exc:  # одна страница не должна ронять остальной портал

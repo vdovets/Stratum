@@ -1,0 +1,11 @@
+[Unit]
+Description=Obsidian memory vault sync (Yandex Disk WebDAV)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/memory-vault-sync.sh --sync
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7

@@ -2,9 +2,9 @@
 topic: Перенос крипто-наработок из /workspace в ветку и PR
 branch: chore/foreign-crypto-128
 worktree: .worktrees/foreign-crypto-128
-pr: —
-status: в работе
-state: active
+pr: #1293
+status: влито
+state: archived
 last-touched: 2026-12-25
 date: 2026-12-25
 guards: логик 5, навигатор 5, методист 3
@@ -27,7 +27,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `node scripts/check-session-card.mjs --all`; `check-docs-structure`; `portal-sync`; `links-check`; `check-secrets`; `inventory --check`.
 ## Публикация
-нет
+1b503d2c
 ## Дифф
 projects/crypto/** (новые); docs/portal/crypto.md; docs/sessions/2026-12-23-*.md; карточки; снимки.
 ## Долги

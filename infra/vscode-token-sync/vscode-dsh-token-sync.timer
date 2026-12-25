@@ -1,0 +1,19 @@
+[Unit]
+# Таймер: раз в минуту сверять launch-токен DSH с настройками code-server.
+Description=Sync DSH launch token every minute
+Requires=vscode-dsh-token-sync.service
+
+[Timer]
+# Первый запуск через минуту после загрузки.
+OnBootSec=60s
+# Далее каждые 60 секунд после завершения предыдущего запуска.
+OnUnitActiveSec=60s
+# Синхронизировать пропущенный запуск после простоя.
+Persistent=true
+# Точность срабатывания таймера.
+AccuracySec=5s
+Unit=vscode-dsh-token-sync.service
+
+[Install]
+# Включать вместе с multi-user.target.
+WantedBy=timers.target
