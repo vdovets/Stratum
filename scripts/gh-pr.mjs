@@ -32,7 +32,7 @@
  *
  * Код возврата: 0 — ок; 1 — ошибка/конфликт/красные проверки; 2 — не git/аргументы.
  */
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -590,6 +590,8 @@ function syncSnapshotsBeforePr() {
   const changed = new Set()
   for (const step of SNAPSHOT_STEPS) {
     if (!existsSync(join(root, step.script))) continue
+    const check = spawnSync(process.execPath, [join(root, step.script), '--check'], { cwd: root, stdio: 'pipe' })
+    if (check.status === 0) continue
     try {
       execFileSync(process.execPath, [join(root, step.script), ...step.args], { cwd: root, stdio: 'pipe' })
     } catch (error) {
@@ -626,6 +628,8 @@ function refreshSnapshotsAfterRebase() {
   const changed = new Set()
   for (const step of SNAPSHOT_STEPS) {
     if (!existsSync(join(root, step.script))) continue
+    const check = spawnSync(process.execPath, [join(root, step.script), '--check'], { cwd: root, stdio: 'pipe' })
+    if (check.status === 0) continue
     try {
       execFileSync(process.execPath, [join(root, step.script), ...step.args], { cwd: root, stdio: 'pipe' })
     } catch (error) {
