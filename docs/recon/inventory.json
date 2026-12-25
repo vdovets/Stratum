@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T07:44:13.419Z",
-  "commit": "8687620b",
+  "generatedAt": "2026-12-25T07:44:23.375Z",
+  "commit": "14ca06aa",
   "totals": {
     "files": 2903,
     "bytes": 26524941,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "8fcf70eb3e7bcaefdcd90174845955f3b8dd789b8dbed759be6bc23839ac7780"
+    "hash": "49b30574e3434c7fced222a81f8666d3c9e83c91a9545c214cd7a5cd6944637f"
   },
   "modules": [
     {
@@ -17166,7 +17166,7 @@
       "path": "scripts/portal-sync.mjs",
       "type": "code",
       "bytes": 18273,
-      "sha256": "694087623b5fea17b509b480cd7b3216bc1c37212e0144411558317750b27bb8"
+      "sha256": "e738f3172d6c7d4b6d08dbfa4a38607e9ff86b976a82165860d1d327baf74fcf"
     },
     {
       "path": "scripts/portal-sync.test.mjs",
