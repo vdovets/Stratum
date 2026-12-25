@@ -1,0 +1,17 @@
+{
+  "name": "vision-guard",
+  "package": "@stratum/vision-guard",
+  "version": "0.1.3",
+  "prefix": "/api/stratum/v1/vision-guard",
+  "upstream": "/api/stratum-vision-guard",
+  "readOnly": true,
+  "proxy": true,
+  "permissions": [
+    "read"
+  ],
+  "openapi": "openapi.json",
+  "routes": [
+    "GET /state"
+  ],
+  "health": "/api/stratum/v1/health"
+}

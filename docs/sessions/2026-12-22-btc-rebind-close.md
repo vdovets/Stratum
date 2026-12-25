@@ -3,9 +3,9 @@ topic: Хвост 77a6db1c (перепривязка) и «Мысли» в roadm
 branch: docs/crypto-thoughts-1
 worktree: .worktrees/crypto-thoughts-1
 pr: —
-status: в работе
-state: active
-last-touched: 2026-12-22
+status: влито
+state: archived
+last-touched: 2026-12-26
 date: 2026-12-22
 guards: pending
 приёмка: 0 вопросов — сверка «Мыслей», гейты, T3-заключение

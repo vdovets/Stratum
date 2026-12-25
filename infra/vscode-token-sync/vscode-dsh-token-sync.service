@@ -1,0 +1,15 @@
+[Unit]
+# Сервис синхронизации launch-токена DSH в настройки code-server (HarcoChen attach-only).
+# Запускается по таймеру; сам ничего не печатает, кроме статуса без токена.
+Description=Sync DSH launch token into code-server settings (HarcoChen attach)
+After=docker.service
+Requires=docker.service
+
+[Service]
+# Одноразовый запуск: синхронизировать токен и выйти.
+Type=oneshot
+# Команда выполняется в контейнере dsh, где есть Portainer-токен и SSH-ключ;
+# скрипт пишет settings.json на хосте через ssh, токен передаётся только через stdin.
+ExecStart=/usr/bin/docker exec dsh node /workspace/scripts/vscode-dsh-token-sync.mjs --apply
+# Таймаут: поход в Portainer API + ssh + запись файла.
+TimeoutStartSec=60

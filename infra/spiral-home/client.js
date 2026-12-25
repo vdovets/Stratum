@@ -16,6 +16,7 @@ window.__ModuleLoader__.load({
     const PORTAL = 'https://core.offlinenet.io'
     const API = '/api/stratum-spiral-home/state'
     const FINANCE_API = '/api/stratum-spiral-home/finance'
+    const FINANCE_REFRESH_API = '/api/stratum-spiral-home/finance/refresh'
     const DISPATCHER_API = '/api/stratum-spiral-home/dispatcher'
     const EDITORIAL_API = '/api/stratum-spiral-home/editorial'
     const AUDIT_API = '/api/stratum-spiral-home/audit'
@@ -31,6 +32,7 @@ window.__ModuleLoader__.load({
     const MCP_TOGGLE_API = '/api/stratum-spiral-home/mcp/toggle'
     const SESSIONS_API = '/api/session/list'
     const I18N_API = '/api/stratum-spiral-home/i18n'
+    const APPROVALS_DECIDE_API = '/api/stratum-spiral-home/approvals/decide'
     const REFRESH_MS = 60_000
     const TABS = [
       { id: 'overview', title: 'Обзор' },
@@ -528,6 +530,12 @@ window.__ModuleLoader__.load({
     function fmtNum(n) { return Number(n || 0).toLocaleString('ru-RU') }
     function fmtCost(n) { return n == null ? 'нет цены' : '$' + Number(n).toFixed(4) }
     function fmtPct(n) { return n == null ? '—' : Math.round(Number(n) * 100) + '%' }
+    function financeClassShare(row, classTotal) {
+      if (!row || row.costUsd == null) return null
+      const part = Number(row.costUsd)
+      if (!Number.isFinite(part)) return null
+      return classTotal > 0 ? part / classTotal : 0
+    }
     function RingSegment({ r, color, from, to, label }) {
       const c = 2 * Math.PI * r
       const start = Math.max(0, Math.min(1, Number(from) || 0))
@@ -665,6 +673,24 @@ window.__ModuleLoader__.load({
         ))),
       )
     }
+    function MemoryTranslations({ rows }) {
+      const list = Array.isArray(rows) ? rows : []
+      if (!list.length) return null
+      const cell = { padding: '3px 6px', textAlign: 'left', borderTop: '1px solid var(--dsw-alias-border-l1, #ddd)' }
+      return h('div', { style: { marginTop: '10px' }, 'data-memory-translations': true },
+        h('h3', { style: S.h3 }, 'Переводы'),
+        h('table', { style: { borderCollapse: 'collapse', width: '100%', fontSize: '12px' }, 'aria-label': 'Помеченные переводы' },
+          h('thead', {}, h('tr', {}, ['Исходник', 'Перевод', 'Язык', 'Статус', 'Причина'].map((x) => h('th', { key: x, style: cell }, x)))),
+          h('tbody', {}, list.map((row) => h('tr', { key: row.key || `${row.source}-${row.translation}` },
+            h('td', { style: cell }, row.source),
+            h('td', { style: cell }, row.translation),
+            h('td', { style: cell }, row.lang || '—'),
+            h('td', { style: cell }, row.status === 'ok' ? 'ок' : row.status === 'stale' ? 'устарел' : 'пропал'),
+            h('td', { style: cell }, (row.reasons || []).join(', ') || '—'),
+          ))),
+        ),
+      )
+    }
     function MemoryTypePanel({ type }) {
       if (!type) return h('p', { style: S.empty }, 'Данных о типе памяти нет.')
       const history = type.history || []
@@ -691,6 +717,7 @@ window.__ModuleLoader__.load({
         h(MemoryDataRows, { title: 'Здоровье индексных таблиц', rows: type.tables, kind: 'data-memory-tables' }),
         h(MemoryDataRows, { title: 'Телеметрия сборки', rows: type.telemetry, kind: 'data-memory-telemetry' }),
         h(MemoryStaleFiles, { files: type.staleFiles }),
+        h(MemoryTranslations, { rows: type.translations }),
         (type.notes || []).length ? h('ul', { style: S.list },
           type.notes.map((note, i) => h('li', { key: 'note-' + i, style: { ...S.row, padding: '6px 8px' } }, note)),
         ) : null,
@@ -755,7 +782,7 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function FinanceTab({ data, error, loading, onReload }) {
+    function FinanceTab({ data, error, loading, onReload, onRefresh }) {
       if (!data || !data.snapshot) {
         return h('section', { style: S.section },
           h('h2', { style: S.h2 }, 'Финансы'),
@@ -783,9 +810,10 @@ window.__ModuleLoader__.load({
       let cursor = 0
       const classArcs = classes.map(([k, label, color]) => {
         const row = byClass[k] || {}
-        const share = (row.costUsd != null && classTotal > 0) ? Number(row.costUsd) / classTotal : 0
-        const arc = { k, label, color, from: cursor, to: cursor + share, share, row }
-        cursor += share
+        const share = financeClassShare(row, classTotal)
+        const arcShare = share == null ? 0 : share
+        const arc = { k, label, color, from: cursor, to: cursor + arcShare, share, row }
+        cursor += arcShare
         return arc
       })
       const totalTokens = Number(tokens.total) || 0
@@ -807,17 +835,18 @@ window.__ModuleLoader__.load({
         ...loadArcs.map((a) => ({ ring: 'нагрузка', label: `${a.label}: ${fmtNum(a.tok)} токенов`, share: fmtPct(a.share) })),
       ]
       const center = t.costUsd == null ? 'нет цены' : '$' + Number(t.costUsd).toFixed(2)
-      const staleNote = data.snapshotStale ? ' Снимок устарел (>15 мин): обновите `node infra/spiral-finance/cli.mjs --root /workspace` на хосте.' : ''
+      const staleNote = data.snapshotStale ? ' Снимок устарел (>15 мин): нажмите «Пересобрать снимок».' : ''
       return h('section', { style: S.section, 'data-spiral-finance': true },
         h('div', { style: S.rowTop },
           h('h2', { style: S.h2 }, 'Финансы'),
           h('button', { type: 'button', style: S.button, onClick: onReload, disabled: loading }, loading ? 'Считаю…' : 'Обновить'),
+          h('button', { type: 'button', style: S.button, 'data-spiral-finance-refresh': true, onClick: onRefresh, disabled: loading || !onRefresh }, loading ? 'Считаю…' : 'Пересобрать снимок'),
         ),
         error ? h('div', { role: 'alert', style: { display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' } },
           h('span', { style: S.error }, 'Не удалось обновить: ' + error),
           h('button', { type: 'button', style: S.button, onClick: onReload, disabled: loading }, 'Повторить'),
         ) : null,
-        h('p', { style: S.meta }, `Read-only снимок за ${s.period?.days || 30} дн., МСК; сгенерирован ${formatTime(s.generatedAt)}. ${data.pricing?.source ? 'Прайс: ' + data.pricing.source + ' (' + data.pricing.checkedAt + ').' : 'Прайс не задан.'}${staleNote}`),
+        h('p', { style: S.meta }, `Снимок за ${s.period?.days || 30} дн., МСК; сгенерирован ${formatTime(s.generatedAt)}. ${data.pricing?.source ? 'Прайс: ' + data.pricing.source + ' (' + data.pricing.checkedAt + ').' : 'Прайс не задан.'}${staleNote}`),
         data.pricing?.note ? h('p', { style: S.meta }, data.pricing.note) : null,
         h('div', { style: { display: 'flex', gap: '12px', flexWrap: 'wrap', alignItems: 'center' } },
           h('svg', { viewBox: '0 0 160 160', width: 180, height: 180, role: 'img', 'aria-label': 'Кольца финансов: бюджет не задан, классы стоимости и нагрузка' },
@@ -1346,16 +1375,16 @@ window.__ModuleLoader__.load({
       async function reopen() {
         setBusy(true); setError(''); setMessage('')
         try {
-          const j = await postJson('/api/stratum-session-handoff/make', { sessionId: sid, target: 'docs' })
           if (!actions.startSessionPrompt) throw new Error('uiWorkspace недоступен')
+          const j = await postJson('/api/stratum-session-handoff/make', { sessionId: sid, target: 'docs' })
           actions.startSessionPrompt(j.prompt)
           setMessage('Новая сессия открыта; промт из handoff уже в поле ввода — нажмите Enter. Файл: ' + j.path)
         } catch (err) { setError(err.message) } finally { setBusy(false) }
       }
       const many = info && (info.reminder || info.messages >= 3 || info.requests >= 12)
       const threshold = info && info.thresholdPct ? info.thresholdPct : 65
-      const why = info && info.reason === 'context' ? `контекст ${info.contextPct || 0}% (порог ${threshold}%)` : info && info.reason === 'window-tokens' ? `токены ${info.pressure || 0} / ${info.contextWindow || 0}` : info && info.reason === 'requests' ? `${info.requests || 0} запросов при ${info.pressure || 0} ток.` : info && info.reason === 'savings' ? `экономия ≈ ${info.savingsPerStep || 0} ток./шаг` : ''
-      const budget = info ? `Контекст: ${info.contextPct || 0}% (${info.pressure || 0} / ${info.contextWindow || 0} ток., порог ${threshold}%) · кэш ${info.cachePct || 0}% · сообщений ${info.messages || 0} · запросов ${info.requests || 0}` : ''
+      const why = info && info.reason === 'context' ? `контекст ${info.contextPct || 0}% (порог ${threshold}%)` : info && info.reason === 'window-tokens' ? `токены ${info.pressure || 0} / ${info.contextWindow || 0}` : info && info.reason === 'compacted' ? `контекст уже сжимался (${info.compactions || 1})` : info && info.reason === 'requests' ? `${info.requests || 0} запросов при ${info.pressure || 0} ток.` : info && info.reason === 'savings' ? `экономия ≈ ${info.savingsPerStep || 0} ток./шаг` : ''
+      const budget = info ? `Контекст: ${info.contextPct || 0}% (${info.pressure || 0} / ${info.contextWindow || 0} ток., порог ${threshold}%) · кэш ${info.cachePct || 0}% · сообщений ${info.messages || 0} · запросов ${info.requests || 0} · сжатий ${info.compactions || 0}` : ''
       return h('section', { style: S.section, 'data-spiral-handoff': true },
         h('h2', { style: S.h2 }, 'Переход'),
         h('p', { style: S.meta }, 'Лайфхак: 1 вопрос = 1 сессия (1–3 шага). Переносите этап в новую сессию коротким handoff — старый контекст не потащится.'),
@@ -1694,6 +1723,8 @@ window.__ModuleLoader__.load({
       const questions = Array.isArray(data.questions) ? data.questions : []
       const claims = Array.isArray(data.claims) ? data.claims : []
       const prs = Array.isArray(data.prs) ? data.prs : []
+      const ledger = data.ledger || { present: false, open: 0, items: [], source: 'inbox/duty/ledger.md' }
+      const debts = Array.isArray(ledger.items) ? ledger.items : []
       const states = q.byState || {}
       const openQuestionsCount = questions.filter((item) => (item.status || 'open') === 'open').length
       const expiredQuestionsCount = questions.filter((item) => item.status === 'expired').length
@@ -1803,6 +1834,17 @@ window.__ModuleLoader__.load({
           )
         }))
         : h('p', { style: S.empty }, 'Живых заявок нет.')
+      const debtsView = debts.length
+        ? h('ul', { style: S.list }, debts.map((item) => h('li', { key: 'debt-' + item.line, style: S.row, 'data-dispatcher-debt': item.line },
+            h('div', { style: { ...S.rowTop, flexWrap: 'wrap', minWidth: 0 } },
+              h('b', {}, (item.priority || 'без приоритета') + ' · ' + (item.date || 'без даты') + ' · строка ' + item.line),
+              h('span', { style: S.meta }, item.importance || ''),
+            ),
+            h('div', { style: { ...S.meta, overflowWrap: 'anywhere' } }, 'Что это: ' + (item.what || item.text || '—')),
+            h('div', { style: { ...S.meta, overflowWrap: 'anywhere' } }, 'Подробности и что сделать: ' + (item.details || '—')),
+            h('div', { style: S.meta }, item.purpose || ('Источник: строка ' + item.line + ' в ' + (ledger.source || 'inbox/duty/ledger.md'))),
+          )))
+        : h('p', { style: S.meta }, ledger.present ? 'Открытых долгов нет.' : 'Хост не передал данные о долгах (ledger).')
       const questionsView = questions.length
         ? h('ul', { style: S.list }, questions.map((item, index) => {
           const key = 'q-' + (item.id || index)
@@ -1817,7 +1859,7 @@ window.__ModuleLoader__.load({
           )
         }))
         : h('p', { style: S.meta }, 'Открытых вопросов нет.')
-      const listView = active === 'pr' ? prsView : active === 'claims' ? claimsView : active === 'questions' ? questionsView : worksView
+      const listView = active === 'pr' ? prsView : active === 'claims' ? claimsView : active === 'questions' ? questionsView : active === 'debts' ? debtsView : worksView
       const watchdog = data.watchdog || { present: false }
       const watchdogView = watchdog.present
         ? (Array.isArray(watchdog.alerts) && watchdog.alerts.length
@@ -1842,9 +1884,10 @@ window.__ModuleLoader__.load({
           filterButton('pr', 'PR', prs.length, limits.openPrs, prs.length),
           filterButton('claims', 'Заявки', claims.length, limits.activeClaims, claims.length),
           filterButton('questions', 'Вопросы', openQuestionsCount, limits.openQuestions, openQuestionsCount),
+          filterButton('debts', 'Долги', debts.length, null, debts.length),
         ),
         message ? h('p', { style: S.meta, role: 'status', 'aria-live': 'polite' }, message) : null,
-        h('h3', { style: S.h3 }, active === 'pr' ? `Открытые PR: ${prs.length}` : active === 'claims' ? `Живые заявки: ${claims.length}` : active === 'questions' ? `Вопросы владельцу: ${openQuestionsCount} открытых` + (expiredQuestionsCount ? `, просрочено ${expiredQuestionsCount}` : '') + ` (в списке ${questions.length})` : `Реестр работ: ${works.length} из ${data.worksTotal || works.length}`),
+        h('h3', { style: S.h3 }, active === 'pr' ? `Открытые PR: ${prs.length}` : active === 'claims' ? `Живые заявки: ${claims.length}` : active === 'questions' ? `Вопросы владельцу: ${openQuestionsCount} открытых` + (expiredQuestionsCount ? `, просрочено ${expiredQuestionsCount}` : '') + ` (в списке ${questions.length})` : active === 'debts' ? `Открытые долги: ${debts.length} · ${ledger.source || 'inbox/duty/ledger.md'}` : `Реестр работ: ${works.length} из ${data.worksTotal || works.length}`),
         listView,
         active === 'all' ? h('p', { style: S.meta }, `Карточки: активных ${states.active || 0}, ready ${states.ready || 0}, parked ${states.parked || 0}, архив ${states.archived || 0} · без «Долги» ${q.withoutDebts || 0} · долгов ledger ${q.ledgerOpen || 0} · просрочено вопросов ${q.expiredQuestions || 0} · карточек с деревом ${q.worktreeCards || 0}`) : null,
         h('p', { style: S.meta }, `Снимок ${formatTime(data.generatedAt)} · ${data.source || 'session-dispatcher'} · 0 токенов ИИ` + (data.report && data.report.present ? ` · отчёт: ${data.report.path} от ${formatTime(data.report.updatedAt)}` : ' · отчёт не найден')),
@@ -1946,6 +1989,34 @@ window.__ModuleLoader__.load({
       )
     }
 
+    function ApprovalsCard({ approvals, storeError, busy, message, error, onDecide }) {
+      const list = Array.isArray(approvals) ? approvals : []
+      return h('section', { style: S.section, 'data-spiral-approvals': true },
+        h('div', { style: S.sectionHead },
+          h('h2', { style: S.h2 }, 'Подтверждения API v1'),
+          h('span', { style: S.meta }, list.length ? ('ожидают решения: ' + list.length) : 'ожидающих нет'),
+        ),
+        h('p', { style: S.meta }, 'Запросы на запись через HTTP API v1. Разрешение одноразовое; решение из веба, Telegram или CLI.'),
+        storeError ? h('p', { style: S.error, role: 'alert' }, 'Хранилище approval недоступно: ' + storeError) : null,
+        list.length
+          ? h('div', { style: S.list }, list.map((a) => h('div', { key: a.id, style: S.row, 'data-approval': a.id },
+            h('div', { style: S.rowTop },
+              h('b', null, a.action),
+              h('span', { style: S.badge }, a.expired ? 'истёк' : 'ждёт решения'),
+            ),
+            h('div', { style: S.meta }, 'id ' + a.id + ' · до ' + formatTime(a.expiresAt)),
+            a.reason ? h('div', { style: S.noteText }, a.reason) : null,
+            h('div', { style: S.buttons },
+              h('button', { type: 'button', style: S.button, disabled: Boolean(busy) || Boolean(a.expired), 'data-approval-allow': a.id, onClick: () => onDecide && onDecide(a.id, 'allow') }, busy === a.id ? 'Отправляю…' : 'Разрешить'),
+              h('button', { type: 'button', style: S.button, disabled: Boolean(busy) || Boolean(a.expired), 'data-approval-reject': a.id, onClick: () => onDecide && onDecide(a.id, 'reject') }, 'Отклонить'),
+            ),
+          )))
+          : h('p', { style: S.empty }, 'Ожидающих подтверждений нет.'),
+        message ? h('p', { style: S.status, role: 'status' }, message) : null,
+        error ? h('p', { style: S.error, role: 'alert' }, error) : null,
+      )
+    }
+
     function SpiralHomePage() {
       const [fullscreen, setFullscreen] = useState(false)
       const [tab, setTabState] = useState(tabFromLocation)
@@ -1991,6 +2062,9 @@ window.__ModuleLoader__.load({
       const [editorial, setEditorial] = useState(null)
       const [editorialError, setEditorialError] = useState('')
       const [editorialLoading, setEditorialLoading] = useState(false)
+      const [approvalBusy, setApprovalBusy] = useState('')
+      const [approvalMessage, setApprovalMessage] = useState('')
+      const [approvalError, setApprovalError] = useState('')
       const rootRef = useRef(null)
       const inflight = useRef(false)
       const dispatcherBtnRef = useRef(null)
@@ -2027,6 +2101,17 @@ window.__ModuleLoader__.load({
         }
       }
 
+      const decideApproval = async (id, decision) => {
+        setApprovalBusy(id); setApprovalMessage(''); setApprovalError('')
+        try {
+          await postJson(APPROVALS_DECIDE_API, { id, decision })
+          setApprovalMessage(decision === 'allow' ? 'Разрешено (одноразово): ' + id : 'Отклонено: ' + id)
+          await load()
+        } catch (err) {
+          setApprovalError(err instanceof Error ? err.message : String(err))
+        } finally { setApprovalBusy('') }
+      }
+
       const loadFinance = async () => {
         setFinanceLoading(true)
         try {
@@ -2035,6 +2120,20 @@ window.__ModuleLoader__.load({
           if (!res.ok || payload.ok !== true) throw new Error(payload && payload.message ? String(payload.message) : `хост ответил ${res.status}`)
           setFinance(payload)
           setFinanceError('')
+        } catch (err) {
+          setFinanceError(err instanceof Error ? err.message : String(err))
+        } finally {
+          setFinanceLoading(false)
+        }
+      }
+
+      const refreshFinance = async () => {
+        setFinanceLoading(true)
+        try {
+          const res = await fetch(FINANCE_REFRESH_API, { method: 'POST', credentials: 'same-origin', headers: { accept: 'application/json', 'content-type': 'application/json' }, body: '{}' })
+          const payload = await res.json().catch(() => ({}))
+          if (!res.ok || payload.ok !== true) throw new Error(payload && (payload.message || payload.error) ? String(payload.message || payload.error) : `хост ответил ${res.status}`)
+          await loadFinance()
         } catch (err) {
           setFinanceError(err instanceof Error ? err.message : String(err))
         } finally {
@@ -2272,6 +2371,11 @@ window.__ModuleLoader__.load({
           : h('p', { style: S.status }, loading ? 'Читаю живой снимок…' : 'Снимок ещё не загружен.'),
 
         tab === 'overview' ? h('div', {},
+          h(ApprovalsCard, {
+            approvals: snapshot && snapshot.approvals && Array.isArray(snapshot.approvals.items) ? snapshot.approvals.items : [],
+            storeError: snapshot && snapshot.approvals && snapshot.approvals.ok === false ? String(snapshot.approvals.error || 'ошибка') : '',
+            busy: approvalBusy, message: approvalMessage, error: approvalError, onDecide: decideApproval,
+          }),
           h(Section, { title: 'План', meta: plan ? `сейчас ${plan.current || '—'} · далее ${plan.next || '—'}` : '' },
             plan
               ? h('div', { style: S.cols },
@@ -2361,7 +2465,7 @@ window.__ModuleLoader__.load({
         : tab === 'memory' ? h(MemoryTab, { data: snapshot && snapshot.memory, error, onReload: load, loading })
         : tab === 'plugins' ? h(PluginsTab, { plugins })
         : tab === 'audit' ? h(AuditTab)
-        : tab === 'finance' ? h(FinanceTab, { data: finance, error: financeError, loading: financeLoading, onReload: loadFinance })
+        : tab === 'finance' ? h(FinanceTab, { data: finance, error: financeError, loading: financeLoading, onReload: loadFinance, onRefresh: refreshFinance })
         : tab === 'editorial' ? h(EditorialTab, { data: editorial, error: editorialError, loading: editorialLoading, onReload: loadEditorial })
         : tab === 'economy' ? h(EconomyTab)
         : tab === 'checks' ? h(ChecksTab)
@@ -2397,7 +2501,7 @@ window.__ModuleLoader__.load({
     }
 
     return {
-      __test: { actions, sessionCandidates, GenuiSessionSection, McpServersSection, renderDispatcherBody, requestSessionList, tabFromLocation, writeTabToLocation, RetryError },
+      __test: { actions, sessionCandidates, GenuiSessionSection, McpServersSection, renderDispatcherBody, requestSessionList, tabFromLocation, writeTabToLocation, RetryError, ApprovalsCard, financeClassShare },
       inject: ['slots', 'uiWorkspace', 'remote'],
       apply(ctx) {
         installOnlySpiralMenu()

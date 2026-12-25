@@ -51,7 +51,7 @@ export const AREAS = [
     // иначе тест покрытия скажет, что он ничей (урок 13.12).
     name: 'плагины и приёмник',
     paths: [
-      'infra/approval-explain/', 'infra/approvals-plugin/', 'infra/command-dictionary/', 'infra/dsh/', 'infra/dsh-control/', 'infra/school/',
+      'infra/approval-explain/', 'infra/approvals-plugin/', 'infra/command-dictionary/', 'infra/dsh/', 'infra/dsh-ai-proxy/', 'infra/dsh-next/', 'infra/dsh-control/', 'infra/school/',
       'infra/dsh-laptop/', 'infra/dsh-laptop-mcp/', 'infra/laptop-proxy/', 'infra/laptop-bridge/',
       'infra/dsh-memory-local/', 'infra/dsh-plane-mcp/', 'infra/dsh-push/', 'infra/dsh-pwa/', 'infra/dsh-reconnect/',
       'infra/dsh-registry/', 'infra/dsh-session-folders/',
@@ -59,12 +59,19 @@ export const AREAS = [
       'infra/dsh-spiral-dispatcher/', 'infra/spiral-home/', 'infra/spiral-adapter/', 'infra/spiral-notes/', 'infra/spiral-bookmarks/', 'infra/spiral-finance/',
       'infra/dsh-stratum-mcp/', 'infra/dsh-tags/', 'infra/ingress/', 'infra/pwa/',
       'infra/questions-plugin/', 'infra/search/', 'infra/search-mcp/', 'infra/stratum-mcp/',
-      'infra/stt/',
+      'infra/stt/', 'infra/vscode-dsh-sessions/', 'infra/vscode-token-sync/', 'infra/code/', 'infra/ioainet-volume/', 'infra/memory-vault/',
     ],
     pages: ['docs/portal/plugins.md', 'docs/portal/mcp.md', 'docs/portal/second-opinion.md',
       'docs/portal/perplexity.md', 'docs/portal/tools.md'],
     minLines: 3,
     hint: 'страница «Плагины», «MCP» или «Второе мнение», минимум 3 строки',
+  },
+  {
+    name: 'шина событий',
+    paths: ['scripts/lib/spiral-events.mjs', 'scripts/spiral-event.mjs', 'scripts/spiral-events.test.mjs'],
+    pages: ['docs/portal/spiral.md'],
+    minLines: 1,
+    hint: 'шина событий Спирали — страница «Спираль» docs/portal/spiral.md (события, модули, находки)',
   },
   {
     // Таймеры, бэкапы, панели и прочая инфраструктура без отдельного продукта:
@@ -96,7 +103,7 @@ export const AREAS = [
     paths: ['docs/knowledge-map.md', 'scripts/knowledge-map.mjs'],
     pages: ['docs/knowledge-map.md'],
     // Карта сама страница: изменение втч. удаление строки — обновление.
-    minLines: 0,
+    selfPage: true,
     hint: 'страница «Карта знаний» (knowledge.html) собирается из docs/knowledge-map.md — обновите карту: docs/knowledge-map.md',
   },
   {
@@ -215,9 +222,10 @@ export function checkPortal({ files = [], stats = null, contents = null, body = 
       const missingSections = area.sections.filter((section) => !text.includes(section))
       if (missingSections.length) return false
     }
+    if (area.selfPage) return true
     if (!stats) return true
     const added = pages.reduce((n, file) => n + (Number(stats[file] && stats[file].added) || 0), 0)
-    return added >= (area.minLines || 0)
+    return added >= (area.minLines ?? 1)
   }
   const missing = product.filter((area) => !covered(area))
   const shallow = missing.filter((area) => {

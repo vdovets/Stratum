@@ -65,6 +65,13 @@ test('client bundle: новая личность, вкладка «Очеред�
   assert.match(s, /"panel\.tab\.dispatch": "Очередь"/)
   assert.match(s, /const TAB_DISPATCH = "dms-tab-dispatch"/)
   assert.match(s, /function DispatcherQueue\(/)
+  assert.match(s, /const TAB_DEBTS = "dms-tab-debts"/)
+  assert.match(s, /function DispatcherDebts\(/)
+  assert.match(s, /data-spiral-dispatcher-debts/)
+  assert.match(s, /data-spiral-dispatcher-debt/)
+  assert.match(s, /"Что это: "/)
+  assert.match(s, /"Подробности и что сделать: "/)
+  assert.match(s, /"Долги"/)
   assert.match(s, /const DISPATCHER_QUEUE_API = "\/api\/stratum-spiral-home\/dispatcher"/)
   assert.match(s, /data-spiral-dispatcher-queue/)
   assert.match(s, /data-dispatcher-filter/)
@@ -203,6 +210,49 @@ test('host: session-catalog читает активные и архивные с
   assert.equal(byId.get('s1').archived, false)
   assert.equal(byId.get('s2').archived, true)
   assert.equal(out.pending, 2, 'заголовки без проекций ждут потокового добора')
+})
+
+test('host: session-catalog — серверные query/domain/workspace и пагинация', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'spiral-dispatcher-'))
+  const runtime = {
+    config: () => ({ enabled: true, historyFiles: true, healthCheck: true, directDelete: false, columns: 3 }),
+    dshHome: home,
+    ctx: { get: () => undefined },
+    registry: () => ({ archivedSessionIds: ['s2'] }),
+    sessionQuery: () => ({
+      listSessions: async () => [
+        { header: { id: 's1', cwd: '/a', createdAt: 1000 } },
+        { header: { id: 's2', cwd: '/b', createdAt: 2000 } },
+        { header: { id: 's3', cwd: '/a', createdAt: 3000 } },
+      ],
+    }),
+    tombstones: new Map(),
+    tombstonesFile: join(home, 'tombstones.jsonl'),
+    titles: undefined,
+    log: () => {},
+  }
+  const all = await host.handleMethod('session-catalog', {}, runtime)
+  assert.equal(all.total, 3)
+  assert.equal(all.limit, 0)
+  const q = await host.handleMethod('session-catalog', { query: 's2' }, runtime)
+  assert.deepEqual(q.items.map((x) => x.sessionId), ['s2'])
+  assert.equal(q.total, 1)
+  const active = await host.handleMethod('session-catalog', { domain: 'active' }, runtime)
+  assert.deepEqual(active.items.map((x) => x.sessionId), ['s1', 's3'])
+  const page = await host.handleMethod('session-catalog', { workspace: '/a', offset: 1, limit: 1 }, runtime)
+  assert.equal(page.total, 2)
+  assert.deepEqual(page.items.map((x) => x.sessionId), ['s3'])
+  assert.equal(page.offset, 1)
+  assert.equal(page.limit, 1)
+  await host.handleMethod('session-history-favorite-set', { sessionId: 's1', favorite: true }, runtime)
+  const fav = await host.handleMethod('session-catalog', { favoritesOnly: true }, runtime)
+  assert.deepEqual(fav.items.map((x) => x.sessionId), ['s1'])
+  const capped = await host.handleMethod('session-catalog', { limit: 999 }, runtime)
+  assert.equal(capped.limit, 500)
+  const wsPrefix = await host.handleMethod('session-catalog', { query: 'workspace:/a' }, runtime)
+  assert.deepEqual(wsPrefix.items.map((x) => x.sessionId), ['s1', 's3'])
+  const badLimit = await host.handleMethod('session-catalog', { limit: 0 }, runtime)
+  assert.equal(badLimit.ok, false)
 })
 
 test('host: favorites set/list — обратимый JSON-файл под dshHome, без сети', async () => {
@@ -382,4 +432,49 @@ test('host: optimistic version настроек — expectedRevision защищ�
   assert.equal(ok.ok, true)
   assert.equal(ok.revision, 2)
   assert.equal(updates, 1)
+})
+
+test('host: optimistic version rename/move — expectedRevision защищает от перезаписи', async () => {
+  const home = mkdtempSync(join(tmpdir(), 'disp-rev-'))
+  mkdirSync(join(home, 'storages'), { recursive: true })
+  let renames = 0
+  const runtime = {
+    dshHome: home,
+    config: () => ({ enabled: true, historyFiles: true, healthCheck: true }),
+    ctx: {
+      get: (name) => (name === 'sessionController' ? { session: { rename: async () => { renames += 1; return { title: 'T', seq: renames } } } } : undefined),
+      waterfall: Object.assign(async () => {}, { call: async () => [] }),
+    },
+    titles: { invalidate() {} },
+    mutationLease: undefined,
+  }
+  const first = await host.handleMethod('session-rename', { sessionId: 's1', title: 'T', expectedRevision: 0 }, runtime)
+  assert.equal(first.ok, true)
+  assert.equal(first.revision, 1)
+  assert.equal(renames, 1)
+  const stale = await host.handleMethod('session-rename', { sessionId: 's1', title: 'T2', expectedRevision: 0 }, runtime)
+  assert.equal(stale.ok, false)
+  assert.equal(stale.code, 'version-conflict')
+  assert.equal(stale.revision, 1)
+  assert.equal(renames, 1)
+  const moveStale = await host.handleMethod('session-move-workspace', { sessionId: 's1', targetWorkspaceId: 'w1', expectedRevision: 0 }, runtime)
+  assert.equal(moveStale.ok, false)
+  assert.equal(moveStale.code, 'version-conflict')
+  assert.equal(moveStale.revision, 1)
+  const bad = await host.handleMethod('session-rename', { sessionId: 's1', title: 'T', expectedRevision: -1 }, runtime)
+  assert.equal(bad.ok, false)
+  const next = await host.handleMethod('session-rename', { sessionId: 's1', title: 'T3', expectedRevision: 1 }, runtime)
+  assert.equal(next.ok, true)
+  assert.equal(next.revision, 2)
+  assert.equal(renames, 2)
+  assert.equal(JSON.parse(readFileSync(join(home, 'storages', 'spiral-dispatcher-revision.json'), 'utf8')).revision, 2)
+})
+
+test('client bundle: optimistic version rename/move отправляет expectedRevision и помнит revision', () => {
+  const s = readFileSync(clientPath, 'utf8')
+  assert.match(s, /function callRevisionMutation/)
+  assert.match(s, /expectedRevision: lastCatalogRevision/)
+  assert.match(s, /callRevisionMutation\("session-rename"/)
+  assert.ok((s.match(/callRevisionMutation\("session-move-batch"/g) || []).length >= 3, 'все move-вызовы через revision')
+  assert.match(s, /rememberRevision\(await callHostAny\(method, body\)\)/)
 })

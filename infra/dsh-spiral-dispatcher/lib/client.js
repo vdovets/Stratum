@@ -1621,9 +1621,23 @@ window.__ModuleLoader__.load({
 		* 路由、同一返回形状），保留调用面不迁移。
 		*/
 		const callSteward = callHostAny;
+		/** Ревизия мутаций Диспетчерской из последнего каталога/ответа хоста. */
+		let lastCatalogRevision;
+		/** Запомнить ревизию из ответа хоста (успех или version-conflict). */
+		function rememberRevision(res) {
+			if (res !== null && typeof res === "object" && typeof res.revision === "number") lastCatalogRevision = res.revision;
+			return res;
+		}
+		/** Мутация с optimistic version: шлёт ожидаемую ревизию и обновляет её из ответа. */
+		function callRevisionMutation(method, body) {
+			return callHostAny(method, {
+				...body,
+				...typeof lastCatalogRevision === "number" ? { expectedRevision: lastCatalogRevision } : {}
+			}).then(rememberRevision);
+		}
 		/** POST 到 items 形状的 fenced 方法（管理台语料 session-catalog 用）。 */
 		async function callStewardItems(method, body) {
-			const res = await callHostAny(method, body);
+			const res = rememberRevision(await callHostAny(method, body));
 			if (res.ok === true && Array.isArray(res.items)) return {
 				ok: true,
 				items: res.items
@@ -1633,7 +1647,31 @@ window.__ModuleLoader__.load({
 				items: [],
 				error: res.error ?? "Ошибка запроса"
 			};
-		}
+        }
+        /** Серверная пагинация каталога: страницы по 500, пока offset < total. */
+        async function loadCatalogPaged(body = {}, pageSize = 500) {
+          const items = [];
+          let offset = 0;
+          let total = Infinity;
+          for (let guard = 0; guard < 100 && offset < total; guard += 1) {
+            const res = rememberRevision(await callHostAny("session-catalog", { ...body, offset, limit: pageSize }));
+            if (!(res && res.ok === true && Array.isArray(res.items))) return { ok: false, items: [], error: res?.error ?? "Ошибка запроса" };
+            items.push(...res.items);
+            if (res.items.length === 0) break;
+            offset += res.items.length;
+            if (!Number.isFinite(Number(res.total))) break;
+            total = Number(res.total);
+          }
+          if (Number.isFinite(total) && offset < total) return { ok: false, items, error: "каталог больше 50 000 записей — нужна более узкая выборка" };
+          return { ok: true, items };
+        }
+        /** Одна страница каталога (по умолчанию limit 500): весь каталог заранее не тянем. */
+        async function loadCatalogPage(body = {}, offset = 0, pageSize = 500) {
+          const res = rememberRevision(await callHostAny("session-catalog", { ...body, offset, limit: pageSize }));
+          if (!(res && res.ok === true && Array.isArray(res.items))) return { ok: false, items: [], total: 0, error: res?.error ?? "Ошибка запроса" };
+          const total = Number.isFinite(Number(res.total)) ? Number(res.total) : res.items.length;
+          return { ok: true, items: res.items, total, offset, limit: pageSize };
+        }
 		/**
 		* 解析**一个** SSE 帧（不含结尾空行分隔）。
 		*
@@ -3845,7 +3883,7 @@ window.__ModuleLoader__.load({
 		* @returns 动作结果；`code` 供调用方判断能否降级。
 		*/
 		async function renameViaHostRoute(id, title) {
-			const res = await callHostAny("session-rename", {
+			const res = await callRevisionMutation("session-rename", {
 				sessionId: id,
 				title
 			});
@@ -4109,7 +4147,7 @@ window.__ModuleLoader__.load({
 .dmss_grid.dmss_gridOne .dmss_rowActions{opacity:1;justify-content:flex-end;gap:5px}
 .dmss_grid.dmss_gridOne .dmss_iconBtn{width:24px;height:24px}
 /* 卡片本体：标题行 + 工作区元信息两行，整块可点（打开会话）。 */
-.dmss_row{box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;height:auto;margin:0;padding:9px 11px;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-3,rgba(127,127,127,.05));color:var(--dsw-alias-label-primary);font:inherit;text-align:left;cursor:pointer;user-select:none;transition:border-color .14s ease-out,background-color .14s ease-out}
+.dmss_row{box-sizing:border-box;display:flex;flex-direction:column;align-items:stretch;gap:4px;min-width:0;height:auto;margin:0;padding:9px 11px;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-layer-3,rgba(127,127,127,.05));color:var(--dsw-alias-label-primary);font:inherit;text-align:left;cursor:pointer;user-select:none;transition:border-color .14s ease-out,background-color .14s ease-out;content-visibility:auto;contain-intrinsic-size:auto 84px}
 .dmss_row:hover{border-color:var(--dsw-alias-state-business-primary);background:var(--dsw-alias-interactive-bg-hover)}
 /* 单击选中态：告诉用户「点到了但没跳转」，双击才会打开会话。 */
 .dmss_rowActive{border-color:var(--dsw-alias-state-business-primary);box-shadow:inset 0 0 0 1px var(--dsw-alias-state-business-primary)}
@@ -4179,6 +4217,8 @@ window.__ModuleLoader__.load({
 			});
 			const [confirmPurge, setConfirmPurge] = (0, react.useState)(false);
 			const [visibleLimit, setVisibleLimit] = (0, react.useState)(120);
+			const [catalogTotal, setCatalogTotal] = (0, react.useState)(null);
+			const [loadingMore, setLoadingMore] = (0, react.useState)(false);
 			const [activeId, setActiveId] = (0, react.useState)(null);
 			const [domain, setDomain] = (0, react.useState)("all");
 			const [favorites, setFavorites] = (0, react.useState)(/* @__PURE__ */ new Set());
@@ -4282,39 +4322,76 @@ window.__ModuleLoader__.load({
 			};
 			const titleStream = (0, react.useRef)(null);
 			(0, react.useEffect)(() => {
-				if (sessions !== null) return;
 				let cancelled = false;
-				callStewardItems("session-catalog", {}).then((res) => {
-					if (cancelled) return;
-					if (res.ok) {
-						setSessions(res.items);
-						setSelected(/* @__PURE__ */ new Set());
-						setConfirmPurge(false);
-						const pending = res.items.filter((item) => item.titleSource === "pending").map((item) => item.sessionId);
-						titleStream.current?.abort();
-						titleStream.current = null;
-						if (pending.length === 0) return;
-						titleStream.current = streamCatalogTitles(pending, {
-							onTitle: (event) => {
-								setSessions((prev) => prev === null ? prev : prev.map((row) => row.sessionId === event.sessionId ? {
-									...row,
-									...typeof event.title === "string" && event.title !== "" ? { title: event.title } : {},
-									titleSource: event.source === "prefix" ? "cache" : event.source === "none" ? "none" : row.titleSource
-								} : row));
-							},
-							onError: () => {
-								setSessions((prev) => prev === null ? prev : prev.map((row) => row.titleSource === "pending" ? {
-									...row,
-									titleSource: "none"
-								} : row));
-							}
-						});
-					} else setSessionsError(res.error ?? "Не удалось прочитать список сессий");
-				});
+				let timer = 0;
+				const params = {};
+				const query = textFilter.trim();
+				if (query !== "") params.query = query;
+				if (domain !== "all") params.domain = domain;
+				if (favoritesOnly) params.favoritesOnly = true;
+				const load = () => {
+					setSessionsError(null);
+					loadCatalogPage(params, 0, 500).then((res) => {
+						if (cancelled) return;
+						if (res.ok) {
+							setCatalogTotal(res.total);
+							setSessions(res.items);
+							setSelected(/* @__PURE__ */ new Set());
+							setConfirmPurge(false);
+							const pending = res.items.filter((item) => item.titleSource === "pending").map((item) => item.sessionId);
+							titleStream.current?.abort();
+							titleStream.current = null;
+							if (pending.length === 0) return;
+							titleStream.current = streamCatalogTitles(pending, {
+								onTitle: (event) => {
+									setSessions((prev) => prev === null ? prev : prev.map((row) => row.sessionId === event.sessionId ? {
+										...row,
+										...typeof event.title === "string" && event.title !== "" ? { title: event.title } : {},
+										titleSource: event.source === "prefix" ? "cache" : event.source === "none" ? "none" : row.titleSource
+									} : row));
+								},
+								onError: () => {
+									setSessions((prev) => prev === null ? prev : prev.map((row) => row.titleSource === "pending" ? {
+										...row,
+										titleSource: "none"
+									} : row));
+								}
+							});
+						} else setSessionsError(res.error ?? "Не удалось прочитать список сессий");
+					});
+				};
+				timer = setTimeout(load, query === "" ? 0 : 250);
 				return () => {
 					cancelled = true;
+					clearTimeout(timer);
+					titleStream.current?.abort();
+					titleStream.current = null;
 				};
-			}, [sessions]);
+			}, [domain, favoritesOnly, textFilter]);
+			/** Догрузка следующей серверной страницы (или +120 к уже загруженным). */
+			const loadMoreCatalog = () => {
+				if (sessions === null || loadingMore) return;
+				if (catalogTotal !== null && sessions.length >= catalogTotal) {
+					setVisibleLimit((n) => n + 120);
+					return;
+				}
+				const params = {};
+				const query = textFilter.trim();
+				if (query !== "") params.query = query;
+				if (domain !== "all") params.domain = domain;
+				if (favoritesOnly) params.favoritesOnly = true;
+				setLoadingMore(true);
+				loadCatalogPage(params, sessions.length, 500).then((res) => {
+					setLoadingMore(false);
+					if (!res.ok) {
+						setSessionsError(res.error ?? "Не удалось догрузить список сессий");
+						return;
+					}
+					setCatalogTotal(res.total);
+					setSessions((prev) => [...(prev ?? []), ...res.items]);
+					setVisibleLimit((n) => n + 120);
+				});
+			};
 			(0, react.useEffect)(() => () => {
 				titleStream.current?.abort();
 				titleStream.current = null;
@@ -4657,7 +4734,7 @@ window.__ModuleLoader__.load({
 				setMovePicker(null);
 				const requested = picker.sessionIds.length;
 				const targetTitle = picker.rows.find((row) => row.id === targetWorkspaceId)?.title ?? targetWorkspaceId;
-				callHostAny("session-move-batch", {
+				callRevisionMutation("session-move-batch", {
 					sessionIds: picker.sessionIds,
 					targetWorkspaceId
 				}).then((res) => {
@@ -5115,21 +5192,20 @@ window.__ModuleLoader__.load({
 						})
 					])
 				])))]]))),
-				...(matchedTotal > shownTotal ? [(0, react.createElement)("div", {
+				...(matchedTotal > shownTotal || (catalogTotal !== null && (sessions?.length ?? 0) < catalogTotal) ? [(0, react.createElement)("div", {
 					key: "more",
 					className: "dmss_batchBar"
 				}, [
 					(0, react.createElement)("span", {
 						key: "info",
 						className: "dmss_batchInfo"
-					}, uiText(`Показано ${shownTotal} из ${matchedTotal}`, `Showing ${shownTotal} of ${matchedTotal}`)),
+					}, uiText(`Показано ${shownTotal} из ${catalogTotal !== null && (sessions?.length ?? 0) < catalogTotal ? catalogTotal : matchedTotal}`, `Showing ${shownTotal} of ${catalogTotal !== null && (sessions?.length ?? 0) < catalogTotal ? catalogTotal : matchedTotal}`)),
 					(0, react.createElement)("button", {
 						key: "moreBtn",
 						type: "button",
 						className: "dmss_actBtn",
-						onClick: () => {
-							setVisibleLimit((n) => n + 120);
-						}
+						disabled: loadingMore,
+						onClick: loadMoreCatalog
 					}, uiText("Показать ещё", "Show more"))
 				])] : [])
 			];
@@ -5243,6 +5319,7 @@ window.__ModuleLoader__.load({
 		/** 页签 id（导出供测试断言）。 */
 		const TAB_HEALTH = "dms-tab-health";
 		const TAB_DISPATCH = "dms-tab-dispatch";
+		const TAB_DEBTS = "dms-tab-debts";
 		const TAB_MANAGE = "dms-tab-manage";
 		const TAB_CLEANUP = "dms-tab-cleanup";
 		/**
@@ -5473,6 +5550,65 @@ window.__ModuleLoader__.load({
 				Array.isArray(data.errors) && data.errors.length ? e("p", { key: "errs", className: "sdq_error" }, data.errors.join("; ")) : null
 			]);
 		}
+		function DispatcherDebts() {
+			const e = (0, react.createElement);
+			const [data, setData] = (0, react.useState)(null);
+			const [error, setError] = (0, react.useState)("");
+			const [loading, setLoading] = (0, react.useState)(false);
+			const [updatedAt, setUpdatedAt] = (0, react.useState)("");
+			const load = async (refresh) => {
+				setLoading(true);
+				try {
+					const res = await fetch(DISPATCHER_QUEUE_API + (refresh === true ? "?refresh=1" : ""), {
+						credentials: "same-origin",
+						headers: { accept: "application/json" }
+					});
+					const payload = await res.json().catch(() => null);
+					if (!res.ok || !payload || payload.ok === false && !payload.quotas) throw new Error(payload && (payload.message || payload.error) ? String(payload.message || payload.error) : "хост ответил " + res.status);
+					setData(payload);
+					setUpdatedAt((/* @__PURE__ */ new Date()).toISOString());
+					setError("");
+				} catch (err) {
+					setError(String(err && err.message ? err.message : err));
+				} finally {
+					setLoading(false);
+				}
+			};
+			(0, react.useEffect)(() => {
+				sdqInjectCss();
+				void load(false);
+				const timer = setInterval(() => { void load(false); }, 6e4);
+				return () => clearInterval(timer);
+			}, []);
+			if (!data) return e("div", { className: "sdq_root", "data-spiral-dispatcher-debts": true }, [
+				e("div", { key: "head", className: "sdq_head" }, [
+					e("h3", { key: "title", className: "sdq_title" }, "Диспетчерская: долги простыми словами"),
+					e("button", { key: "refresh", type: "button", className: "sdq_btn", onClick: () => { void load(true); }, disabled: loading }, loading ? "Считаю…" : "Обновить")
+				]),
+				error ? e("p", { key: "error", className: "sdq_error", role: "alert" }, "Долги: " + error) : e("p", { key: "load", className: "sdq_muted" }, "Читаю очередь долгов…")
+			]);
+			const ledger = data.ledger || { present: false, open: 0, items: [], source: "inbox/duty/ledger.md" };
+			const items = Array.isArray(ledger.items) ? ledger.items : [];
+			const list = items.length ? e("ul", { className: "sdq_list" }, items.map((item) => e("li", { key: "debt-" + item.line, className: "sdq_card", "data-spiral-dispatcher-debt": item.line }, [
+				e("div", { key: "t", className: "sdq_row" }, [
+					e("b", { key: "b" }, (item.priority || "без приоритета") + " · " + (item.date || "без даты") + " · строка " + item.line),
+					e("span", { key: "m", className: "sdq_muted" }, item.importance || "")
+				]),
+				e("div", { key: "what", className: "sdq_meta" }, "Что это: " + (item.what || item.text || "")),
+				e("div", { key: "details", className: "sdq_muted sdq_meta" }, "Подробности и что сделать: " + (item.details || "—")),
+				e("div", { key: "purpose", className: "sdq_muted sdq_meta" }, item.purpose || ("Источник: строка " + item.line + " в " + (ledger.source || "inbox/duty/ledger.md")))
+			]))) : e("p", { className: "sdq_muted" }, "Открытых долгов нет.");
+			return e("div", { className: "sdq_root", "data-spiral-dispatcher-debts": true }, [
+				e("div", { key: "head", className: "sdq_head" }, [
+					e("h3", { key: "title", className: "sdq_title" }, "Диспетчерская: долги простыми словами"),
+					e("button", { key: "refresh", type: "button", className: "sdq_btn", onClick: () => { void load(true); }, disabled: loading }, loading ? "Считаю…" : "Обновить")
+				]),
+				error ? e("p", { key: "error", className: "sdq_error", role: "alert" }, "Долги: " + error) : null,
+				e("p", { key: "meta", className: "sdq_muted" }, "Открытых долгов: " + (ledger.open ?? items.length) + (ledger.present ? "" : " (файл ledger не найден)") + " · источник: " + (ledger.source || "inbox/duty/ledger.md") + " · 0 токенов ИИ"),
+				e("div", { key: "list" }, [list]),
+				e("p", { key: "snap", className: "sdq_muted" }, "Снимок " + sdqTime(data.generatedAt) + " · обновлено " + sdqTime(updatedAt))
+			]);
+		}
 		/** 会话管理对话框 / 整页。 */
 		function StewardPanel({ t, healthCheck, historyFiles = true, openSession, onClose, variant = "dialog", services, columns }) {
 			const [tab, setTab] = (0, react.useState)("dispatch");
@@ -5515,6 +5651,16 @@ window.__ModuleLoader__.load({
 				}
 			}, "Очередь"));
 			tabs.push((0, react.createElement)("button", {
+				key: TAB_DEBTS,
+				id: TAB_DEBTS,
+				type: "button",
+				className: `dms_tab${tab === "debts" ? " dms_tabActive" : ""}`,
+				"aria-selected": tab === "debts",
+				onClick: () => {
+					setTab("debts");
+				}
+			}, "Долги"));
+			tabs.push((0, react.createElement)("button", {
 				key: TAB_MANAGE,
 				id: TAB_MANAGE,
 				type: "button",
@@ -5547,7 +5693,7 @@ window.__ModuleLoader__.load({
 			const body = tab === "dispatch" ? (0, react.createElement)(DispatcherQueue, {
 				openSession,
 				deferOpen: variant === "page"
-			}) : tab === "manage" ? (0, react.createElement)("div", { style: {
+			}) : tab === "debts" ? (0, react.createElement)(DispatcherDebts, {}) : tab === "manage" ? (0, react.createElement)("div", { style: {
 				display: "flex",
 				flexDirection: "column",
 				flex: "1 1 auto",
@@ -6061,7 +6207,7 @@ window.__ModuleLoader__.load({
 			const cwdBySession = /* @__PURE__ */ new Map();
 			let disposed = false;
 			const loadSessions = deps.loadSessions ?? (async () => {
-				const res = await callStewardItems("session-catalog", {});
+				const res = await loadCatalogPaged({});
 				return res.ok ? res.items : [];
 			});
 			const refresh = () => {
@@ -6217,7 +6363,7 @@ window.__ModuleLoader__.load({
 			};
 			const pick = (row) => {
 				setRows(null);
-				callHostAny("session-move-batch", {
+				callRevisionMutation("session-move-batch", {
 					sessionIds: [sessionId],
 					targetWorkspaceId: row.id
 				}).then((res) => {
@@ -6510,7 +6656,7 @@ window.__ModuleLoader__.load({
 				const log = (msg) => {
 					console.warn(`[dsh-manage-session] ${msg}`);
 				};
-				const runMove = (sessionId, workspaceId) => callHostAny("session-move-batch", {
+				const runMove = (sessionId, workspaceId) => callRevisionMutation("session-move-batch", {
 					sessionIds: [sessionId],
 					targetWorkspaceId: workspaceId
 				}).then((res) => {
@@ -6863,6 +7009,7 @@ window.__ModuleLoader__.load({
 		exports.STEWARD_ENTRY_ID = STEWARD_ENTRY_ID;
 		exports.STEWARD_SETTINGS_NAMESPACE = STEWARD_SETTINGS_NAMESPACE;
 		exports.StewardEntry = StewardEntry;
+		exports.TAB_DEBTS = TAB_DEBTS;
 		exports.TAB_HEALTH = TAB_HEALTH;
 		exports.apply = apply;
 		exports.hasPanelToolSeat = hasPanelToolSeat;

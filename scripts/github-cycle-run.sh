@@ -21,6 +21,12 @@ OUT="/tmp/github-report-$DATE.md"
   echo
   echo "## collab-metrics"
   node scripts/collab-metrics.mjs --json 2>&1 | head -c 3000
+  echo
+  echo "## contour-keeper"
+  node scripts/contour-keeper.mjs --fix 2>&1 || echo "(код: $?)"
+  echo
+  echo "## live verify (плагины, API, ledger долгов)"
+  node scripts/verify-stratum-live.mjs 2>&1 | tail -6 || true
 } > "$OUT"
 if node scripts/github-mail.mjs --file "$OUT" --subject "отчёт GitHub $DATE" --tag "[GH]" >/tmp/github-mail-$DATE.log 2>&1; then
   echo "GitHub-цикл: отчёт собран, письмо [GH] ушло ($OUT)"

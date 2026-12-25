@@ -1,0 +1,72 @@
+# Стек code — VS Code Server (code-server) в браузере.
+# Назначение: отдельный контейнер VS Code, который видит общий с DSH воркспейс /workspace
+# и открывает его через https://code.offlinenet.io/?folder=/workspace.
+# Значения секретов сюда не записываются: PASSWORD приходит из Portainer env CODE_PASSWORD.
+
+services:
+  code:
+    # Ограничение памяти контейнера: редактор + расширения агентов (Kilo/Continue) не должны съесть хост.
+    mem_limit: 768m
+    # Лимит памяти+swap: ограничивает суммарный swap контейнера.
+    memswap_limit: 1280m
+    # Ограничение CPU: два ядра на редактор и языковые серверы.
+    cpus: 2
+    # Образ VS Code Server; тег закреплён, чтобы обновление было осознанным.
+    image: codercom/code-server:4.146.0
+    # Имя контейнера: по нему ходят scripts/portainer-stack.mjs и docker exec.
+    container_name: code
+    # Автоподъём после рестарта Docker/хоста, кроме ручной остановки.
+    restart: unless-stopped
+    environment:
+      # Пароль code-server из Portainer env CODE_PASSWORD; в репозиторий не попадает.
+      PASSWORD: ${CODE_PASSWORD}
+      # Часовой пояс контейнера — UTC (как у остальных инфраструктурных сервисов).
+      TZ: UTC
+    command:
+      # Слушать HTTP на всех интерфейсах контейнера; наружу порт не публикуется напрямую.
+      - "--bind-addr"
+      - "0.0.0.0:8080"
+      # Аутентификация по паролю (PASSWORD выше).
+      - "--auth"
+      - "password"
+      # Не отправлять телеметрию code-server.
+      - "--disable-telemetry"
+      # Не проверять обновления из контейнера.
+      - "--disable-update-check"
+    volumes:
+      # Данные code-server: настройки, расширения и состояние редактора; читает/пишет только контейнер code.
+      - /opt/stacks/code/data:/home/coder/.local/share/code-server
+      # Пустой каталог проектов code-server (совместимость с прежним монтированием).
+      - /opt/stacks/code/projects:/home/coder/projects
+      # Общий воркспейс с DSH: тот же хост-том и тот же путь /workspace — паритет путей для diff/ссылок.
+      - /srv/stratum/volume:/workspace
+      # Чувствительные и служебные каталоги скрыты пустым root-only каталогом (только чтение):
+      # secrets (ключи DSH), backups, .cache, .tmp, var, tmp, inbox/backups, ops (SSH-ключи).
+      - /opt/stacks/code/hidden:/workspace/secrets:ro
+      - /opt/stacks/code/hidden:/workspace/backups:ro
+      - /opt/stacks/code/hidden:/workspace/.cache:ro
+      - /opt/stacks/code/hidden:/workspace/.tmp:ro
+      - /opt/stacks/code/hidden:/workspace/var:ro
+      - /opt/stacks/code/hidden:/workspace/tmp:ro
+      - /opt/stacks/code/hidden:/workspace/inbox/backups:ro
+      - /opt/stacks/code/hidden:/workspace/ops:ro
+      # Скрыть встроенный Copilot Chat (GitHub.copilot-chat) пустым каталогом поверх расширения.
+      - /opt/stacks/code/empty-ext:/usr/lib/code-server/lib/vscode/extensions/copilot:ro
+    logging:
+      # Драйвер логов Docker — файлы json-file.
+      driver: json-file
+      # Ротация: максимум 10 МБ на файл.
+      options:
+        max-size: "10m"
+        # Ротация: хранить максимум 3 файла.
+        max-file: "3"
+    security_opt:
+      # Запрет повышения привилегий внутри контейнера.
+      - no-new-privileges:true
+    networks:
+      # Внутренняя сеть с reverse proxy (NPM); DSH доступен по имени dsh:3080.
+      - proxy_net
+# Сеть создана вне стека (её использует NPM/DSH/другие сервисы).
+networks:
+  proxy_net:
+    external: true

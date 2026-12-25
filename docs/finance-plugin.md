@@ -221,3 +221,15 @@
 - Автоцены/таймер: `finance-prices.timer` enabled/active (05:10 UTC = 08:10 МСК); `--apply` 17:27:50.709Z: ok=true, checkedAt 2026-12-21, changed 0, errors []; DeepSeek peak-цены без изменений, OpenRouter deepseek-v4.1-flash-1214 0.034/0.0165/0/0.6, qwen4-35b-a3b 0.02/0/0/0.15; fallback — последний прайс + `var/finance/prices-update-status.json`.
 - Снимок: 2026-12-21T17:26:43.266Z, 1167 сессий, 36 642 646 590 токенов, стоимость $449.4886, unpriced 0, byModel 5, cacheSavingsUsd 11021.926 (эффект кэша, оценка). API `/finance` 200: pricing.checkedAt 2026-12-21/sources ok/status ok; extras.budget «не задан»/referenceUsd 19.45945, pluginEffect «не измерено»; живые балансы DeepSeek и OpenRouter — hasData true, errors []. `/finance/export` CSV 200 text/csv (`id,date_msk,...`), JSON 200 `meta.period.timezone Europe/Moscow`.
 - Тесты 122/122 (Spiral 104 + finance 10 + scripts 8); `code-review-loop --check` — 27 модулей, чисто; E6.2 status done, current E6.3, next E6.4.
+
+## 23.12.2026 — live-проверка finance-host-restart
+- Live-проверка P2-долга `finance-host-restart` на Spiral UI 0.20.0 (verify ok ts 06:28:47Z): `GET /api/stratum-spiral-home/finance` → 200, `ok:true`, версия 0.20.0, `errors:[]`; живые балансы: DeepSeek CNY 69.70 / USD -0.16, OpenRouter credits 10 / usage 2.545 / remaining 7.455; вкладка «Финансы» входит в live Spiral UI 0.20.0.
+- Снимок финансов на момент проверки `snapshotStale: true` (возраст ~37 ч); это остаётся P3-долгом `finance-p3` (кнопка пересборки снимка/свежесть), не P2-доступом к маршруту.
+
+## 23.12.2026 — P3 доведение UI (Spiral Home 0.21.0, live, verify ok 07:45:54Z)
+- Непрайсованный класс в кольцах/таблице финансов показывает «—» (`financeClassShare` возвращает null), а не ложные 0 %.
+- Кнопка «Пересобрать снимок» → `POST /api/stratum-spiral-home/finance/refresh`: `writeFinanceSnapshot` атомарно пишет `var/finance/snapshot.json` (tmp + rename), сбрасывает кэш; устаревание >15 мин подсказывает кнопку.
+- Балансы DeepSeek и OpenRouter запрашиваются параллельно (Promise.all), ошибки/таймауты не роняют снимок; порядок balances/errors стабилен.
+- При topups сессии читаются с диска и распаковываются один раз (`readSessionsRanges`), а не двумя проходами `readSessions`.
+- Тесты: `infra/spiral-home/test/*.test.mjs` + `infra/spiral-finance/test/finance.test.mjs` — 140/140; добавлены byClass (`financeClassShare`), stale/refresh, retry баланса, parallel старт двух провайдеров, одно сканирование диапазонов.
+- Влито: PR #1235 squash `ad7fdc0b` + PR #1236 squash `18f32b29`; live Spiral Home 0.21.0 (verify ok 07:45:54Z, бэкап `20261223-finance-p3-ui-063`); живая проба: GET `/finance` stale true → POST `/finance/refresh` 200 ok (generatedAt 2026-12-23T07:46:44.081Z) → GET stale false. История/откат — `docs/history/2026-12-23-finance-p3-ui.md`.

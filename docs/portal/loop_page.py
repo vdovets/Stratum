@@ -144,6 +144,9 @@ def page(shell, meta, repo, improvements_path, version, pages):
 
     last = _short(state.get('last_run')) if state.get('last_run') else 'ещё не было — база 09.12'
     nxt = _short(state.get('next_run')) if state.get('next_run') else '13.12 10:00'
+    pulse = state.get('pulse') or {}
+    pulse_last = _short(pulse.get('last')) if pulse.get('last') else '—'
+    pulse_next = _short(pulse.get('next')) if pulse.get('next') else '—'
     figure = f'<div class=figure>{svg}</div>' if svg else ''
 
     body = f"""<p class=lead>Недельный регламент портала: наблюдает, находит причину,
@@ -154,6 +157,7 @@ def page(shell, meta, repo, improvements_path, version, pages):
 <b>следующий:</b> {html.escape(nxt)} ·
 <b>ритм:</b> {html.escape({'weekly': 'недельный', 'daily': 'ежедневный'}.get(state.get('cadence'), 'недельный'))}</div>
 {_ring(state)}
+<div class=note id=pulse><b>Пульс:</b> последний {html.escape(pulse_last)} · следующий {html.escape(pulse_next)} <span class=meta>(pulse.last / pulse.next)</span></div>
 <h2>Метрики</h2><table><tr><th>метрика</th><th>значение</th></tr>{metric_rows}</table>
 <h2>Решения владельца</h2><table><tr><th>решение</th><th>статус</th></tr>{''.join(decision_rows)}</table>
 <h2>Улучшения портала</h2>{imp_html}

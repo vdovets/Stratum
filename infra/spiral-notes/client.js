@@ -82,6 +82,29 @@ window.__ModuleLoader__.load({
         return { candidates: valid, error: '' }
       } catch { return { candidates: [], error: 'Повреждённые кандидаты; не перезаписываю.' } }
     }
+    const lockTails = new Map()
+    async function withStoreLock(name, fn) {
+      const navLocks = (typeof navigator !== 'undefined' && navigator && navigator.locks) || (typeof window !== 'undefined' && window.navigator && window.navigator.locks) || null
+      if (navLocks && typeof navLocks.request === 'function') return navLocks.request('stratum-notes:' + name, { mode: 'exclusive' }, () => fn())
+      const prev = lockTails.get(name) || Promise.resolve()
+      const run = prev.catch(() => {}).then(() => fn())
+      lockTails.set(name, run)
+      try { return await run } finally { if (lockTails.get(name) === run) lockTails.delete(name) }
+    }
+    async function mutateCandidates(mutate) {
+      return withStoreLock(CANDIDATES_KEY, () => {
+        const current = readCandidates()
+        if (current.error) return current
+        const result = mutate(current.candidates)
+        if (result && result.error) return { candidates: current.candidates, error: result.error }
+        const next = Array.isArray(result) ? result : result && result.candidates
+        if (!Array.isArray(next) || next.some((c) => !isCandidate(c))) return { candidates: current.candidates, error: 'Некорректные кандидаты; не перезаписываю.' }
+        if (new Set(next.map((c) => c.id)).size !== next.length) return { candidates: current.candidates, error: 'Дубли кандидатов; не перезаписываю.' }
+        if (next.length) window.localStorage.setItem(CANDIDATES_KEY, JSON.stringify(next))
+        else window.localStorage.removeItem(CANDIDATES_KEY)
+        return { candidates: next, error: '' }
+      })
+    }
     function toCandidate(note, now = new Date().toISOString()) {
       return {
         id: newId(), noteId: String(note.id || ''), sessionId: String(note.sessionId || ''),
@@ -133,6 +156,18 @@ window.__ModuleLoader__.load({
         return { notes: [], error: 'Повреждённые заметки; не перезаписываю.' }
       }
     }
+    async function mutateNotes(sessionId, mutate) {
+      const key = KEY(sessionId)
+      return withStoreLock(key, () => {
+        const current = readNotes(sessionId)
+        if (current.error) return current
+        const next = mutate(current.notes)
+        if (!Array.isArray(next) || next.some((n) => !isNote(n))) return { notes: current.notes, error: 'Некорректная заметка; не перезаписываю.' }
+        if (new Set(next.map((n) => n.id)).size !== next.length) return { notes: current.notes, error: 'Дубли заметок; не перезаписываю.' }
+        window.localStorage.setItem(key, JSON.stringify(next))
+        return { notes: next, error: '' }
+      })
+    }
     function anchorOf(root) {
       try {
         const sel = window.getSelection && window.getSelection()
@@ -163,9 +198,40 @@ window.__ModuleLoader__.load({
       const [candError, setCandError] = useState('')
       const [error, setError] = useState('')
       const [storeError, setStoreError] = useState('')
+      const [recording, setRecording] = useState(false)
+      const [transcribing, setTranscribing] = useState(false)
+      const [voiceError, setVoiceError] = useState('')
       const rootRef = useRef(null)
       const panelRef = useRef(null)
       const triggerRef = useRef(null)
+      const recorderRef = useRef(null)
+      const chunksRef = useRef([])
+      const streamRef = useRef(null)
+      const stopStream = () => { try { streamRef.current?.getTracks?.().forEach((track) => track.stop()) } catch {} streamRef.current = null }
+      const transcribeBlob = async (blob) => {
+        setTranscribing(true); setVoiceError('')
+        try {
+          const fd = new FormData(); fd.append('audio', blob, 'note.webm')
+          const res = await fetch('/api/stratum-notes/transcribe', { method: 'POST', body: fd, credentials: 'same-origin' })
+          const data = await res.json().catch(() => ({}))
+          if (!res.ok || data.ok !== true || typeof data.text !== 'string') throw new Error(data.error || ('HTTP ' + res.status))
+          const text = data.text.trim()
+          setComment((prev) => prev ? prev + '\n' + text : text)
+        } catch (e) { setVoiceError('Не удалось распознать: ' + String(e?.message || e)) }
+        finally { setTranscribing(false) }
+      }
+      const toggleVoice = async () => {
+        setVoiceError('')
+        if (recording) { try { recorderRef.current?.stop() } catch {} setRecording(false); return }
+        try {
+          if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder !== 'function') throw new Error('браузер не умеет запись')
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true }); streamRef.current = stream
+          const recorder = new MediaRecorder(stream); recorderRef.current = recorder; chunksRef.current = []
+          recorder.ondataavailable = (e) => { if (e.data && e.data.size) chunksRef.current.push(e.data) }
+          recorder.onstop = () => { stopStream(); const blob = new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/webm' }); chunksRef.current = []; if (blob.size > 0) transcribeBlob(blob); else setVoiceError('Пустая запись.') }
+          recorder.start(); setRecording(true)
+        } catch (e) { stopStream(); setVoiceError('Микрофон недоступен: ' + String(e?.message || e)) }
+      }
       const loadCandidates = () => {
         const r = readCandidates()
         setCandidates(r.candidates)
@@ -188,6 +254,8 @@ window.__ModuleLoader__.load({
         setCandidates([])
         setExportText('')
         setCandError('')
+        try { recorderRef.current?.stop?.() } catch {}
+        stopStream(); setRecording(false); setVoiceError('')
       }, [sessionId])
       useEffect(() => {
         if (open) load()
@@ -199,59 +267,72 @@ window.__ModuleLoader__.load({
           if (text) { setSelected(text); setAnchor(anchorOf(rootRef.current)) } else { setSelected(''); setAnchor('') }
         } catch {}
       }
-      const save = () => {
+      const save = async () => {
         const quote = clean(selected, 4000)
         const body = clean(comment, 2000)
         if (!quote && !body) { setError('Выдели текст или напиши заметку.'); return }
-        const current = readNotes(sessionId)
-        if (current.error) { setError(current.error); setStoreError(current.error); return }
-        const id = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+        const id = newId()
         const note = { id, sessionId, quote, comment: body, tag: clean(tag, 160), anchor: clean(anchor, 400), createdAt: new Date().toISOString() }
         try {
-          const next = [note, ...current.notes]
-          window.localStorage.setItem(KEY(sessionId), JSON.stringify(next))
-          setNotes(next); setComment(''); setTag(''); setSelected(''); setAnchor(''); setError(''); setStoreError('')
+          const result = await mutateNotes(sessionId, (notes) => [note, ...notes.filter((n) => n.id !== note.id)])
+          if (result.error) { setError(result.error); setStoreError(result.error); return }
+          setNotes(result.notes); setComment(''); setTag(''); setSelected(''); setAnchor(''); setError(''); setStoreError('')
         } catch { setError('Не удалось сохранить локально (хранилище недоступно или заполнено).') }
       }
-      const remove = (id) => {
-        const current = readNotes(sessionId)
-        if (current.error) { setError(current.error); setStoreError(current.error); return }
-        const next = current.notes.filter((n) => n.id !== id)
-        try { window.localStorage.setItem(KEY(sessionId), JSON.stringify(next)); setNotes(next); setError('') } catch { setError('Не удалось удалить.') }
-      }
-      const addCandidate = (note) => {
-        const current = readCandidates()
-        if (current.error) { setCandError(current.error); return }
-        if (current.candidates.some((c) => c.noteId === note.id)) { setCandError('Эта заметка уже в кандидатах.'); return }
-        if (current.candidates.length >= 200) { setCandError('Лимит: 200 кандидатов.'); return }
-        const next = [toCandidate(note), ...current.candidates]
-        try { window.localStorage.setItem(CANDIDATES_KEY, JSON.stringify(next)); setCandidates(next); setCandError(''); setExportText('') } catch { setCandError('Не удалось сохранить кандидата локально.') }
-      }
-      const promote = (id) => {
-        const current = readCandidates()
-        if (current.error) { setCandError(current.error); return }
-        if (!current.candidates.some((c) => c.id === id)) { setCandError('Кандидат не найден.'); return }
-        const next = current.candidates.map((c) => c.id === id ? promoteCandidate(c) : c)
-        try { window.localStorage.setItem(CANDIDATES_KEY, JSON.stringify(next)); setCandidates(next); setCandError(''); setExportText('') } catch { setCandError('Не удалось повысить кандидата.') }
-      }
-      const reject = (id) => {
-        const current = readCandidates()
-        if (current.error) { setCandError(current.error); return }
-        const next = current.candidates.map((c) => c.id === id ? rejectCandidate(c) : c)
-        try { window.localStorage.setItem(CANDIDATES_KEY, JSON.stringify(next)); setCandidates(next); setCandError(''); setExportText('') } catch { setCandError('Не удалось отклонить кандидата.') }
-      }
-      const removeCand = (id) => {
-        const current = readCandidates()
-        if (current.error) { setCandError(current.error); return }
-        const next = current.candidates.filter((c) => c.id !== id)
-        try { window.localStorage.setItem(CANDIDATES_KEY, JSON.stringify(next)); setCandidates(next); setCandError(''); setExportText('') } catch { setCandError('Не удалось удалить кандидата.') }
-      }
-      const resetCandidates = () => {
+      const remove = async (id) => {
         try {
-          const current = readCandidates()
-          const next = Array.from(new Map(current.candidates.map((c) => [c.id, c])).values())
-          if (next.length) window.localStorage.setItem(CANDIDATES_KEY, JSON.stringify(next))
-          else window.localStorage.removeItem(CANDIDATES_KEY)
+          const result = await mutateNotes(sessionId, (notes) => notes.filter((n) => n.id !== id))
+          if (result.error) { setError(result.error); setStoreError(result.error); return }
+          setNotes(result.notes); setError('')
+        } catch { setError('Не удалось удалить.') }
+      }
+      const addCandidate = async (note) => {
+        try {
+          const result = await mutateCandidates((candidates) => {
+            if (candidates.some((c) => c.noteId === note.id)) return { error: 'Эта заметка уже в кандидатах.' }
+            if (candidates.length >= 200) return { error: 'Лимит: 200 кандидатов.' }
+            return [toCandidate(note), ...candidates]
+          })
+          if (result.error) { setCandError(result.error); return }
+          setCandidates(result.candidates); setCandError(''); setExportText('')
+        } catch { setCandError('Не удалось сохранить кандидата локально.') }
+      }
+      const promote = async (id) => {
+        try {
+          const result = await mutateCandidates((candidates) => {
+            if (!candidates.some((c) => c.id === id)) return { error: 'Кандидат не найден.' }
+            return candidates.map((c) => c.id === id ? promoteCandidate(c) : c)
+          })
+          if (result.error) { setCandError(result.error); return }
+          setCandidates(result.candidates); setCandError(''); setExportText('')
+        } catch { setCandError('Не удалось повысить кандидата.') }
+      }
+      const reject = async (id) => {
+        try {
+          const result = await mutateCandidates((candidates) => {
+            if (!candidates.some((c) => c.id === id)) return { error: 'Кандидат не найден.' }
+            return candidates.map((c) => c.id === id ? rejectCandidate(c) : c)
+          })
+          if (result.error) { setCandError(result.error); return }
+          setCandidates(result.candidates); setCandError(''); setExportText('')
+        } catch { setCandError('Не удалось отклонить кандидата.') }
+      }
+      const removeCand = async (id) => {
+        try {
+          const result = await mutateCandidates((candidates) => candidates.filter((c) => c.id !== id))
+          if (result.error) { setCandError(result.error); return }
+          setCandidates(result.candidates); setCandError(''); setExportText('')
+        } catch { setCandError('Не удалось удалить кандидата.') }
+      }
+      const resetCandidates = async () => {
+        try {
+          const next = await withStoreLock(CANDIDATES_KEY, () => {
+            const current = readCandidates()
+            const deduped = Array.from(new Map(current.candidates.map((c) => [c.id, c])).values())
+            if (deduped.length) window.localStorage.setItem(CANDIDATES_KEY, JSON.stringify(deduped))
+            else window.localStorage.removeItem(CANDIDATES_KEY)
+            return deduped
+          })
           setCandidates(next); setCandError(''); setExportText('')
         } catch { setCandError('Не удалось сбросить повреждённых кандидатов.') }
       }
@@ -294,10 +375,11 @@ window.__ModuleLoader__.load({
           selected ? h('blockquote', { style: S.quote }, redact(selected)) : h('div', { style: S.small }, 'Выдели текст в сообщении и нажми «Заметки» ещё раз — цитата подхватится.'),
           h('textarea', { style: S.input, rows: 2, placeholder: 'Комментарий', 'aria-label': 'Комментарий', value: comment, onChange: (e) => setComment(e.target.value) }),
           h('input', { style: S.input, placeholder: 'тег', 'aria-label': 'Тег', value: tag, onChange: (e) => setTag(e.target.value) }),
-          h('div', { style: S.row }, h('button', { type: 'button', style: S.input, onClick: save }, 'Сохранить'), h('button', { type: 'button', style: S.input, onClick: () => { setSelected(''); setComment(''); setTag(''); setError('') } }, 'Очистить')),
+          h('div', { style: S.row }, h('button', { type: 'button', style: S.input, onClick: save }, 'Сохранить'), h('button', { type: 'button', style: S.input, onClick: () => { setSelected(''); setComment(''); setTag(''); setError('') } }, 'Очистить'), h('button', { type: 'button', style: S.input, onClick: toggleVoice, disabled: transcribing, title: 'Голос → черновик заметки (локальный STT)' }, transcribing ? 'Распознаю…' : recording ? '■ Стоп' : 'Голос')),
           storeError || error ? h('div', { style: S.small, role: 'alert' }, storeError || error) : null,
+          voiceError ? h('div', { style: S.small, role: 'alert' }, voiceError) : null,
           storeError ? h('button', { type: 'button', style: S.input, onClick: resetStore }, 'Сбросить повреждённые заметки') : null,
-          h('div', { style: S.small }, 'Часть шаблонов секретов редактируется перед сохранением; наружу ничего не уходит.'),
+          h('div', { style: S.small }, 'Часть шаблонов секретов редактируется перед сохранением; заметки и цитаты — только в этом браузере. Голос по кнопке «Голос» распознаёт локальный STT этого сервера; наружу аудио не уходит.'),
           notes.length ? notes.map((n) => h('div', { key: n.id, style: S.note },
             n.quote ? h('div', { style: S.quote }, n.quote) : null,
             n.comment ? h('div', {}, n.comment) : null,
@@ -337,7 +419,7 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         ctx.slots.inject(SLOT, () => ctx.slots.register({ name: SLOT, id: ID, order: ORDER }, NotesAction))
       },
-      __test: { redact, toCandidate, promoteCandidate, rejectCandidate, exportCandidates, isCandidate, escapeExport, anchorOf },
+      __test: { redact, toCandidate, promoteCandidate, rejectCandidate, exportCandidates, isCandidate, escapeExport, anchorOf, readNotes, readCandidates, mutateNotes, mutateCandidates, withStoreLock },
     }
   },
 })

@@ -1,6 +1,6 @@
 {
   "name": "@stratum/spiral-dispatcher",
-  "version": "0.2.3",
+  "version": "0.2.7",
   "description": "Диспетчерская DSH: очередь работ и консоль сессий (активные, архив, избранное, очистка, осмотр) на MIT-скелете dsh-manage-session; 0 токенов ИИ.",
   "keywords": [
     "dispatcher",

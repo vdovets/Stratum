@@ -30,6 +30,7 @@
 | ST-22 | `school` | Школа ИТ Stratum: статический сайт, закрытый Access List | ✅ стек 22, HTTP 80 → NPM, HTTPS 401, 2026-12-16 |
 | ST-23 | `x-ui` | панель 3x-ui + Xray-core: резервный VPN VLESS+REALITY (8443/TCP), панель 127.0.0.1:2053 | ✅ 2026-12-17: стек Portainer id 24 Up, панель 2053 loopback, Xray 8443/REALITY (inbound id 1, 4 UUID); с ноутбука/телефона ждёт владельца |
 | ST-24 | `xrdp` | XRDP + XFCE на хосте: RDP только 127.0.0.1:3389 (хост-сервис, не контейнер) | ✅ 2026-12-17: XRDP 0.10.1+XFCE active/enabled, только 127.0.0.1:3389; снаружи закрыт; пароль agent не задан |
+| ST-25 | `ingress` | приёмник событий/вебхуков (стек `ingress`) | ✅ стек работает; 25.12 заведён по решению владельца P-04 (был без номера) |
 
 ## Домены и маршруты
 
@@ -67,9 +68,9 @@
 | DM-31 | `ai.stratum.is` | ИИ-сервисы (заглушка до появления) | ✅ NPM host 20, серт 19, HTTPS 200 |
 | DM-32 | `spiral.stratum.is` | сайт Spiral Stratum | ✅ NPM host 22 → spiral-site:80, серт 20, HTTPS 200 |
 | DM-33 | `bot.spiral.stratum.is` | бот Spiral | ⏳ запись `bot.spiral` есть; маршрута и сертификата пока нет |
-| DM-34 | `hooks.offlinenet.io` | публичная дверь событий (приёмник `ingress`) | ⏳ A→`82.23.177.216` TTL 3600 (12.12, владелец); маршрута в NPM и серта нет |
+| DM-34 | `hooks.offlinenet.io` | публичная дверь событий (приёмник `ingress`, ST-25) | ✅ NPM-маршрут и серт npm-22 (25.12); A→`82.23.177.216` |
 | DM-35 | `ai-school.offlinenet.io` | Школа ИТ Stratum (закрыто для нас) | ✅ A→`82.23.177.216`; NPM host 24, серт 23, Access List `Stratum_admin` (id 1), HTTPS 401; стек `school` (ST-22) |
-| DM-36 | `vpn.offlinenet.io` | резерв VPN (Xray); панель 3x-ui туда не публикуется | ✅ A→`82.23.177.216` (DNS 16.12); NPM/серта нет; Xray/3x-ui развёрнут на 8443, панель только loopback; vpn-хост не публикуется |
+| DM-36 | `vpn.offlinenet.io` | резерв VPN (Xray); панель 3x-ui туда не публикуется | ⏸ waived (владелец, 25.12): A→`82.23.177.216`; NPM/серта нет; Xray/3x-ui на 8443, панель loopback; хост не публикуется |
 | DM-37 | `desktop.offlinenet.io` | удалённый рабочий стол (Guacamole — только если нужен Chrome) | ⏳ A→`82.23.177.216` (16.12); NPM/серта нет; Guacamole не разворачивается до замера |
 
 ## Сертификаты
@@ -94,6 +95,8 @@
 | CR-16 | `npm-18` | plane.offlinenet.io | ✅ до 2027-03-08, выпущен 08.12 |
 | CR-17 | `npm-19` | one/docs/api/ai.stratum.is | ✅ до 2027-03-09, выпущен 09.12 |
 | CR-18 | `npm-20` | spiral.stratum.is | ✅ до 2027-03-09, выпущен 09.12 |
+| CR-19 | `npm-22` | hooks.offlinenet.io | ✅ NPM host 23 (ingress, ST-25), 25.12 |
+| CR-20 | `npm-23` | ai-school.offlinenet.io | ✅ NPM host 24 (school, ST-22), 25.12 |
 
 Пропущены номера 7 и 11 — удалённые сертификаты, в живых каталогах отсутствуют.
 
@@ -135,7 +138,7 @@
 | DT-16 | `plane_proxy_config` | конфиги прокси Plane (стек `plane`, ST-18) | ✅ в restic-снапшоте |
 | DT-17 | `plane_proxy_data` | данные прокси Plane (сертификаты внутри стека) (стек `plane`, ST-18) | ✅ в restic-снапшоте |
 | DT-18 | «анонимный» том MinIO стека `plane` — `172ff71ac8cf…d3c0` | вложения задач; Docker выдал имя хешем (compose без имени тома), переименовать нельзя — поэтому номер по хешу | ✅ используется `plane-plane-minio-1`; второй безымянный том 09.12 удалён как неиспользуемый |
-
+| DT-19 | `ollama_ollama-models` | модели Ollama (стек `ollama`, ST-21) | ✅ заведён 25.12 по P-04; используется контейнером `ollama` |
 ## Сети
 
 | ID | Имя | Статус |
@@ -143,7 +146,8 @@
 | NW-01 | `proxy_net` | ✅ |
 | NW-02 | `btc_btc_internal` | ✅ |
 | NW-03 | `plane_default` | ✅ сеть стека `plane` (ST-18) и `plane-hook` (ST-19) |
-
+| NW-04 | `ollama_default` | ✅ сеть стека `ollama` (ST-21), 25.12 |
+| NW-05 | `x-ui_xui_net` | ✅ сеть стека `x-ui` (ST-23), 25.12 |
 ## Бот
 
 Код — `projects/tgbridge/src/` (перенесён из `infra/tgbridge/`).
@@ -151,21 +155,21 @@
 | ID | Группа | Команд | Статус |
 |---|---|---|---|
 | BT-01 | Проект | 23 | ✅ |
-| BT-02 | ИИ | 12 | ✅ |
+| BT-02 | ИИ | 13 | ✅ |
 | BT-03 | Сервер | 12 | ✅ |
 | BT-04 | 360 | 5 | ✅ |
 | BT-05 | Справка | 2 | ✅ |
 | BT-06 | Прочее | 7 | ✅ |
 | BT-08 | Теги | 7 | ✅ 1.18.0: `/tag`, `/untag`, `/tags`, `/find`, `/tag_grant`, `/tag_revoke`, `/tag_access` |
 | BT-07 | HTTP-приёмник `:8098` | — (маршруты, не команды) | ✅ 15 маршрутов: старые `/health`, `/question`, `/approval`, `/notify`, `/alert`; с 1.17.0 — 5 `/tags*`; с 1.18.0 — `GET /tags/export` (read-only, без Bearer); с 1.32.0 — `GET /registry.json` (снимок реестра); с 1.33.2 — `/inventory/state`, `/inventory/run`, `/inventory/schedule` |
-| **итого** | | **68 команд** | 1.33.0 выложен 14.12 (карточка и закреп у восстановленной темы; 1.32.0 — витрина PWA, `GET /registry.json`, окно `@stratum/registry`); + 15 маршрутов BT-07 |
+| **итого** | | **69 команд** | 1.33.0 выложен 14.12 (карточка и закреп у восстановленной темы; 1.32.0 — витрина PWA, `GET /registry.json`, окно `@stratum/registry`); + 15 маршрутов BT-07 |
 
 ## Портал
 
 | ID | Страница | Что | Статус |
 |---|---|---|---|
 | PR-01 | `/` | панель | ✅ |
-| PR-02 | `/bot.html` | «бот целиком» с 1.23.0: схема пути сообщения, «что умеет» и 68 команд; команды — из `src/ui.js`, текст и схема — `bot-features.md` / `bot-flow.svg`. Правило «продукт → страница» — `scripts/portal-sync.mjs` | ✅ |
+| PR-02 | `/bot.html` | «бот целиком» с 1.23.0: схема пути сообщения, «что умеет» и 69 команд; команды — из `src/ui.js`, текст и схема — `bot-features.md` / `bot-flow.svg`. Правило «продукт → страница» — `scripts/portal-sync.mjs` | ✅ |
 | PR-03 | `/map.html` | карта бота, прогресс тестов | ✅ |
 | PR-04 | `/guide.html` | инструкция | ✅ |
 | PR-05 | `/code.html` | код бота | ✅ |
@@ -235,6 +239,7 @@
 | PR-69 | `/inventory.html` | «Инвентаризация»: правила/механика, снимок файлов/модулей, кнопка запуска, регламент, дата и отчёт (из `docs/inventory-system.md`) | ✅ 2026-12-16: выложена (portal 1.39.0), `/inventory/state` живой, скрин/отчёт проверены |
 | PR-75 | `/admin.html` | «Админ»: ОС/ядро/uptime, apt-обновления и unattended-upgrades, Trivy/restore-drill, ufw/правила, fail2ban/auditd, systemd-таймеры; live `/admin/status.json` (host-сборщик, 0 ИИ), сборка `admin_page.py` | 🕓 2026-12-17: PR #978; выкладка после мержа |
 | PR-76 | `/mechanics.html` | «Механика «Зодчий»»: протокол архитектурного диспетчера — уровни, правила, блок-схема, карточка идеи, старт в новом проекте; кнопки выгрузки протокола, промта и карты | 🕓 2026-12-18: страница `build.py`/`page_mechanics`, источник `docs/architecture/zodchy.md`; выкладка после мержа |
+| PR-77 | `/vscode.html` | «VS Code»: code-server + DSH, общий `/workspace`, DSH-чат, exclusive-фильтр архива, деревья плагинов/расширений, вложения, настройки, ограничения | ✅ 2026-12-22: страница `vscode_page.py`, портал 1.48.0; выложено из рабочего дерева по прямому указанию владельца, бэкап `html.bak-vscode-20261222T171527Z`; PR/мерж для воспроизводимости — после |
 | PR-70 | `/inventory-engine.html` | «Движок инвентаризации»: скан, реестр, снимок, хеши, отчёт (из `docs/inventory-engine.md`) | ✅ 2026-12-16: выложена (portal 1.39.0) вместе с PR-69 |
 | PR-71 | `/engine.html` | «Движок и задачи»: регламент без модели — systemd-таймеры, `infra/reglament/run.sh`, реестр задач с последним запуском и «Сэкономлено» (из `docs/portal/engine_page.py`) | 🕓 16.12: страница в PAGES, сборка/`test_portal`/`portal-map-check` проверены; деплой после мержа |
 | PR-72 | `/rules.html` | «Карта правил»: обновляемая таблица правил из `docs/rules/registry.json` (генератор `scripts/rules-map.mjs`, страница `docs/portal/rules.md`) | 🕓 2026-12-16: страница в PAGES, генератор/тест, проверка в one-gate; выкладка после «да» |
@@ -249,7 +254,7 @@
 | DC-02 | `architecture-map.md` | карта | ✅ переписана 2026-12-03 |
 | DC-03 | `handover.md` | передача | ✅ 14 стеков |
 | DC-04 | `portal-map.md` | правила портала | ✅ 24 страницы из 24 |
-| DC-05 | `telegram-bridge.md` | мост | ✅ 68 команд совпадают с кодом |
+| DC-05 | `telegram-bridge.md` | мост | ✅ 69 команд совпадают с кодом |
 | DC-06 | `runbook.md`, `access.md`, `security.md` | эксплуатация | ✅ |
 | DC-07 | `decisions/0001–0019` | ADR | ✅ 0019 — экономия токенов (предложено) |
 | DC-08 | `docs/server.md`, `docs/ops-runner.md` | хост | ✅ дата 2026-12-03 |
@@ -470,3 +475,5 @@
 | DC-132 | `history/2026-12-18-spiral-live-tabs-main.md` | Spiral UI 0.9.2: live-вкладки и noAiSnapshot в origin/main | ✅ 2026-12-18: перенесено, тесты 65/65; PR/выкладка |
 
 | PL-40 | `@stratum/spiral-dispatcher` | 0.1.0 | Диспетчерская: панель `spiral-dispatcher` (sidebar.panellist + main), вкладка «Очередь» (read-only `/api/stratum-spiral-home/dispatcher`), форк MIT-скелета `dsh-manage-session` 2.1.4 (консоль сессий: архив, избранное, очистка, осмотр) | ✅ 2026-12-22: live (рестарт verify ok ts 00:06:26Z pub 401); state 0.12.0, catalog 200/items 1203, favorites/health 200, старый API 405, works 5; `dsh-manage-session` удалён из профиля web; тесты 6/6 (Spiral 110/110, session-dispatcher 12/12 — 128/128) |
+| PL-41 | `@stratum/ai-proxy` | 0.1.0 | E3.2 AI-прокси на waterfall `llm/stream`: политика отказа по провайдеру/модели/маршруту без вызова провайдера (текстовый отказ + finish.stop), опциональный кэш без tools/tool-call, учёт токенов по модулю (`options.purpose || "chat"`), отчёт `GET /api/stratum-ai-proxy/state` | 🕓 2026-12-24: пакет + тесты 6/6; в PR; установка/рестарт после аудита и «да» |
+| PL-42 | `@stratum/vscode-dsh-sessions` | 0.1.8 | companion-расширение VS Code: деревья DSH Sessions / DSH Плагины / Расширения, exclusive-архив, чтение `session/list` и `workspace/follow`; 0 токенов ИИ | 🕓 2026-12-22: пакет/установщик в ветке; после мержа — установка и проверка |

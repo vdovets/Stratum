@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.7 — 2026-12-25
+
+- Вкладка «Долги» в «Диспетчерской»: открытые долги из `inbox/duty/ledger.md` карточками с простым объяснением «что это / почему важно / подробности и что сделать / зачем», счётчиком и источником; данные берутся из `/api/stratum-spiral-home/dispatcher` (`ledger`).
+
+## 0.2.6 — 2026-12-24
+- Каталог в «Управлении»: список грузится одной серверной страницей (limit 500), «Показать ещё» догружает следующую страницу (offset = загружено) и увеличивает окно по 120; `content-visibility:auto` — ленивая отрисовка строк, не виртуализация DOM.
+- `loadCatalogPage` — одна страница каталога; полный `loadCatalogPaged` остался для контекстного меню/служебных мест.
+
+## 0.2.5 — 2026-12-24
+- Каталог: `session-catalog` принимает серверные `query` (с префиксом `workspace:`), `domain` (all/active/archived), `workspace`, `favoritesOnly`, `offset`, `limit` (1..500; `<=0` — ошибка) и возвращает `total/offset/limit`; без параметров — прежний полный ответ (обратная совместимость). `pending` — по возвращённой странице, `total` — по фильтру до среза.
+- Клиент: `loadCatalogPaged` читает каталог страницами по 500 (управление и контекстное меню); UI передаёт серверные `query/domain/favoritesOnly`; строки — `content-visibility:auto` (ленивая отрисовка) поверх порций по 120; заголовки — SSE.
+- Тесты: +1 (15/15) на query/domain/workspace/offset/limit/favoritesOnly/валидацию limit.
+
+## 0.2.4 — 2026-12-23
+- Optimistic version rename/move: `session-rename`, `session-move-workspace` и `session-move-batch` принимают `expectedRevision`; расхождение → `version-conflict` с текущей ревизией и без записи; ревизия хранится в `storages/spiral-dispatcher-revision.json` и возвращается в каталоге и мутациях; клиент шлёт ожидаемую ревизию и обновляет её при конфликте.
+
 ## 0.2.3 — 2026-12-22
 - Optimistic version настроек: `settings-mutate` принимает `expectedRevision`; расхождение -> `version-conflict` с текущей `revision` и без записи; клиент отправляет текущую ревизию и обновляет её при конфликте.
 

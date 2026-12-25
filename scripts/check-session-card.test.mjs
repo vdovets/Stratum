@@ -61,6 +61,16 @@ test('checkCard: потеря worktree — ошибка, как и потеря 
   assert.deepEqual(checkCard(ok.replace('.worktrees/x-1', 'не зафиксировано')), [])
 })
 
+test('checkCard: с 2026-12-25 нужны «План» и строка «Портал:»', () => {
+  const card = '---\ntopic: t\nbranch: feat/x\nworktree: .worktrees/x\ndate: 2026-12-25\nguards: pending\nstatus: в работе\nstate: active\nlast-touched: 2026-12-25\nдолгов заведено: 0 / в очередь: 0\n---\n# t\n## Цель и контракт\nЦель: t. Контракт: готово.\n## Сделано\n- ok\n## Проверки\n- ok\n## Сомнения\n- нет\n## Публикация\nнет\n## Дифф\n- a\n## Долги\n- нет\nПростыми словами: ok\n'
+  const errs = checkCard(card)
+  assert.ok(errs.some((e) => /нет раздела «План»/.test(e)), errs.join(' | '))
+  const withPlan = card.replace('## Сделано', '## План\n1. шаг — pending\nПортал: продуктовых правок нет\n## Сделано')
+  assert.ok(!checkCard(withPlan).some((e) => /«План»|«Портал:»/.test(e)), checkCard(withPlan).join(' | '))
+  const old = card.replace('2026-12-25', '2026-12-20')
+  assert.ok(!checkCard(old).some((e) => /«План»|«Портал:»/.test(e)), 'старые карточки не краснеют')
+})
+
 test('checkCard: без «Сомнений», «Публикации» или при >40 строках — ошибка', () => {
   const missing = ok.replace('## Сомнения', '## Итоги').replace('## Публикация', '## Итог')
   assert.ok(checkCard(missing).some((e) => /Сомнения|Публикация/.test(e)))

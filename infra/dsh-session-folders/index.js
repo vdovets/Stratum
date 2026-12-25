@@ -13,7 +13,7 @@ export const name = 'stratum-session-folders'
 export const inject = ['connection']
 
 const ROUTES = '/api/stratum-folders'
-const VERSION = '0.1.0'
+export const VERSION = '0.1.2'
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -34,7 +34,7 @@ export function apply(ctx, config = {}) {
     async fetch() {
       try {
         const state = loadState(file)
-        return json({ ok: true, version: VERSION, storeVersion: STORE_VERSION, ...state })
+        return json({ ok: true, ...state, version: VERSION, storeVersion: STORE_VERSION })
       } catch (error) {
         return json({ ok: false, error: `не удалось прочитать папки: ${String(error?.message || error)}` }, 500)
       }
@@ -57,7 +57,7 @@ export function apply(ctx, config = {}) {
         const result = applyAction(current, body)
         if (!result.ok) return json(result, 400)
         saveState(file, result.state)
-        return json({ ok: true, version: VERSION, ...result.state, ...(result.folder === undefined ? {} : { folder: result.folder }) })
+        return json({ ok: true, ...result.state, version: VERSION, storeVersion: STORE_VERSION, ...(result.folder === undefined ? {} : { folder: result.folder }) })
       } catch (error) {
         return json({ ok: false, error: `не удалось сохранить папки: ${String(error?.message || error)}` }, 500)
       }

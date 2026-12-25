@@ -308,8 +308,18 @@ window.__ModuleLoader__.load({
             : { action: 'assign', sessionId, folderId }
           void apiAction(body).catch(error => console.warn('[stratum-folders] assign failed:', String(error)))
         }
+        function assignSessionWithRetry(sessionId, folderId, attempt = 0) {
+          void apiAction({ action: 'assign', sessionId, folderId }).catch(error => {
+            if (attempt < 2) {
+              setTimeout(() => assignSessionWithRetry(sessionId, folderId, attempt + 1), 1000)
+              return
+            }
+            console.warn('[stratum-folders] assign new session failed:', String(error))
+          })
+        }
 
         const PENDING_KEY = 'stratum-folders-pending-session'
+        const PENDING_TTL_MS = 20 * 1000
         function readPending() {
           try { const parsed = JSON.parse(localStorage.getItem(PENDING_KEY) || '[]'); return Array.isArray(parsed) ? parsed : [] } catch { return [] }
         }
@@ -323,7 +333,7 @@ window.__ModuleLoader__.load({
           const keep = []
           let changed = false
           for (const item of pending) {
-            if (!item || !item.folderId || Date.now() - Number(item.at || 0) > 30 * 60 * 1000) { changed = true; continue }
+            if (!item || !item.folderId || Date.now() - Number(item.at || 0) > PENDING_TTL_MS) { changed = true; continue }
             const seen = new Set(item.seen || [])
             const fresh = ids.find(id => !seen.has(id) && (() => {
               const owner = workspaceForSession(id)
@@ -341,7 +351,23 @@ window.__ModuleLoader__.load({
         }
         function startSessionInFolder(folder) {
           const uiWorkspace = ctx.get('uiWorkspace')
-          if (!uiWorkspace || typeof uiWorkspace.startSession !== 'function') return
+          if (!uiWorkspace) return
+          // Штатный путь: DSH сам создаёт/открывает сессию в нужном workspace и отдаёт точный id
+          // в beforeOpen. Pending «по любой новой сессии» больше не нужен и не ловит чужие handoff-сессии.
+          if (typeof uiWorkspace.openWorkspace === 'function') {
+            try {
+              writePending(readPending().filter(item => item && item.workspaceId !== folder.workspaceId))
+              Promise.resolve(uiWorkspace.openWorkspace(folder.workspaceId, (sessionId) => {
+                if (!sessionId) return
+                assignSessionWithRetry(sessionId, folder.id)
+              })).catch(error => console.warn('[stratum-folders] openWorkspace failed:', String(error)))
+              return
+            } catch (error) {
+              console.warn('[stratum-folders] openWorkspace failed:', String(error))
+            }
+          }
+          if (typeof uiWorkspace.startSession !== 'function') return
+          // Старый DSH без openWorkspace: короткое окно (20 с), а не 30 минут.
           const seen = Object.keys(state.sessionsById || {})
           const pending = readPending()
           pending.push({ folderId: folder.id, workspaceId: folder.workspaceId, seen, at: Date.now() })
@@ -711,6 +737,7 @@ window.__ModuleLoader__.load({
           disposed = true
           window.clearTimeout(renderTimer)
           window.clearInterval(refreshTimer)
+          window.clearInterval(pendingTimer)
           window.clearInterval(fallbackTimer)
           try { observer?.disconnect() } catch { /* уже отключён */ }
           for (const node of Array.from(document.querySelectorAll('[data-ssf-wrapper]'))) node.remove()

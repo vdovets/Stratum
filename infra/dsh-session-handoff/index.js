@@ -9,7 +9,7 @@ import zlib from 'node:zlib'
 
 export const name = 'stratum-session-handoff'
 export const inject = ['connection']
-export const VERSION = '0.2.5'
+export const VERSION = '0.2.7'
 export const HANDOFF_AI_TIMEOUT_MS = 12000
 export const HANDOFF_AI_NUM_PREDICT = 80
 export const FRESH_PROMPT_TOKENS = 26000
@@ -65,7 +65,7 @@ function num(v) {
 
 function round1(n) { return Math.round(n * 10) / 10 }
 
-export function sessionBudget({ usage = null, contextWindow = DEFAULT_CONTEXT_WINDOW, requests = 0 } = {}) {
+export function sessionBudget({ usage = null, contextWindow = DEFAULT_CONTEXT_WINDOW, requests = 0, turns = 0, steps = 0, compactions = 0 } = {}) {
   const cw = Number(contextWindow) > 0 ? Number(contextWindow) : DEFAULT_CONTEXT_WINDOW
   const input = num(usage?.inputTokens)
   const cacheRead = num(usage?.cacheReadTokens)
@@ -76,16 +76,18 @@ export function sessionBudget({ usage = null, contextWindow = DEFAULT_CONTEXT_WI
   const savingsNext5 = savingsPerStep * 5
   const largeWindow = cw >= LARGE_WINDOW_MIN
   const contextTime = rawPct >= CONTEXT_PCT_LIMIT || (largeWindow && pressure >= LARGE_WINDOW_TIME_TOKENS)
-  const requestsTime = Number(requests) >= REQUESTS_LIMIT && pressure >= PRESSURE_LIMIT
+  const compacted = Number(compactions) > 0
+  const requestsTime = Number(requests) >= REQUESTS_LIMIT && (pressure >= PRESSURE_LIMIT || compacted)
   const savingsWorth = savingsPerStep >= SAVINGS_LIMIT
-  const reminder = rawPct >= CONTEXT_PCT_LIMIT || requestsTime || savingsWorth
+  const reminder = rawPct >= CONTEXT_PCT_LIMIT || contextTime || compacted || requestsTime || savingsWorth
   const nudge = rawPct >= CONTEXT_NUDGE_PCT || (largeWindow && pressure >= LARGE_WINDOW_NUDGE_TOKENS)
-  const verdict = contextTime || requestsTime ? 'time' : nudge ? 'nudge' : savingsWorth ? 'savings' : 'ok'
+  const verdict = contextTime || compacted || requestsTime ? 'time' : nudge ? 'nudge' : savingsWorth ? 'savings' : 'ok'
   const reason = contextTime
     ? (rawPct >= CONTEXT_PCT_LIMIT ? 'context' : 'window-tokens')
-    : requestsTime ? 'requests'
-      : nudge ? (rawPct >= CONTEXT_NUDGE_PCT ? 'context-nudge' : 'window-tokens-nudge')
-        : savingsWorth ? 'savings' : ''
+    : compacted ? 'compacted'
+      : requestsTime ? 'requests'
+        : nudge ? (rawPct >= CONTEXT_NUDGE_PCT ? 'context-nudge' : 'window-tokens-nudge')
+          : savingsWorth ? 'savings' : ''
   const thresholdPct = largeWindow
     ? Math.min(CONTEXT_PCT_LIMIT, Math.round((LARGE_WINDOW_TIME_TOKENS / cw) * 100))
     : CONTEXT_PCT_LIMIT
@@ -100,6 +102,10 @@ export function sessionBudget({ usage = null, contextWindow = DEFAULT_CONTEXT_WI
     nudge,
     verdict,
     reason,
+    compacted,
+    compactions: Number(compactions) || 0,
+    turns: Number(turns) || 0,
+    steps: Number(steps) || 0,
     thresholdPct,
     largeWindowTimeTokens: LARGE_WINDOW_TIME_TOKENS,
   }
@@ -113,31 +119,39 @@ export function summarizeSession(file) {
   let usage = null
   let contextWindow = DEFAULT_CONTEXT_WINDOW
   let cwd = ''
+  let turns = 0
+  let steps = 0
+  let compactions = 0
   for (const line of readLog(file)) {
     let ev; try { ev = JSON.parse(line) } catch { continue }
     if (ev.type === 'session' && ev.cwd) cwd = String(ev.cwd)
     if (ev.type === 'request/header') requests += 1
+    if (ev.type === 'turn/start') turns += 1
     if (ev.type === 'request/context') {
       const cw = Number(ev.data?.contextWindow)
       if (cw > 0) contextWindow = cw
     }
     if (ev.type === 'user/message') {
-      const t = messageText(ev).trim()
-      if (t) users.push(t)
-      if (!title) title = short(t, 72)
+      const kind = String(ev.source?.kind || ev.data?.source?.kind || '')
+      if (kind === 'compact-checkpoint') compactions += 1
+      if (kind === '' || kind === 'user') {
+        const t = messageText(ev).trim()
+        if (t) users.push(t)
+        if (t && !title) title = short(t, 72)
+      }
     }
     if (ev.type === 'assistant/message') {
       const t = messageText(ev).trim()
       if (t) assistants.push(t)
-      if (ev.data?.usage && typeof ev.data.usage === 'object') usage = ev.data.usage
+      if (ev.data?.usage && typeof ev.data.usage === 'object') { usage = ev.data.usage; steps += 1 }
     }
     if (ev.type === 'session/title' || ev.type === 'title/set') {
       const t = ev.data?.title || ev.data?.text || ''
       if (t) title = short(t, 72)
     }
   }
-  const budget = sessionBudget({ usage, contextWindow, requests })
-  return { title, users, assistants, requests, messages: users.length, usage, cwd, ...budget }
+  const budget = sessionBudget({ usage, contextWindow, requests, turns, steps, compactions })
+  return { title, users, assistants, requests, messages: users.length, turns, steps, compactions, compacted: budget.compacted, usage, cwd, ...budget }
 }
 
 export function openDebts(root) {
@@ -145,6 +159,64 @@ export function openDebts(root) {
     return readFileSync(join(root, 'inbox', 'duty', 'ledger.md'), 'utf8')
       .split('\n').filter((l) => /^\s*-\s*\[ \]/.test(l)).slice(-4).map((l) => short(l, 180))
   } catch { return [] }
+}
+
+function isShortContinuation(text) {
+  return /^(?:продолж(?:ай|ить|аем)|да|ок|окей|хорошо|делаем|давай|поехали|continue|go|yes|ok)(?:[\s!.,…-]*)$/i.test(String(text || '').trim())
+}
+
+function lastMeaningfulUser(users) {
+  const arr = Array.isArray(users) ? users : []
+  for (let i = arr.length - 1; i >= 0; i -= 1) {
+    const text = String(arr[i] || '').trim()
+    if (text && !isShortContinuation(text)) return text
+  }
+  return String(arr[arr.length - 1] || '')
+}
+
+function extractExplicitNext(assistant) {
+  const raw = String(assistant || '').split(/\r?\n/)
+  const withSep = /^(?:следующий\s+шаг|next\s+step|todo|дальше|далее|что\s+дальше|осталось|остаётся)\s*[:—–-]\s*(.*)$/i
+  const only = /^(?:следующий\s+шаг|next\s+step|todo|дальше|далее|что\s+дальше|осталось|остаётся)$/i
+  const listFree = (s) => s.replace(/^\s*(?:[-*•>]+\s*)+/, '').replace(/^\s*\d+[.)]\s+/, '').replace(/^\s*[^\p{L}\p{N}]+/u, '')
+  const clean = (s) => listFree(s).replace(/\*\*|__/g, '').trim()
+  const following = (i) => {
+    for (let j = i + 1; j < raw.length; j += 1) {
+      if (/^\s*#{1,6}\s/.test(raw[j])) break
+      if (/^\s*(?:[-*•>]+\s*|\d+[.)]\s+)?(?:\*\*|__)[^*_]+:(?:\*\*|__)/.test(raw[j])) break
+      const text = clean(raw[j])
+      if (text) return text
+    }
+    return ''
+  }
+  for (let i = raw.length - 1; i >= 0; i -= 1) {
+    const pre = raw[i].replace(/^\s*(?:[-*•>]+\s*)+/, '').replace(/^\s*\d+[.)]\s+/, '')
+    const isHeading = /^\s*#{1,6}\s/.test(raw[i])
+    const isBold = /^\s*[^\p{L}\p{N}]{0,12}(?:\*\*|__)/u.test(pre)
+    const line = clean(raw[i].replace(/^\s*#{1,6}\s+/, ''))
+    if (!line) continue
+    const m = withSep.exec(line)
+    if (m) {
+      if (m[1] && m[1].trim()) return m[1].trim()
+      const text = following(i)
+      if (text) return text
+      continue
+    }
+    if ((isHeading || isBold) && only.test(line)) {
+      const text = following(i)
+      if (text) return text
+    }
+  }
+  return ''
+}
+
+/** «Следующий шаг» handoff: явный next, затем явная метка в ответе, затем цель сессии — не старый долг ledger. */
+export function deriveNextStep({ lastUser = '', lastAssistant = '', next = '' } = {}) {
+  if (String(next || '').trim()) return oneLine(next, 220)
+  const explicit = extractExplicitNext(lastAssistant)
+  if (explicit) return oneLine(explicit, 220)
+  const goal = oneLine(lastUser, 160)
+  return goal ? `Продолжить по цели сессии: ${goal}` : 'Продолжить с последнего шага; проверить свежие файлы.'
 }
 
 export function errText(e) {
@@ -317,8 +389,9 @@ export async function makeHandoff({ root = process.cwd(), sessionsDir = '/root/.
   const file = sessionId ? findLogs(sessionsDir, sessionId)[0] || '' : newestLog(sessionsDir)
   if (!file) throw new Error('session-log-not-found')
   const s = summarizeSession(file)
-  const lastUser = short(s.users[s.users.length - 1] || '', 600)
-  let lastAssistant = short(s.assistants[s.assistants.length - 1] || '', 1200)
+  const lastUser = short(lastMeaningfulUser(s.users), 600)
+  const rawAssistant = String(s.assistants[s.assistants.length - 1] || '')
+  let lastAssistant = short(rawAssistant, 1200)
   const debts = openDebts(root)
   let ai = { used: false, fallback: true, reason: 'disabled-by-option' }
   if (localAi !== false) {
@@ -328,6 +401,7 @@ export async function makeHandoff({ root = process.cwd(), sessionsDir = '/root/.
   }
   const date = now.toISOString().slice(0, 10)
   const stamp = now.toISOString().replace(/[:.]/g, '').slice(0, 15)
+  const nextText = deriveNextStep({ lastUser, lastAssistant: rawAssistant, next })
   if (target === 'inbox') {
     const rel = `inbox/handoff-${stamp}.md`
     const lines = [
@@ -348,6 +422,7 @@ export async function makeHandoff({ root = process.cwd(), sessionsDir = '/root/.
       ...(debts.length ? debts : ['- нет записанных открытых долгов']),
       '',
       '## Дальше',
+      nextText,
       'Продолжи с этого места; не тащи старый контекст. 1 вопрос = 1–3 шага;',
       'механику — скриптом, итог — файлом. Проверь свежие файлы и долги.',
       '',
@@ -364,7 +439,7 @@ export async function makeHandoff({ root = process.cwd(), sessionsDir = '/root/.
   const debtCountText = debts.length ? `открытые долги (${debts.length}): ${debts[0].replace(/^\s*-\s*\[ \]\s*/, '')}` : ''
   const out = buildSessionHandoff({
     root, topic: topicText, goal: goal || lastUser || 'Продолжить работу по сессии', done: lastAssistant || 'нет записанного ответа',
-    next: next || (debts[0] ? debts[0].replace(/^\s*-\s*\[ \]\s*/, '') : ''), notTouch,
+    next: nextText, notTouch,
     branch: branch || readBranch(root), pr: pr || 'нет', worktree: worktree || relInside(root, s.cwd) || '.',
     checks, diff, doubts: doubts || debtCountText, plain, debts, selfPath: rel, date,
   })
@@ -372,7 +447,7 @@ export async function makeHandoff({ root = process.cwd(), sessionsDir = '/root/.
   mkdirSync(join(root, 'docs', 'sessions'), { recursive: true })
   writeFileSync(abs, out + '\n')
   return {
-    path: rel, abs, summary: { title: s.title, messages: s.messages, requests: s.requests, pressure: s.pressure, contextPct: s.contextPct },
+    path: rel, abs, summary: { title: s.title, messages: s.messages, requests: s.requests, turns: s.turns, steps: s.steps, compactions: s.compactions, pressure: s.pressure, contextPct: s.contextPct },
     prompt: `Прочитай файл ${rel} и продолжай`, lines: out.split('\n').length, localAi: ai, target: 'docs',
     restored: parseHandoffCard(out),
   }
@@ -404,7 +479,7 @@ export function apply(ctx, config = {}) {
         const file = sessionId ? findLogs(sessionsDir, sessionId)[0] || '' : newestLog(sessionsDir)
         if (!file) return json({ ok: true, sessionId, messages: 0, requests: 0, ...sessionBudget(), reminder: false })
         const s = summarizeSession(file)
-        return json({ ok: true, sessionId, title: s.title, messages: s.messages, requests: s.requests, pressure: s.pressure, contextWindow: s.contextWindow, contextPct: s.contextPct, cachePct: s.cachePct, savingsPerStep: s.savingsPerStep, savingsNext5: s.savingsNext5, reminder: s.reminder, nudge: s.nudge, verdict: s.verdict, reason: s.reason, thresholdPct: s.thresholdPct, largeWindowTimeTokens: s.largeWindowTimeTokens, metricSource: 'session-log-usage', tokenMeter: false })
+        return json({ ok: true, sessionId, title: s.title, messages: s.messages, requests: s.requests, turns: s.turns, steps: s.steps, compactions: s.compactions, compacted: s.compacted, pressure: s.pressure, contextWindow: s.contextWindow, contextPct: s.contextPct, cachePct: s.cachePct, savingsPerStep: s.savingsPerStep, savingsNext5: s.savingsNext5, reminder: s.reminder, nudge: s.nudge, verdict: s.verdict, reason: s.reason, thresholdPct: s.thresholdPct, largeWindowTimeTokens: s.largeWindowTimeTokens, metricSource: 'session-log-usage', tokenMeter: false })
       } catch { return json({ ok: true, sessionId, messages: 0, requests: 0, ...sessionBudget(), reminder: false }) }
     },
   }

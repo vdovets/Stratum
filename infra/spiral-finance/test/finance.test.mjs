@@ -9,6 +9,8 @@ import {
   mskDay,
   parsePrices,
   readSessionText,
+  readSessions,
+  readSessionsRanges,
   aggregate,
   classifySession,
   buildSnapshot,
@@ -249,4 +251,27 @@ test('window excludes old usage and keeps an honest empty snapshot', () => {
   assert.equal(snap.totals.costUsd, 0)
   assert.equal(snap.totals.tokens.total, 0)
   assert.equal(snap.scheduled.share, null)
+})
+
+test('readSessionsRanges returns period and all-time rows from one file scan', () => {
+  const root = mkdtempSync(join(tmpdir(), 'spiral-finance-ranges-'))
+  try {
+    const dir = join(root, 'ws', 'session-demo')
+    mkdirSync(dir, { recursive: true })
+    const log = logLines({
+      id: 'demo', title: 'Демо', usage: [
+        { time: T2, usage: { inputTokens: 1000, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 0 } },
+        { time: T1, usage: { inputTokens: 500, cacheReadTokens: 0, cacheWriteTokens: 0, outputTokens: 0 } },
+      ],
+    })
+    writeFileSync(join(dir, 'session.v4.jsonl.zstd'), zstdCompressSync(Buffer.from(log)))
+    const ranges = readSessionsRanges(root, { prices: PRICES, now: NOW, allSinceMs: 0, periodSinceMs: T1 })
+    assert.equal(ranges.all.length, 1)
+    assert.equal(ranges.period.length, 1)
+    assert.equal(ranges.all[0].requests, 2)
+    assert.equal(ranges.period[0].requests, 1)
+    assert.equal(readSessions(root, { sinceMs: 0, prices: PRICES, now: NOW }).length, 1)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 })

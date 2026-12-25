@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T18:57:14.309Z",
+  "updated": "2026-12-24T07:04:12.750Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -219,21 +219,22 @@
     {
       "id": "dsh-session-folders",
       "title": "@stratum/session-folders",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "path": "infra/dsh-session-folders",
       "test": "node --test infra/dsh-session-folders/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-14T20:55:32.860Z",
-      "testsSummary": "pass 13, fail 0",
-      "review": "pending",
-      "reviewNote": "",
+      "testsAt": "2026-12-24T07:04:12.672Z",
+      "testsSummary": "pass 14, fail 0",
+      "review": "pass",
+      "reviewNote": "2 субагента (Standards+Spec), 24.12: P2 исправлены — openWorkspace без обязательного startSession, очистка старого pending этого workspace, повтор assign до 2 раз, снятие pendingTimer в cleanup, уточнены доки/CHANGELOG/тест; тесты 14/14",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
-      "testsStreak": 4,
-      "reviewStreak": 0,
-      "polygonStreak": 0
+      "testsStreak": 6,
+      "reviewStreak": 1,
+      "polygonStreak": 0,
+      "reviewAt": "2026-12-24T07:04:12.749Z"
     },
     {
       "id": "dsh-stratum-mcp",
@@ -440,15 +441,15 @@
       "testsAt": "2026-12-18T16:25:21.969Z",
       "testsSummary": "pass 69, fail 0",
       "review": "pass",
-      "reviewNote": "P3 1218: вкладка Spiral UI в URL (?tab=), кнопки «Повторить» через RetryError с disabled; code-review + ui-review (0 дефектов, чек-лист SKILL.md); P2/P3 исправлены (доки, нормализация URL, README, поведенческий тест RetryError); 69/69",
+      "reviewNote": "Approval-gate review: pending/allow/reject/consume; consume before write; action-bound; TTL; one-shot; corrupt store fails closed; CLI owner-only; tests cover bypass/reuse/expiry/mismatch/corrupt; legacy UI route unchanged by design",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "2026-12-14T19:55:48.527Z",
       "polygonNote": "полигон: нужен прогон на T490",
       "testsStreak": 2,
-      "reviewStreak": 10,
+      "reviewStreak": 11,
       "polygonStreak": 0,
-      "reviewAt": "2026-12-18T16:28:30.136Z"
+      "reviewAt": "2026-12-22T19:19:03.419Z"
     },
     {
       "id": "spiral-notes",

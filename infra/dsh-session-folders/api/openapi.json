@@ -1,0 +1,23 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Stratum session-folders read-only slice",
+    "version": "0.1.2"
+  },
+  "paths": {
+    "/state": {
+      "get": {
+        "operationId": "getsessionfoldersState",
+        "tags": [
+          "session-folders"
+        ],
+        "summary": "Read-only session-folders state (proxy to /api/stratum-folders/state)",
+        "responses": {
+          "200": {
+            "description": "State"
+          }
+        }
+      }
+    }
+  }
+}

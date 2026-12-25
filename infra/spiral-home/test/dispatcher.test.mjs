@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import {
   LIMITS, questionState, readQuestions, readEditorialQueue, readLatestReport, shapeDispatcher, dispatcherData, readClaims, readWatchdog,
+  plainDebt, readLedgerDebts,
 } from '../dispatcher.mjs'
 
 const NOW = Date.parse('2026-12-18T10:00:00Z')
@@ -227,4 +228,45 @@ test('shapeDispatcher: watchdog попадает в ответ и есть fallb
   const without = shapeDispatcher({})
   assert.equal(without.watchdog.present, false)
   assert.match(without.watchdog.note, /session-watchdog/)
+})
+
+test('readLedgerDebts: открытые долги с простым объяснением, закрытые не попадают', () => {
+  const root = tempRoot()
+  try {
+    const empty = readLedgerDebts(root)
+    assert.equal(empty.present, false)
+    assert.equal(empty.open, 0)
+    mkdirSync(join(root, 'inbox', 'duty'), { recursive: true })
+    writeFileSync(join(root, 'inbox', 'duty', 'ledger.md'), [
+      '- [ ] P2. 2026-12-20: портал не видит 5xx — нужно проверить внутренние страницы',
+      '- [ ] P3. 2026-12-21: улучшить подсказку — детали в docs/x.md',
+      '- [x] P2. 2026-12-22: старый долг — ЗАКРЫТО (строка 4): причина',
+      '',
+    ].join('\n'))
+    const data = readLedgerDebts(root)
+    assert.equal(data.present, true)
+    assert.equal(data.open, 2)
+    assert.equal(data.source, 'inbox/duty/ledger.md')
+    assert.equal(data.items[0].line, 1)
+    assert.equal(data.items[0].priority, 'P2')
+    assert.equal(data.items[0].what, 'портал не видит 5xx')
+    assert.match(data.items[0].details, /внутренние страницы/)
+    assert.match(data.items[0].importance, /Важно/)
+    assert.match(data.items[0].purpose, /строка 1/)
+    assert.match(data.items[1].importance, /Не срочно/)
+    const plain = plainDebt({ lineNo: 9, priority: '', text: 'без тире' })
+    assert.equal(plain.what, 'без тире')
+    assert.match(plain.importance, /Приоритет не назначен/)
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('shapeDispatcher: ledger попадает в ответ и обновляет счётчик ledgerOpen', () => {
+  const data = shapeDispatcher({
+    ledger: { present: true, open: 2, source: 'inbox/duty/ledger.md', items: [{ line: 1, priority: 'P2', what: 'a', details: 'b', importance: 'c', purpose: 'd', text: 'a — b' }] },
+  })
+  assert.equal(data.ledger.present, true)
+  assert.equal(data.ledger.items.length, 1)
+  assert.equal(data.quotas.ledgerOpen, 2, 'счётчик идёт из живого ledger, а не из старого снимка')
+  const fallback = shapeDispatcher({})
+  assert.equal(fallback.ledger.present, false)
 })

@@ -1,0 +1,23 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Stratum token-tweaks read-only slice",
+    "version": "0.2.5"
+  },
+  "paths": {
+    "/state": {
+      "get": {
+        "operationId": "getTokenTweaksState",
+        "tags": [
+          "token-tweaks"
+        ],
+        "summary": "Read-only token-tweaks state (proxy to /api/stratum-token-tweaks/state)",
+        "responses": {
+          "200": {
+            "description": "State"
+          }
+        }
+      }
+    }
+  }
+}

@@ -9,11 +9,13 @@ import { execFile } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { sharedRoot } from '../../scripts/session-dispatcher.mjs'
+import { openDebtLines } from '../../scripts/lib/duty-ledger.mjs'
 import { promisify } from 'node:util'
 
 const execFileAsync = promisify(execFile)
 const DAY_MS = 86400000
 const EDITORIAL_PATH = 'journal/topics-backlog.md'
+const LEDGER_PATH = 'inbox/duty/ledger.md'
 const REPORT_RE = /session-inventory/i
 
 /** Квоты WIP (совпадают с LIMITS в scripts/session-dispatcher.mjs). */
@@ -158,9 +160,44 @@ export function readWatchdog(root, now = Date.now()) {
     note: stale ? 'данные устарели — запустите node scripts/session-watchdog.mjs' : '',
   }
 }
-/** Компактный ответ для кнопки «Диспетчерская»: квоты + реестр работ + вопросы + очередь «Редакции». */
+/** Простое объяснение долга: что это, почему важно и зачем строка в очереди. */
+export function plainDebt(row) {
+  const text = String(row && row.text || '').replace(/\s+/g, ' ').trim()
+  const parts = text.split(/\s+—\s+/)
+  const what = (parts.shift() || text).trim()
+  const details = parts.join(' — ').trim()
+  const priority = row && row.priority ? String(row.priority) : ''
+  const importance = priority === 'P2'
+    ? 'Важно: может мешать работе или проверкам; лучше закрыть в ближайшее время.'
+    : priority === 'P3'
+      ? 'Не срочно: улучшение или наблюдение; можно отложить.'
+      : 'Приоритет не назначен: сначала решить, нужно ли это проекту.'
+  return {
+    what: what || 'описание не указано',
+    details: details || 'Подробности — в полном тексте строки ledger.',
+    importance,
+    purpose: 'Чтобы проблема не потерялась и была видна в одном месте; источник — строка ' + (row && row.lineNo || '?') + ' в inbox/duty/ledger.md.',
+  }
+}
+
+/** Открытые долги из append-only очереди inbox/duty/ledger.md (только чтение). */
+export function readLedgerDebts(root) {
+  const file = join(root, 'inbox', 'duty', 'ledger.md')
+  if (!existsSync(file)) return { present: false, open: 0, items: [], source: LEDGER_PATH }
+  const text = readFileSync(file, 'utf8')
+  const items = openDebtLines(text).map((row) => ({
+    line: row.lineNo,
+    priority: row.priority || '',
+    date: row.date || '',
+    text: row.text,
+    ...plainDebt(row),
+  }))
+  return { present: true, open: items.length, items, source: LEDGER_PATH }
+}
+
+/** Компактный ответ для кнопки «Диспетчерская»: квоты + реестр работ + вопросы + очередь «Редакции» + долги. */
 export function shapeDispatcher({
-  inventory = null, advice = null, claims = null, questions = [], editorial = null, report = null, watchdog = null, now = Date.now(), errors = [], limit = 30,
+  inventory = null, advice = null, claims = null, questions = [], editorial = null, report = null, watchdog = null, ledger = null, now = Date.now(), errors = [], limit = 30,
 } = {}) {
   const summary = (inventory && inventory.summary) || {}
   const rows = inventory && Array.isArray(inventory.rows) ? inventory.rows : []
@@ -246,7 +283,7 @@ export function shapeDispatcher({
       },
       withoutDebts,
       debtsOpen: Number(summary.debtsOpen) || 0,
-      ledgerOpen: Number(summary.ledgerOpen) || 0,
+      ledgerOpen: ledger && ledger.present ? Number(ledger.open) || 0 : (Number(summary.ledgerOpen) || 0),
       worktreeCards: rows.filter((row) => !row.cardMissing && row.worktreeExists).length,
     },
     works,
@@ -258,6 +295,7 @@ export function shapeDispatcher({
     editorial: editorial || { present: false, title: 'Редакция', path: EDITORIAL_PATH, items: [], total: 0, queued: 0, published: 0 },
     report: report || { present: false },
     watchdog: watchdog || { present: false, note: 'запустите node scripts/session-watchdog.mjs' },
+    ledger: ledger || { present: false, open: 0, items: [], source: LEDGER_PATH },
     errors,
   }
 }
@@ -296,6 +334,7 @@ export async function dispatcherData({
     editorial: editorial || readSafe(() => readEditorialQueue(root), { present: false, title: 'Редакция', path: EDITORIAL_PATH, items: [], total: 0, queued: 0, published: 0 }, errors, 'editorial'),
     report: report || readSafe(() => readLatestReport(root), { present: false }, errors, 'report'),
     watchdog: readSafe(() => readWatchdog(root, now), { present: false, note: 'запустите node scripts/session-watchdog.mjs' }, errors, 'watchdog'),
+    ledger: readSafe(() => readLedgerDebts(root), { present: false, open: 0, items: [], source: LEDGER_PATH }, errors, 'ledger'),
     now,
     errors,
     limit,

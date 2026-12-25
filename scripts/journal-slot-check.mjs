@@ -56,6 +56,24 @@ export function latestDueSlot(now = new Date(), { graceMin = 60 } = {}) {
   }
 }
 
+/** Все слоты за последние days локальных дней (или только последний при days<=0). */
+export function dueSlots(now = new Date(), { graceMin = 60, days = 0 } = {}) {
+  const nowMs = new Date(now).getTime()
+  if (!Number.isFinite(nowMs)) throw new Error('--now не дата')
+  if (!(days > 0)) return [latestDueSlot(now, { graceMin })]
+  const localDayStartUtc = Math.floor((nowMs + MSK) / 86400000) * 86400000 - MSK
+  const slots = []
+  for (let d = -(days - 1); d <= 0; d++) {
+    for (const hour of [0, 12]) {
+      const start = localDayStartUtc + d * 86400000 + hour * 3600000
+      if (start + graceMin * 60000 > nowMs) continue
+      const local = new Date(start + MSK).toISOString()
+      slots.push({ date: local.slice(0, 10), time: local.slice(11, 16), startMs: start, startUtc: new Date(start).toISOString() })
+    }
+  }
+  return slots.sort((a, b) => a.startMs - b.startMs)
+}
+
 /** Есть ли в editorial-log строка выпуска/пропуска за дату и слот. */
 export function hasSlotRow(logText, date, time) {
   const re = new RegExp(`^\\|\\s*${date}\\s*\\|\\s*${String(time).replace(':', '\\:')}\\s*\\|`, 'm')
@@ -246,34 +264,42 @@ export function formatMissRow(slot, error) {
 }
 
 /** Главная проверка без побочных эффектов. */
-export function checkJournalSlot({ now = new Date(), logText = '', sessionsDir, graceMin = 60 } = {}) {
-  const slot = latestDueSlot(now, { graceMin })
-  const hasRow = hasSlotRow(logText, slot.date, slot.time)
-  if (hasRow) return { slot, hasRow: true, missed: false, error: null, reason: null, row: '' }
-  const outcomes = scanSessionOutcomes(sessionsDir || DEFAULTS.sessionsDir, {
-    sinceMs: slot.startMs - 24 * 3600 * 1000,
-    journalOnly: true,
-  })
-  const error = pickErrorForSlot(outcomes.errors, slot)
-  if (!error && pickDoneForSlot(outcomes.done, slot)) {
+export function checkJournalSlot({ now = new Date(), logText = '', sessionsDir, graceMin = 60, days = 0, skipKeys = [] } = {}) {
+  const slots = dueSlots(now, { graceMin, days })
+  const latest = slots[slots.length - 1]
+  const missing = slots.filter((s) => !hasSlotRow(logText, s.date, s.time))
+  if (!missing.length) return { slot: latest, hasRow: true, missed: false, error: null, reason: null, row: '' }
+  const skip = new Set(skipKeys.map(String))
+  const candidates = missing.filter((s) => !skip.has(`${s.date} ${s.time}`))
+  if (!candidates.length) {
     return {
-      slot,
-      hasRow: false,
-      missed: false,
-      pending: true,
-      error: null,
-      reason: 'ход по расписанию выполнен — строка выпуска ещё не влита в main',
-      row: '',
+      slot: missing[0], hasRow: false, missed: false, handled: true,
+      error: null, reason: 'пропущенные слоты уже обработаны ранее (state)', row: '',
     }
   }
-  return {
-    slot,
-    hasRow: false,
-    missed: true,
-    error,
-    reason: missCause(error),
-    row: formatMissRow(slot, error),
+  let outcomes = null
+  for (const slot of candidates) {
+    if (!outcomes) {
+      outcomes = scanSessionOutcomes(sessionsDir || DEFAULTS.sessionsDir, {
+        sinceMs: candidates[0].startMs - 24 * 3600 * 1000,
+        journalOnly: true,
+      })
+    }
+    const error = pickErrorForSlot(outcomes.errors, slot)
+    if (!error && pickDoneForSlot(outcomes.done, slot)) {
+      return {
+        slot, hasRow: false, missed: false, pending: true, error: null,
+        reason: 'ход по расписанию выполнен — строка выпуска ещё не влита в main', row: '',
+        missedSlots: candidates.map((s) => `${s.date} ${s.time}`),
+      }
+    }
+    return {
+      slot, hasRow: false, missed: true, error, reason: missCause(error),
+      row: formatMissRow(slot, error),
+      missedSlots: candidates.map((s) => `${s.date} ${s.time}`),
+    }
   }
+  return { slot: latest, hasRow: false, missed: false, error: null, reason: null, row: '' }
 }
 
 function run(cmd, args, opts = {}) {
@@ -302,8 +328,8 @@ export function slotCard({ slot, reason = '' }) {
     `branch: docs/journal-slot-${tag}`,
     'worktree: —',
     'pr: —',
-    'status: в работе',
-    'state: active',
+    'status: готово',
+    'state: archived',
     `last-touched: ${slot.date}`,
     `date: ${slot.date}`,
     'guards: pending',
@@ -311,55 +337,75 @@ export function slotCard({ slot, reason = '' }) {
     'долгов заведено: 0 / в очередь: 0',
     '---',
     `# Сессия ${slot.date} — пропуск слота ${slot.time} МСК`,
-    '',
     '## Цель и контракт',
     'Записать в journal/editorial-log.md строку «пропуск» с причиной из turn/end.',
-    '',
+    '## План',
+    '- [x] Слот сверен, строка пропуска и карточка созданы скриптом.',
+    'Портал: изменение только в journal/editorial-log.md; портал не затронут.',
+    '## Сделано',
+    '- Строка пропуска в editorial-log и эта карточка; PR создаётся автоматически.',
     '## Проверки',
     '- scripts/journal-slot-check.mjs --apply --tg (таймер 01:15/13:15 МСК).',
-    '',
     '## Сомнения',
     '- автоматическая запись; субагенты-стражи не запускались; обход guards — в теле PR.',
-    '',
     '## Публикация',
     'нет',
-    '',
     '## Дифф',
     '- journal/editorial-log.md: строка пропуска; docs/sessions/' + slot.date + '-journal-slot-' + slot.time.slice(0, 2) + '.md.',
-    '',
     '## Долги',
     `- нет; проверено: скрипт journal-slot-check, ${slot.date}, тестами 10/10.`,
-    '',
     `Простыми словами: слот ${slot.date} ${slot.time} пропущен, причина: ${safe}.`,
     'Без ИИ: строку, карточку и PR создал скрипт без модели.',
   ].join('\n') + '\n'
 }
 
 /** Создать PR со строкой «пропуск» в editorial-log (ветка от origin/main). */
+/** Удалить старую ветку слота без PR (осталась от упавшего запуска), чтобы начать свежую от origin/main. */
+export function dropStaleSlotBranch(root, branch) {
+  const remote = run('git', ['-C', root, 'ls-remote', '--heads', 'origin', branch])
+  if (remote.status === 0 && remote.out.trim()) run('git', ['-C', root, 'push', '-q', 'origin', '--delete', branch])
+  const local = run('git', ['-C', root, 'show-ref', '--verify', '--quiet', 'refs/heads/' + branch])
+  if (local.status === 0) run('git', ['-C', root, 'branch', '-D', branch])
+}
+
 export function createSlotRowPr({ slot, row, reason = '', root = ROOT }) {
   const tag = `${slot.date}-${slot.time.slice(0, 2)}`
   const wt = path.join(root, '.worktrees', `journal-slot-${tag}`)
   const branch = `docs/journal-slot-${tag}`
   run('git', ['-C', root, 'fetch', '-q', 'origin', '--prune'])
   if (existsSync(wt)) throw new Error(`дерево ${wt} уже есть`)
+  dropStaleSlotBranch(root, branch)
   const add = run('git', ['-C', root, 'worktree', 'add', '-q', wt, '-b', branch, 'origin/main'])
   if (add.status !== 0) throw new Error('worktree: ' + add.out.slice(0, 200))
   try {
     const logPath = path.join(wt, 'journal', 'editorial-log.md')
     const logText = readFileSync(logPath, 'utf8')
-    if (hasSlotRow(logText, slot.date, slot.time)) return { skipped: true }
-    writeFileSync(logPath, insertEditorialRow(logText, row))
+    const hadRow = hasSlotRow(logText, slot.date, slot.time)
+    if (hadRow) return { skipped: true }
+    if (!hadRow) writeFileSync(logPath, insertEditorialRow(logText, row))
     const cardRel = path.join('docs', 'sessions', `${slot.date}-journal-slot-${slot.time.slice(0, 2)}.md`)
     writeFileSync(path.join(wt, cardRel), slotCard({ slot, reason }))
-    const gitOnce = ['-c', 'user.name=dsh-agent', '-c', 'user.email=agent@stratum.local']
-    run('git', [...gitOnce, 'add', 'journal/editorial-log.md', cardRel], { cwd: wt })
-    run('git', [...gitOnce, 'commit', '-q', '-m', `docs(journal): record missed slot ${slot.date} ${slot.time}`], { cwd: wt })
+    const snapshots = [
+      ['scripts/sessions-index.mjs', []],
+      ['scripts/maps-sync.mjs', ['--write']],
+      ['scripts/knowledge-map.mjs', ['--write']],
+      ['scripts/inventory.mjs', ['--write']],
+    ]
+    for (const [script, args] of snapshots) {
+      if (existsSync(path.join(wt, script))) run(process.execPath, [path.join(wt, script), ...args], { cwd: wt })
+    }
+    const changed = run('git', ['-C', wt, 'status', '--porcelain']).out.trim()
+    if (changed) {
+      const gitOnce = ['-c', 'user.name=dsh-agent', '-c', 'user.email=agent@stratum.local']
+      run('git', [...gitOnce, 'add', '-A'], { cwd: wt })
+      run('git', [...gitOnce, 'commit', '-q', '-m', `docs(journal): record missed slot ${slot.date} ${slot.time}`], { cwd: wt })
+    }
     const push = run('git', ['-C', wt, 'push', '-q', '-u', 'origin', branch])
     if (push.status !== 0) throw new Error('push: ' + push.out.slice(0, 200))
     const title = `docs(journal): record missed slot ${slot.date} ${slot.time}`
     const bypass = 'автоматическая запись пропуска слота журнала (journal-slot-check)'
-    const body = `Автоматическая запись пропущенного слота журнала (${slot.date} ${slot.time} МСК). Причина: ${sanitizeReason(reason) || 'не установлена'}. Обход guards: ${bypass}. Проверка: scripts/journal-slot-check.mjs, таймер journal-slot-check (01:15/13:15 МСК).`
-    const pr = run(process.execPath, [path.join(root, 'scripts', 'gh-pr.mjs'), '--auto', `--allow-no-guards=${bypass}`, `--allow-wip=${bypass}`, '--title', title, '--body', body], { cwd: wt })
+    const body = `Автоматическая запись пропущенного слота журнала (${slot.date} ${slot.time} МСК). Причина: ${sanitizeReason(reason) || 'не установлена'}. Обход guards: ${bypass}. Проверка: scripts/journal-slot-check.mjs, таймер journal-slot-check (01:15/13:15 МСК).\npreflight-bypass: ${bypass}`
+    const pr = run(process.execPath, [path.join(root, 'scripts', 'gh-pr.mjs'), '--auto', `--allow-no-guards=${bypass}`, `--allow-no-preflight=${bypass}`, `--allow-wip=${bypass}`, '--title', title, '--body', body], { cwd: wt })
     if (pr.status !== 0) throw new Error('gh-pr: ' + pr.out.slice(-300))
     const m = /PR #(\d+)/.exec(pr.out)
     return { skipped: false, pr: m ? `#${m[1]}` : '' , out: pr.out.slice(-300) }
@@ -424,10 +470,16 @@ if (isMain) {
     const stateFile = argOf('state', DEFAULTS.state)
     const notifyFile = argOf('notify', DEFAULTS.notify)
     const dry = flag('dry') || !flag('apply')
+    const days = Number(argOf('lookback-days', 7))
+    if (!Number.isFinite(days) || days < 0) throw new Error('--lookback-days — неотрицательное число')
     const logText = existsSync(logFile) ? readFileSync(logFile, 'utf8') : ''
-    const res = checkJournalSlot({ now, logText, sessionsDir, graceMin })
+    const state = loadState(stateFile)
+    const skipKeys = dry ? [] : Object.entries(state.slots).filter(([, e]) => e && e.pr).map(([k]) => k)
+    const res = checkJournalSlot({ now, logText, sessionsDir, graceMin, days, skipKeys })
     if (!res.missed) {
-      console.log(res.pending
+      console.log(res.handled
+        ? `journal-slot-check: пропуски уже обработаны ранее (state) — слот ${res.slot.date} ${res.slot.time}`
+        : res.pending
         ? `journal-slot-check: слот ${res.slot.date} ${res.slot.time} — ход по расписанию выполнен, строка выпуска ещё не влита в main (ждём PR)`
         : `journal-slot-check: слот ${res.slot.date} ${res.slot.time} — строка в editorial-log есть, норма`)
       process.exit(0)
@@ -436,7 +488,6 @@ if (isMain) {
     console.log(res.row)
     if (dry) process.exit(1)
 
-    const state = loadState(stateFile)
     const key = `${res.slot.date} ${res.slot.time}`
     const entry = state.slots[key] || {}
     let failed = false

@@ -302,6 +302,20 @@
       ]
     },
     {
+      "path": "scripts/analytics-refresh-run.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/analytics-uptime.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Живость в снимке аналитики: кэш ищется и в рабочем дереве, и в основном.",
+      "switchIds": []
+    },
+    {
       "path": "scripts/analytics.mjs",
       "kind": "node",
       "group": "скрипт",
@@ -313,6 +327,20 @@
       "kind": "bash",
       "group": "страж",
       "desc": "Отметить антивирусную проверку хостинга: touch отметки, которую читает",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/api-approval.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Owner gate for Stratum API v1 writes.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/api-manifest-versions.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Каталог Stratum API v1: manifest.package/version и openapi info.version совпадают с package.json плагина.",
       "switchIds": []
     },
     {
@@ -691,6 +719,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/contour-keeper.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Контур-смотритель: детерминированно проверяет производные снимки и сам",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/contour-keeper.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/control-audit-report.mjs",
       "kind": "node",
       "group": "таймер",
@@ -839,6 +881,13 @@
       "kind": "node",
       "group": "скрипт",
       "desc": "Выкладка страницы диспетчерской на портал (backup → build+test → install → verify).",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/deploy-portal-live.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Деплой вызывает живую проверку страниц портала после выкладки.",
       "switchIds": []
     },
     {
@@ -1168,10 +1217,31 @@
       "switchIds": []
     },
     {
+      "path": "scripts/duty-append.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Append-only пополнение inbox/duty/ledger.md: flock, бэкап перед записью,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/duty-append.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Append-only ledger: новая строка, бэкап до записи, отказ на дубль и повторное закрытие.",
+      "switchIds": []
+    },
+    {
       "path": "scripts/e2-slice-probe.mjs",
       "kind": "node",
       "group": "скрипт",
       "desc": "",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/enable-ui-sidebar-browser.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Включает встроенный правый sidebar-browser в Web-профиле DSH.",
       "switchIds": []
     },
     {
@@ -1521,6 +1591,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/install-memory-vault-sync.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Установка таймера синхронизации личного vault (memory-vault-sync) на хост stratum.",
+      "switchIds": []
+    },
+    {
       "path": "scripts/install-ocr.sh",
       "kind": "bash",
       "group": "админ-операция",
@@ -1528,6 +1605,13 @@
       "switchIds": [
         "script:install-ocr"
       ]
+    },
+    {
+      "path": "scripts/install-offsite-verify-timer.sh",
+      "kind": "bash",
+      "group": "страж",
+      "desc": "Установка квартальной проверки внешней копии (stratum-offsite.py --verify) на хост.",
+      "switchIds": []
     },
     {
       "path": "scripts/install-plane-data-backup.sh",
@@ -1569,6 +1653,20 @@
       "kind": "bash",
       "group": "скрипт",
       "desc": "Положить токен тегов туда, откуда его читает клиентский плагин «Теги».",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/install-vscode-dsh-sessions.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Устанавливает/проверяет/удаляет companion-расширение stratum.dsh-sessions в code-server.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/install-vscode-token-sync.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Установка таймера синхронизации launch-токена DSH в настройки code-server.",
       "switchIds": []
     },
     {
@@ -1654,6 +1752,20 @@
     },
     {
       "path": "scripts/journal-slot-check.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/journal-slot-reuse.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Повторный запуск createSlotRowPr: существующая удалённая ветка слота переиспользуется,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/journal-slot-timer-tz.test.mjs",
       "kind": "node",
       "group": "тест",
       "desc": "тест",
@@ -1828,6 +1940,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/lib/portal-block.mjs",
+      "kind": "node",
+      "group": "помощник",
+      "desc": "Общий helper генераторов блоков docs/portal/tools.md: маркеры, экранирование ячеек,",
+      "switchIds": []
+    },
+    {
       "path": "scripts/lib/pr-limit.mjs",
       "kind": "node",
       "group": "помощник",
@@ -1846,6 +1965,13 @@
       "kind": "node",
       "group": "помощник",
       "desc": "Гейт предполётного прогона для `gh-pr`: те же шаги, что у `pr-ready`,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/lib/recon-classify.mjs",
+      "kind": "node",
+      "group": "помощник",
+      "desc": "Чистая часть кросс-теста: разбор реестра и сопоставление с живым рантаймом.",
       "switchIds": []
     },
     {
@@ -2052,6 +2178,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/memory-vault-sync.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Синхронизация личного Obsidian-vault (Яндекс.Диск, WebDAV) с сервером.",
+      "switchIds": []
+    },
+    {
       "path": "scripts/memory.mjs",
       "kind": "node",
       "group": "скрипт",
@@ -2185,6 +2318,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/offsite-verify-timer.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/one-gate.mjs",
       "kind": "node",
       "group": "скрипт",
@@ -2203,6 +2343,41 @@
       "kind": "node",
       "group": "тест",
       "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/patch-harcochen-dynamic-start.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Патч HarcoChen 0.12.0: refreshDynamicPlugins не должен повторно вызывать",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/patch-harcochen-health-timeout.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Локальный обход для HarcoChen 0.12.0: health-check ждёт session/list 1.5 с,",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/patch-harcochen-image-attachment.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Локальный патч HarcoChen 0.12.0 под DSH 0.2.2-rc.5:",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/patch-harcochen-open-session.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Локальный патч HarcoChen 0.12.0: команда dsh.switchSession принимает sessionId",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/patch-harcochen-token-refresh.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Патч HarcoChen 0.12.0: после смены dsh.serverUrl/serverToken (token-sync)",
       "switchIds": []
     },
     {
@@ -2437,6 +2612,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/portal-block.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Тесты общего helper блоков портала: экранирование, поиск/замена/проверка, CLI-выход.",
+      "switchIds": []
+    },
+    {
       "path": "scripts/portal-claims.mjs",
       "kind": "node",
       "group": "скрипт",
@@ -2637,6 +2819,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/program-next.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "Карта программы: nextLine выбирает идущую работу, затем plan.next, затем первый открытый пункт.",
+      "switchIds": []
+    },
+    {
       "path": "scripts/program.mjs",
       "kind": "node",
       "group": "скрипт",
@@ -2693,6 +2882,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/recon-classify.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/recon-ids.test.mjs",
       "kind": "node",
       "group": "тест",
@@ -2736,6 +2932,13 @@
       "kind": "node",
       "group": "тест",
       "desc": "Проверка реестра страниц: строки, группы подряд, источники, бюджет корней.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/reglament-preflight-bypass.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
       "switchIds": []
     },
     {
@@ -3402,6 +3605,13 @@
       "kind": "node",
       "group": "тест",
       "desc": "тест",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/vscode-dsh-token-sync.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Синхронизация launch-токена DSH в пользовательские настройки code-server",
       "switchIds": []
     },
     {

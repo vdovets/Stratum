@@ -4,7 +4,7 @@ branch: journal/2026-12-22-00
 worktree: .worktrees/journal-2026-12-22-00
 pr: —
 date: 2026-12-22
-last-touched: 2026-12-22
+last-touched: 2026-12-23
 status: влито
 state: archived
 guards: pending

@@ -89,7 +89,7 @@
       "kind": "host",
       "schedule": "ежедневно 09:30",
       "command": "bash scripts/github-cycle-run.sh",
-      "note": "systemd-таймер: rules-check + github-audit --tg + pr-update-all --apply + collab-metrics → письмо [GH]; предложения/loop.md/improvements.json — суждение, вне таймера",
+      "note": "systemd-таймер: rules-check + github-audit --tg + pr-update-all --apply + collab-metrics + contour-keeper --fix + verify-stratum-live (плагины/API/ledger долгов) → письмо [GH]; предложения/loop.md/improvements.json — суждение, вне таймера",
       "unit": "github-cycle.timer"
     },
     {

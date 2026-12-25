@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { expectedApiPaths, installedPluginVersion } from './verify-stratum-live.mjs'
+import { expectedApiPaths, installedPluginVersion, proxyApiPaths } from './verify-stratum-live.mjs'
 
 test('expectedApiPaths: prefix + routes, метод отбрасывается', () => {
   const paths = expectedApiPaths([
@@ -19,6 +19,19 @@ test('expectedApiPaths: prefix + routes, метод отбрасывается',
 
 test('expectedApiPaths: пустые/битые манифесты пропускаются', () => {
   assert.deepEqual(expectedApiPaths([null, { prefix: 'x', routes: ['bad'] }, { prefix: '/ok', routes: ['GET /a'] }]), ['/ok/a'])
+})
+
+test('proxyApiPaths: только proxy-манифесты и GET-маршруты, не /state тоже', () => {
+  const paths = proxyApiPaths([
+    { name: 'a', prefix: '/api/stratum/v1/a', proxy: true, routes: ['GET /state', 'POST /set'] },
+    { name: 'b', prefix: '/api/stratum/v1/b', proxy: false, routes: ['GET /state'] },
+    { name: 'c', prefix: '/api/stratum/v1/c/', proxy: true, routes: ['GET /facts'] },
+    { name: 'd', proxy: true, routes: ['GET /x'] },
+  ])
+  assert.deepEqual(paths, [
+    { name: 'a', path: '/api/stratum/v1/a/state' },
+    { name: 'c', path: '/api/stratum/v1/c/facts' },
+  ])
 })
 
 

@@ -1,11 +1,11 @@
 {
   "version": 1,
-  "updated": "2026-12-15",
+  "updated": "2026-12-25",
   "charter": "docs/recon/loop/CHARTER.md",
   "prompt": "docs/recon/loop/PROMPT.md",
   "model": "docs/recon/loop/model.md",
-  "last_run": "2026-12-13T10:45:00+03:00",
-  "next_run": "2026-12-20T10:00:00+03:00",
+  "last_run": "2026-12-25T10:45:00+03:00",
+  "next_run": "2026-12-27T10:00:00+03:00",
   "cadence": "weekly+daily",
   "decisions": {
     "mailbox": "core@stratum.is",
@@ -16,17 +16,17 @@
     "watchdog": "yes"
   },
   "baseline": {
-    "date": "2026-12-13",
-    "portal_version": "1.24.0",
-    "pages": 55,
-    "registry_objects": 289,
-    "open_gaps": 15,
-    "open_gaps_real": 4,
-    "planned_gaps": 11,
+    "date": "2026-12-25",
+    "portal_version": "1.48.3",
+    "pages": 70,
+    "registry_objects": 358,
+    "open_gaps": 23,
+    "open_gaps_real": 8,
+    "planned_gaps": 15,
     "broken_links": 0,
-    "prod_commit": "2927086",
-    "build_seconds": 1.6,
-    "deploy_log_lag": "портал 1.24.0 в проде = VERSION; журнал tgbridge 01.12 (v1.6.5) против бота 1.23.4"
+    "prod_commit": "66ad14af",
+    "build_seconds": 3,
+    "deploy_log_lag": "бот 1.33.6 в проде, 1.33.7 в git; портал 1.48.3 — после деплоя этого PR"
   },
   "metrics_history": [
     {
@@ -53,6 +53,20 @@
       "containers": 37,
       "stacks": 20,
       "bot": "1.23.4"
+    },
+    {
+      "date": "2026-12-25",
+      "registry": 358,
+      "live_checks": 92,
+      "gaps": 23,
+      "gaps_real": 8,
+      "ghosts": 15,
+      "pages": 70,
+      "links": 0,
+      "monitors": 30,
+      "containers": 43,
+      "stacks": 22,
+      "bot": "1.33.6"
     }
   ],
   "runs": [
@@ -65,6 +79,11 @@
       "at": "2026-12-13T10:45:00+03:00",
       "summary": "прогон 2 (недельный): расхождений 15 — 4 новых без номера (стек ingress, сертификат npm-22, ollama: том и сеть), 11 «плановых» DM-17…DM-33; портал 55 стр. в PAGES / 106 HTML, прод v1.24.0 = VERSION, ссылки чисто, свежих старше 30 дней нет",
       "result": "шаг: model.md и state.json сверены с фактом (PR); предложения P-03…P-05 записаны; деплой не требуется"
+    },
+    {
+      "at": "2026-12-25T10:45:00+03:00",
+      "summary": "прогон 3 (недельный, чистый worktree): 358 объектов, 92 проверки, 43 контейнера, 30 мониторов; 8 реальных расхождений + 15 ghosts (11 плановых DM + ST-16/ST-24/DM-36/DM-37); портал 70 стр. после #1294 v1.47.3→1.48.3 в PR, сборка 3 с, ссылки 0, прод 1.48.2 до деплоя",
+      "result": "state/отчёт/model обновлены; L274: страница показывает pulse.last/pulse.next; предложения P-03…P-05 ждут решения владельца"
     }
   ],
   "hypotheses": [
@@ -82,7 +101,7 @@
     },
     {
       "id": "H-03",
-      "text": "11 «расхождений» — это плановые DM-17…DM-33 (➖/⏳ в реестре): recon-run не читает статус реестра, поэтому цифра не может дойти до нуля",
+      "text": "15 ghosts — 11 плановых DM-17…DM-33 и ST-16/ST-24/DM-36/DM-37: recon-run не читает статус реестра, поэтому цифра не может дойти до нуля",
       "status": "proposed",
       "ref": "P-04"
     }
@@ -98,8 +117,8 @@
     "Kuma-мониторы"
   ],
   "pulse": {
-    "last": "2026-12-15T09:45:00+03:00",
-    "next": "2026-12-16T09:45:00+03:00",
+    "last": "2026-12-25T10:52:35+03:00",
+    "next": "2026-12-26T10:52:35+03:00",
     "interval_hours": 24
   }
 }

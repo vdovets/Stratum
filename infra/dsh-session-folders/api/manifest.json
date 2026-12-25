@@ -1,0 +1,17 @@
+{
+  "name": "session-folders",
+  "package": "@stratum/session-folders",
+  "version": "0.1.2",
+  "prefix": "/api/stratum/v1/session-folders",
+  "upstream": "/api/stratum-folders",
+  "readOnly": true,
+  "proxy": true,
+  "permissions": [
+    "read"
+  ],
+  "openapi": "openapi.json",
+  "routes": [
+    "GET /state"
+  ],
+  "health": "/api/stratum/v1/health"
+}

@@ -314,6 +314,7 @@ const EXPECTATIONS = {
   reminders: { expect: /Напоминаний нет/ },
   forget: { arg: 'abcd', expect: /Убрал напоминание abcd/ },
   link: { expect: /Веб-интерфейс агента/ },
+  note: { arg: 'list', expect: /Заметок ещё нет|Последние заметки/, note: 'Telegram-заметки: /note list' },
 };
 
 const VIEWER_ARGS = { logs: '' };   // viewer проверяет справку формата, не Portainer

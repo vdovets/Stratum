@@ -4,9 +4,9 @@
  */
 import { randomUUID } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
-import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { buildSnapshot } from '../spiral-finance/core.mjs'
 import { readSecretValue, fetchDeepSeekBalance, fetchOpenRouterCredits } from '../spiral-finance/providers.mjs'
 import { buildExtras, buildExport } from '../spiral-finance/extras.mjs'
@@ -23,6 +23,9 @@ import { loadReglament } from './reglament.mjs'
 import { loadModelsHealth } from './e620.mjs'
 import { localePayload } from './i18n.mjs'
 import { registerStratumApiV1 } from './api-v1.mjs'
+import { pendingApprovals } from './api-approval.mjs'
+import { approvalHandlers, approvalDecideHandler } from './api-write.mjs'
+import { notifyTelegramApproval } from './api-approval-notify.mjs'
 
 // бывшие обёртки остаются в live-профиле до переноса, проверки и отдельного «да»; пути маршрутов не пересекаются
 
@@ -30,7 +33,7 @@ export const name = 'stratum-spiral-home'
 export const inject = ['connection', 'webServer']
 
 const ROUTES = '/api/stratum-spiral-home'
-const VERSION = '0.16.1'
+const VERSION = '0.22.1'
 const FINANCE_CACHE_MS = 60_000
 const MEMORY_CACHE_MS = 30_000
 const DISPATCHER_CACHE_MS = 60_000
@@ -308,6 +311,7 @@ export function snapshot(root, now = Date.now(), { memory } = {}) {
     rules: rulesSnapshot(root),
     skills: skillsSnapshot(root),
     tasks: tasksSnapshot(root),
+    approvals: pendingApprovals(root, now),
   }
 }
 
@@ -388,6 +392,24 @@ function raceTimeout(promise, ms) {
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
 }
 
+export function writeFinanceSnapshot({ root, now = Date.now(), sessionsDir, snapshotFile } = {}) {
+  const sessionsRoot = sessionsDir || join(process.env.DSH_HOME || join(homedir(), '.dsh'), 'sessions')
+  const file = snapshotFile || join(root, 'var', 'finance', 'snapshot.json')
+  const snapshot = buildSnapshot({
+    sessionsDir: sessionsRoot,
+    tasksFile: join(root, 'docs', 'tasks', 'registry.json'),
+    pricesFile: join(root, 'docs', 'finance-prices.json'),
+    topupsFile: join(root, 'var', 'finance', 'topups.json'),
+    now,
+    days: 30,
+  })
+  mkdirSync(dirname(file), { recursive: true })
+  const tmp = file + '.tmp-' + process.pid + '-' + now
+  writeFileSync(tmp, JSON.stringify(snapshot, null, 2) + '\n')
+  renameSync(tmp, file)
+  return { file, snapshot }
+}
+
 export async function financeData({ root, now = Date.now(), fetchImpl = fetch, sessionsDir, secretFiles = DEFAULT_SECRET_FILES, snapshotFile } = {}) {
   const sessionsRoot = sessionsDir || join(process.env.DSH_HOME || join(homedir(), '.dsh'), 'sessions')
   const pricesFile = join(root, 'docs', 'finance-prices.json')
@@ -423,14 +445,15 @@ export async function financeData({ root, now = Date.now(), fetchImpl = fetch, s
   const balances = []
   const errors = []
   const dsKey = readSecretValue(secretFiles?.deepseek, 'DEEPSEEK_API_KEY')
-  if (dsKey) {
-    try { const row = await raceTimeout(fetchDeepSeekBalance({ key: dsKey, fetchImpl }), 5000); if (row) balances.push(row) }
-    catch { errors.push('deepseek: баланс недоступен') }
-  }
   const orKey = readSecretValue(secretFiles?.openrouter, 'OPENROUTER_API_KEY')
-  if (orKey) {
-    try { const row = await raceTimeout(fetchOpenRouterCredits({ key: orKey, fetchImpl }), 5000); if (row) balances.push(row) }
-    catch { errors.push('openrouter: баланс недоступен') }
+  const loadBalance = (label, fn) => raceTimeout(fn(), 5000).then((row) => ({ row })).catch(() => ({ error: label + ': баланс недоступен' }))
+  const [dsResult, orResult] = await Promise.all([
+    dsKey ? loadBalance('deepseek', () => fetchDeepSeekBalance({ key: dsKey, fetchImpl })) : Promise.resolve(null),
+    orKey ? loadBalance('openrouter', () => fetchOpenRouterCredits({ key: orKey, fetchImpl })) : Promise.resolve(null),
+  ])
+  for (const result of [dsResult, orResult]) {
+    if (result?.row) balances.push(result.row)
+    if (result?.error) errors.push(result.error)
   }
   return {
     ok: true,
@@ -831,6 +854,16 @@ export function apply(ctx, config = {}) {
     },
   }
   ctx.effect?.(() => ctx.connection.fetch.register(reglamentProposeRoute), '@stratum/spiral-home: draft-PR юнита')
+  const approvalsDecideRoute = {
+    path: `${ROUTES}/approvals/decide`,
+    methods: ['POST'],
+    requestBody: 'buffered',
+    async fetch(request) {
+      return approvalDecideHandler({ root })(request)
+    },
+  }
+  ctx.effect?.(() => ctx.connection.fetch.register(approvalsDecideRoute), '@stratum/spiral-home: решение API approval из веба')
+  ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/approvals/decide`)
   const modelsHealthRoute = {
     path: `${ROUTES}/models-health`,
     methods: ['GET'],
@@ -863,6 +896,22 @@ export function apply(ctx, config = {}) {
   }
   ctx.effect?.(() => ctx.connection.fetch.register(financeExportRoute), '@stratum/spiral-home: экспорт финансов')
   ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/finance/export`)
+  const financeRefreshRoute = {
+    path: `${ROUTES}/finance/refresh`,
+    methods: ['POST'],
+    requestBody: 'buffered',
+    async fetch() {
+      try {
+        const { snapshot } = writeFinanceSnapshot({ root, now: Date.now() })
+        financeCache = { at: 0, value: null }
+        return json({ ok: true, generatedAt: snapshot.generatedAt || null })
+      } catch {
+        return json({ ok: false, error: 'finance-refresh', message: 'не удалось пересобрать снимок' }, 500)
+      }
+    },
+  }
+  ctx.effect?.(() => ctx.connection.fetch.register(financeRefreshRoute), '@stratum/spiral-home: пересборка снимка финансов')
+  ctx.logger?.info?.(`@stratum/spiral-home: маршрут ${ROUTES}/finance/refresh`)
   const i18nRoute = {
     path: `${ROUTES}/i18n`,
     methods: ['GET'],
@@ -887,6 +936,7 @@ export function apply(ctx, config = {}) {
       noai: noAiStateRoute.fetch,
       reglament: reglamentRoute.fetch,
       modelsHealth: modelsHealthRoute.fetch,
+      ...approvalHandlers({ root, proposeRoute: reglamentProposeRoute, notifyApproval: notifyTelegramApproval }),
     },
   })
 

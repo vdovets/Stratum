@@ -48,18 +48,25 @@ test('main panel is keyed spiral and has a fullscreen control', () => {
   assert.match(client, /fullscreenchange/)
 })
 
-test('home links to the six portal sections and stays GET-only except selfdev/updates POST', () => {
+test('home links to the six portal sections and stays GET-only except selfdev/updates/finance refresh POST', () => {
   const client = read('client.js')
   for (const path of ['/program.html', '/coordination.html', '/spiral.html', '/journal.html', '/tools.html', '/sessions.html']) {
     assert.ok(client.includes(`'${path}'`), path)
   }
   assert.ok(!client.includes('iframe'), 'v0 does not embed the portal')
   assert.match(client, /const API = '\/api\/stratum-spiral-home\/state'/)
-  assert.equal((client.match(/fetch\(/g) || []).length, 12, 'same-origin snapshot/finance/getJson/postJson/i18n requests')
+  assert.equal((client.match(/fetch\(/g) || []).length, 13, 'same-origin snapshot/finance/getJson/postJson/i18n requests')
   assert.match(client, /const FINANCE_API = '\/api\/stratum-spiral-home\/finance'/)
   for (const banned of ['child_process', 'eval(', 'new Function', 'XMLHttpRequest', 'WebSocket', 'import(']) {
     assert.ok(!client.includes(banned), banned)
   }
+})
+
+test('handoff tab: compaction reason and safe button order', () => {
+  const client = read('client.js')
+  assert.ok(client.includes('контекст уже сжимался'))
+  assert.ok(client.includes('сжатий'))
+  assert.ok(client.indexOf("if (!actions.startSessionPrompt)") < client.indexOf("postJson('/api/stratum-session-handoff/make'"))
 })
 
 test('client module is syntactically valid', () => {
@@ -160,6 +167,29 @@ test('active tab is stored in the URL (?tab=...) and restored on load', async ()
   }
 })
 
+test('finance: unpriced class shows dash and refresh button is wired', async () => {
+  const client = read('client.js')
+  assert.ok(client.includes('data-spiral-finance-refresh'))
+  assert.ok(client.includes('FINANCE_REFRESH_API'))
+  assert.ok(client.includes('function financeClassShare'))
+  const previous = globalThis.window
+  let loaded
+  globalThis.window = { __ModuleLoader__: { load: (module) => { loaded = module } } }
+  try {
+    await import(new URL('../client.js', import.meta.url).href + '?t=' + Date.now() + '-finance')
+    const React = {
+      createElement: (type, props, ...children) => ({ type, props: props || {}, children }),
+      useEffect: () => {}, useRef: () => ({ current: null }), useState: (value) => [value, () => {}],
+    }
+    const plugin = loaded.factory(() => React)
+    assert.equal(plugin.__test.financeClassShare({ costUsd: null }, 10), null)
+    assert.equal(plugin.__test.financeClassShare({ costUsd: 5 }, 10), 0.5)
+    assert.equal(plugin.__test.financeClassShare({ costUsd: 5 }, 0), 0)
+  } finally {
+    globalThis.window = previous
+  }
+})
+
 test('economy and updates tabs offer retry after local request error', async () => {
   const client = read('client.js')
   assert.ok(client.includes('function RetryError'))
@@ -226,7 +256,7 @@ test('вкладки — единственная навигация: дубли
   assert.ok(client.includes('content: "Очередь и сессии"'))
   assert.ok(client.includes('data-spiral-lang-toggle'))
   assert.ok(client.includes('actions.setLocale'))
-  assert.equal((client.match(/fetch\(/g) || []).length, 12)
+  assert.equal((client.match(/fetch\(/g) || []).length, 13)
 })
 
 test('plugins tab groups real registry plugins with search and keeps old tabs', () => {
@@ -237,7 +267,7 @@ test('plugins tab groups real registry plugins with search and keeps old tabs', 
   assert.ok(client.includes('Открыть в реестре'))
   assert.ok(client.includes('Реестр плагинов пуст или недоступен'))
   assert.ok(client.includes("{ id: 'finance', title: 'Финансы' }"))
-  assert.equal((client.match(/fetch(?:Impl)?\(/g) || []).length, 13)
+  assert.equal((client.match(/fetch(?:Impl)?\(/g) || []).length, 14)
   assert.ok(!client.includes('dangerouslySetInnerHTML'))
   assert.ok(!client.includes('innerHTML'))
 })
@@ -278,7 +308,7 @@ test('memory tab has health rings and four memory-type tabs', () => {
   assert.ok(client.includes('data-memory-type'))
   assert.ok(client.includes('Легенда колец'))
   assert.ok(client.includes('Последние замеры'))
-  assert.equal((client.match(/fetch(?:Impl)?\(/g) || []).length, 13)
+  assert.equal((client.match(/fetch(?:Impl)?\(/g) || []).length, 14)
   assert.ok(client.includes('data-memory-health'))
   assert.ok(client.includes('Требует внимания'))
   assert.ok(client.includes('data-memory-attention'))
@@ -286,6 +316,8 @@ test('memory tab has health rings and four memory-type tabs', () => {
   assert.ok(client.includes('data-memory-tables'))
   assert.ok(client.includes('data-memory-telemetry'))
   assert.ok(client.includes('data-memory-stale-files'))
+  assert.ok(client.includes('data-memory-translations'))
+  assert.ok(client.includes('MemoryTranslations'))
   assert.ok(client.includes('Здоровье индексных таблиц'))
   assert.ok(client.includes('Телеметрия сборки'))
   assert.ok(client.includes('Файлы к пересборке'))
@@ -427,6 +459,10 @@ test('dispatcher: openSession wired, filters work, candidates are manual only', 
     const qTree = JSON.stringify(plugin.__test.renderDispatcherBody(data, { ...ui, filter: 'questions' }))
     assert.match(qTree, /A или B\?/)
     assert.match(qTree, /варианты: A \| B/)
+    const debtsTree = plugin.__test.renderDispatcherBody({ ...data, ledger: { present: true, open: 1, source: 'inbox/duty/ledger.md', items: [{ line: 235, priority: 'P3', date: '2026-12-13', what: 'пример долга', details: 'подробности', importance: 'Не срочно', purpose: 'зачем' }] } }, { ...ui, filter: 'debts' })
+    assert.ok(find(debtsTree, (node) => node.props && node.props['data-dispatcher-filter'] === 'debts'), 'фильтр «Долги» в поповере')
+    assert.ok(find(debtsTree, (node) => node.props && node.props['data-dispatcher-debt'] === 235), 'карточка долга в поповере')
+    assert.match(JSON.stringify(debtsTree), /Что это: пример долга/)
     const pickTree = plugin.__test.renderDispatcherBody(data, { ...ui, filter: 'all', pick: { key: 'docs/sessions/b.md', loading: false, error: '', candidates: [{ id: 's-x', title: 'Сессия X', goal: '', updatedAt: 0, running: false, score: 2 }] } })
     const candRow = find(pickTree, (node) => node.props && node.props['data-dispatcher-candidate'] === 's-x')
     assert.ok(candRow, 'кандидат показан')
@@ -456,4 +492,39 @@ test('dispatcher: openSession wired, filters work, candidates are manual only', 
   } finally {
     globalThis.window = previous
   }
+})
+
+
+test('веб-карточка approval: pending с reason и кнопки Разрешить/Отклонить', async () => {
+  const client = read('client.js')
+  assert.ok(client.includes('data-spiral-approvals'))
+  assert.ok(client.includes("'data-approval-allow'"))
+  assert.ok(client.includes("'data-approval-reject'"))
+  assert.ok(client.includes("snapshot.approvals"))
+  const previous = globalThis.window
+  let loaded
+  globalThis.window = { __ModuleLoader__: { load: (module) => { loaded = module } } }
+  try {
+    await import(new URL('../client.js', import.meta.url).href + '?t=' + Date.now() + '-approvals')
+    const React = {
+      createElement: (type, props, ...children) => ({ type, props: props || {}, children }),
+      useEffect: () => {}, useRef: () => ({ current: null }), useState: (value) => [value, () => {}],
+    }
+    const plugin = loaded.factory(() => React)
+    const calls = []
+    const tree = plugin.__test.ApprovalsCard({ approvals: [{ id: 'apr-abc', action: 'reglament-propose:t1', reason: 'черновик юнита', expiresAt: Date.now() + 60000, expired: false }], onDecide: (id, decision) => calls.push([id, decision]) })
+    const find = (node, pred) => {
+      if (!node || typeof node !== 'object') return null
+      if (Array.isArray(node)) { for (const item of node) { const r = find(item, pred); if (r) return r } return null }
+      if (pred(node)) return node
+      for (const child of node.children || []) { const r = find(child, pred); if (r) return r }
+      return null
+    }
+    const allow = find(tree, (n) => n.props && n.props['data-approval-allow'] === 'apr-abc')
+    const reject = find(tree, (n) => n.props && n.props['data-approval-reject'] === 'apr-abc')
+    assert.ok(allow); assert.ok(reject)
+    allow.props.onClick(); reject.props.onClick()
+    assert.deepEqual(calls, [['apr-abc', 'allow'], ['apr-abc', 'reject']])
+    assert.ok(JSON.stringify(tree).includes('черновик юнита'))
+  } finally { globalThis.window = previous }
 })

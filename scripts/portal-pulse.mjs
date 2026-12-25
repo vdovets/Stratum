@@ -4,7 +4,7 @@
 // (только state.json с пульсом обновляется и уходит PR); проблема — письмо
 // [CORE-ALERT] на alert@stratum.is и строка P2 в inbox/duty/ledger.md.
 //   node scripts/portal-pulse.mjs --dry   # только проверки и отчёт, без PR/письма
-import { existsSync, readFileSync, writeFileSync, mkdirSync, appendFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -31,6 +31,44 @@ export function deepAgeDays(lastRunIso, now = new Date()) {
   const t = new Date(lastRunIso).getTime()
   if (!Number.isFinite(t)) return null
   return Math.floor((now.getTime() - t) / 86400000)
+}
+
+const PULSE_DEBT_RE = /^(-\s*\[\s\]\s+P2\.\s+)(\d{4}-\d{2}-\d{2})(:\s*пульс портала —\s*)(.*?)(\s*—\s*\/var\/log\/reglament-portal-pulse\.log)\s*$/
+
+/** Ключ проблемы без меняющихся чисел возраста (9/10/11) — чтобы не плодить дубли. */
+export function pulseProblemKey(text) {
+  return String(text || '').replace(/\d+/g, 'N').replace(/\s+/g, ' ').trim()
+}
+
+/**
+ * Идемпотентный upsert долга пульса: та же проблема (по ключу) обновляет дату и
+ * текст существующей строки, лишние дубли той же проблемы удаляются.
+ */
+export function upsertPortalPulseDebt(text, today, problem) {
+  const body = String(problem).slice(0, 160).replace(/\s+/g, ' ').trim()
+  const key = pulseProblemKey(body)
+  const lines = String(text || '').split(/\r?\n/)
+  const tailBlank = lines.length > 0 && lines[lines.length - 1] === ''
+  const out = []
+  let found = false
+  for (const line of lines) {
+    const m = PULSE_DEBT_RE.exec(line)
+    if (m && pulseProblemKey(m[4]) === key) {
+      if (!found) {
+        out.push(`${m[1]}${today}${m[3]}${body}${m[5]}`)
+        found = true
+      }
+      continue
+    }
+    out.push(line)
+  }
+  if (!found) {
+    const row = `- [ ] P2. ${today}: пульс портала — ${body} — /var/log/reglament-portal-pulse.log`
+    if (tailBlank) out.splice(out.length - 1, 0, row)
+    else out.push(row)
+  }
+  if (tailBlank && out[out.length - 1] !== '') out.push('')
+  return out.join('\n')
 }
 
 function run(cmd, args, opts = {}) {
@@ -76,6 +114,17 @@ async function main() {
     const links = run(process.execPath, [join(wt, 'scripts', 'links-check.mjs')], { cwd: wt })
     if (links.status !== 0) problems.push('links-check: ' + (links.out.split('\n').pop() || 'ошибка').slice(0, 160))
     else notes.push('ссылки: чисто')
+    // 3b. живые страницы портала внутри контейнера (в обход Access List)
+    const live = run(process.execPath, [join(wt, 'scripts', 'portal-live-check.mjs'), '--internal', '--json'], { cwd: wt })
+    try {
+      const parsed = JSON.parse(live.out.slice(live.out.indexOf('{')))
+      if (live.status !== 0 || parsed.ok === false) {
+        const bad = [...(parsed.results || []), ...((parsed.internal && parsed.internal.results) || [])].filter((r) => !r.ok).map((r) => r.url + '=' + r.status).join(', ')
+        problems.push('живые страницы портала: ' + (bad || 'код ' + live.status))
+      } else notes.push('живые страницы: ок')
+    } catch (e) {
+      problems.push('живые страницы портала: ' + String(e.message || e).slice(0, 120))
+    }
     // 4. возраст глубокого прогона
     const stPath = join(wt, STATE)
     const state = JSON.parse(readFileSync(stPath, 'utf8'))
@@ -98,16 +147,60 @@ async function main() {
       } catch (e) { console.error('письмо не ушло: ' + e.message) }
       try {
         const lp = join(ROOT, 'inbox', 'duty', 'ledger.md'); mkdirSync(dirname(lp), { recursive: true })
-        appendFileSync(lp, `- [ ] P2. ${today}: пульс портала — ${problems.join('; ').slice(0, 160)} — /var/log/reglament-portal-pulse.log\n`)
+        const prev = existsSync(lp) ? readFileSync(lp, 'utf8') : ''
+        writeFileSync(lp, upsertPortalPulseDebt(prev, today, problems.join('; ').slice(0, 160)))
       } catch (e) { console.error('долг не записан: ' + e.message) }
     }
+    // карточка сессии для pre-commit хука и preflight (автоматическая ветка, не активная)
+    const cardRel = `docs/sessions/${today}-portal-pulse.md`
+    writeFileSync(join(wt, cardRel), [
+      '---',
+      `topic: Пульс портала — ${today}`,
+      `branch: ${branch}`,
+      `worktree: ${wt}`,
+      'pr: —',
+      'status: готово',
+      'state: archived',
+      `last-touched: ${today}`,
+      `date: ${today}`,
+      'guards: pending',
+      'приёмка: 0 вопросов — автоматический пульс портала',
+      'долгов заведено: 0 / в очереди: 0',
+      '---',
+      `# Пульс портала — ${today}`,
+      '## Цель и контракт',
+      'Ежедневный пульс портала: проверить state/ссылки/сборку и записать наблюдения без модели.',
+      '## План',
+      '- [x] Пульс выполнен скриптом.',
+      'Портал: изменение только в состоянии пульса и, при проблемах, в ledger.',
+      '## Сделано',
+      `- Пульс: ${status}; PR создаётся автоматически.`,
+      '## Сомнения',
+      '- Автоматический прогон без ИИ; стражи не запускались.',
+      '## Проверки',
+      '- node scripts/portal-pulse.mjs — проверки и запись скриптом.',
+      '## Публикация',
+      'нет',
+      '## Дифф',
+      `${STATE}; ${cardRel}.`,
+      '## Долги',
+      '- нет',
+      `проверено: ${today}, scripts/portal-pulse.mjs`,
+      'Простыми словами: пульс портала снят автоматически, замечания записаны.',
+      'Без ИИ: проверки, коммит и PR — скриптом.',
+    ].join('\n') + '\n')
+    // Снимки, зависящие от новой карточки/тега: без них CI red (inventory/releases).
+    run(process.execPath, [join(wt, 'scripts', 'sessions-index.mjs')], { cwd: wt })
+    run(process.execPath, [join(wt, 'scripts', 'releases.mjs'), '--write'], { cwd: wt })
+    run(process.execPath, [join(wt, 'scripts', 'inventory.mjs'), '--write'], { cwd: wt })
     // коммит state и PR (если состояние изменилось)
-    run('git', ['-c', 'user.name=dsh-agent', '-c', 'user.email=agent@stratum.local', 'add', STATE], { cwd: wt })
+    run('git', ['-c', 'user.name=dsh-agent', '-c', 'user.email=agent@stratum.local', 'add', STATE, cardRel], { cwd: wt })
     const diff = run('git', ['diff', '--cached', '--quiet'], { cwd: wt })
     if (diff.status !== 0) {
       run('git', ['-c', 'user.name=dsh-agent', '-c', 'user.email=agent@stratum.local', 'commit', '-q', '-m', `chore(portal): pulse ${today}`], { cwd: wt })
       run('git', ['-C', wt, 'push', '-q', '-u', 'origin', branch], { cwd: wt })
-      const pr = run(process.execPath, [join(ROOT, 'scripts', 'gh-pr.mjs'), '--auto', '--title', `chore(portal): pulse ${today}`, '--body', `Ежедневный пульс портала (systemd-таймер portal-pulse): ${status}. Проверки: ${notes.join('; ')}.`], { cwd: wt })
+      const reason = 'регламент portal-pulse без модели: автоматическая ветка, DSH-сессии нет'
+      const pr = run(process.execPath, [join(ROOT, 'scripts', 'gh-pr.mjs'), '--auto', '--title', `chore(portal): pulse ${today}`, '--allow-no-guards=' + reason, '--allow-no-preflight=' + reason, '--body', `Ежедневный пульс портала (systemd-таймер portal-pulse): ${status}. Проверки: ${notes.join('; ')}. Обход guards: ${reason}.\npreflight-bypass: ${reason}`], { cwd: wt })
       prUrl = (pr.out.split('\n').find((l) => l.includes('PR #')) || '').trim()
       console.log(prUrl || pr.out.slice(-200))
     }
