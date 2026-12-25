@@ -27,7 +27,7 @@ function fakeRoot() {
 
 test('api v1: манифесты плагинов и агрегатор OpenAPI', () => {
   const manifests = readApiManifests(REPO)
-  assert.ok(manifests.plugins.length >= 2)
+  assert.equal(manifests.plugins.length, 14)
   assert.deepEqual(manifests.errors, [])
   assert.ok(manifests.plugins.some((p) => p.name === 'spiral-home'))
   assert.ok(manifests.plugins.some((p) => p.name === 'dispatcher'))
@@ -52,10 +52,12 @@ test('api v1: манифесты плагинов и агрегатор OpenAPI'
   assert.ok(spec.paths['/api/stratum/v1/spiral-guards/facts']?.get)
   assert.ok(spec.paths['/api/stratum/v1/token-tweaks/state']?.get)
   assert.ok(spec.paths['/api/stratum/v1/vision-guard/state']?.get)
+  assert.equal(Object.keys(spec.paths).length, 22)
   assert.equal(manifests.plugins.filter((p) => p.proxy === true).length, 12)
   assert.equal(spec.paths['/api/stratum/v1/dispatcher/queue']['x-stratum-plugin'], 'dispatcher')
   const catalog = buildCatalog(REPO, { version: 'test' })
   assert.equal(catalog.ok, true)
+  assert.equal(catalog.count, 14)
   assert.ok(catalog.plugins.some((p) => p.name === 'spiral-guards' && p.routes.includes('GET /facts')))
   assert.ok(catalog.plugins.some((p) => p.name === 'spiral-home' && p.readOnly === false && p.permissions.includes('write-approval')))
   assert.ok(catalog.plugins.filter((p) => p.name !== 'spiral-home').every((p) => p.readOnly === true && p.permissions.includes('read')))

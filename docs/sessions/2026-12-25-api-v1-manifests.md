@@ -22,11 +22,11 @@ guards: pending
 Портал: `docs/portal/plugins.md` обновлён; выкладка страницы — после мержа/«да».
 ## Сделано
 - `infra/{dsh-agent-diet,dsh-ai-proxy,dsh-no-ai-window,dsh-one-gate,dsh-spiral-guards,dsh-token-tweaks,dsh-vision-guard}/api/{manifest.json,openapi.json}` — read-only, `proxy:true`; `spiral-guards` — `GET /facts`, остальные — `GET /state`; версии из package.json.
-- `scripts/api-manifest-versions.test.mjs` — ровно 14 манифестов, уникальность имени/prefix, версии, маршруты в OpenAPI; `infra/spiral-home/test/api-v1.test.mjs` — новые пути и 12 proxy; `scripts/verify-stratum-live.mjs` — proxy-пути из `manifest.routes` (включая `GET /facts`), тест `proxyApiPaths`.
-- `docs/portal/plugins.md`, `docs/dsh-plugins.md` — каталог 14/22/12 и статус «в PR, live не перезапускался».
+- `scripts/api-manifest-versions.test.mjs` — ровно 14 манифестов, уникальность имени/prefix, версии, маршруты в OpenAPI; `infra/spiral-home/test/api-v1.test.mjs` — новые пути, 22 пути OpenAPI и 12 proxy; `scripts/verify-stratum-live.mjs` — proxy-пути из `manifest.routes` (включая `GET /facts`), тест `proxyApiPaths`.
+- `docs/portal/plugins.md`, `docs/dsh-plugins.md` — каталог 14/22/12 и статус «в PR, live не перезапускался»; ревью `code-review` (Standards+Spec): P1 по proxy-путям исправлен, ui-review не требуется (интерфейс не менялся).
 ## Проверки
 - `node --test scripts/api-manifest-versions.test.mjs infra/spiral-home/test/api-v1.test.mjs` — 5/5.
-- Тесты: 9/9 (`api-manifest-versions`, `api-v1`, `verify-stratum-live.test`); Spiral Home 132/132; плагины 33/33; `check-secrets`, `knowledge-map --check`, `check-session-card --all`, `docs-structure`, `maps-sync`, `admin-scripts-catalog`, `portal-sync --check` — чисто; `inventory --check` и `pr-ready --scope=own` — после финального обновления снимка и коммита.
+- Тесты: 9/9 (`api-manifest-versions`, `api-v1`, `verify-stratum-live.test`); Spiral Home 132/132; семь затронутых плагинов 38/38; `check-secrets`, `knowledge-map --check`, `check-session-card --all`, `docs-structure`, `maps-sync`, `admin-scripts-catalog`, `portal-sync --check`, `inventory --check`, `pr-ready --scope=own` — чисто.
 ## Сомнения
 - Нужен рестарт DSH для регистрации новых proxy-маршрутов Spiral Home: без «да» live остаётся 7 плагинов / 15 путей; до рестарта `verify-stratum-live` увидит расхождение expected 22 / live 15.
 ## Публикация
