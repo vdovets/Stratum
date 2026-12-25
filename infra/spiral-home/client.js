@@ -1723,6 +1723,8 @@ window.__ModuleLoader__.load({
       const questions = Array.isArray(data.questions) ? data.questions : []
       const claims = Array.isArray(data.claims) ? data.claims : []
       const prs = Array.isArray(data.prs) ? data.prs : []
+      const ledger = data.ledger || { present: false, open: 0, items: [], source: 'inbox/duty/ledger.md' }
+      const debts = Array.isArray(ledger.items) ? ledger.items : []
       const states = q.byState || {}
       const openQuestionsCount = questions.filter((item) => (item.status || 'open') === 'open').length
       const expiredQuestionsCount = questions.filter((item) => item.status === 'expired').length
@@ -1832,6 +1834,17 @@ window.__ModuleLoader__.load({
           )
         }))
         : h('p', { style: S.empty }, 'Живых заявок нет.')
+      const debtsView = debts.length
+        ? h('ul', { style: S.list }, debts.map((item) => h('li', { key: 'debt-' + item.line, style: S.row, 'data-dispatcher-debt': item.line },
+            h('div', { style: { ...S.rowTop, flexWrap: 'wrap', minWidth: 0 } },
+              h('b', {}, (item.priority || 'без приоритета') + ' · ' + (item.date || 'без даты') + ' · строка ' + item.line),
+              h('span', { style: S.meta }, item.importance || ''),
+            ),
+            h('div', { style: { ...S.meta, overflowWrap: 'anywhere' } }, 'Что это: ' + (item.what || item.text || '—')),
+            h('div', { style: { ...S.meta, overflowWrap: 'anywhere' } }, 'Подробности и что сделать: ' + (item.details || '—')),
+            h('div', { style: S.meta }, item.purpose || ('Источник: строка ' + item.line + ' в ' + (ledger.source || 'inbox/duty/ledger.md'))),
+          )))
+        : h('p', { style: S.meta }, ledger.present ? 'Открытых долгов нет.' : 'Хост не передал данные о долгах (ledger).')
       const questionsView = questions.length
         ? h('ul', { style: S.list }, questions.map((item, index) => {
           const key = 'q-' + (item.id || index)
@@ -1846,7 +1859,7 @@ window.__ModuleLoader__.load({
           )
         }))
         : h('p', { style: S.meta }, 'Открытых вопросов нет.')
-      const listView = active === 'pr' ? prsView : active === 'claims' ? claimsView : active === 'questions' ? questionsView : worksView
+      const listView = active === 'pr' ? prsView : active === 'claims' ? claimsView : active === 'questions' ? questionsView : active === 'debts' ? debtsView : worksView
       const watchdog = data.watchdog || { present: false }
       const watchdogView = watchdog.present
         ? (Array.isArray(watchdog.alerts) && watchdog.alerts.length
@@ -1871,9 +1884,10 @@ window.__ModuleLoader__.load({
           filterButton('pr', 'PR', prs.length, limits.openPrs, prs.length),
           filterButton('claims', 'Заявки', claims.length, limits.activeClaims, claims.length),
           filterButton('questions', 'Вопросы', openQuestionsCount, limits.openQuestions, openQuestionsCount),
+          filterButton('debts', 'Долги', debts.length, null, debts.length),
         ),
         message ? h('p', { style: S.meta, role: 'status', 'aria-live': 'polite' }, message) : null,
-        h('h3', { style: S.h3 }, active === 'pr' ? `Открытые PR: ${prs.length}` : active === 'claims' ? `Живые заявки: ${claims.length}` : active === 'questions' ? `Вопросы владельцу: ${openQuestionsCount} открытых` + (expiredQuestionsCount ? `, просрочено ${expiredQuestionsCount}` : '') + ` (в списке ${questions.length})` : `Реестр работ: ${works.length} из ${data.worksTotal || works.length}`),
+        h('h3', { style: S.h3 }, active === 'pr' ? `Открытые PR: ${prs.length}` : active === 'claims' ? `Живые заявки: ${claims.length}` : active === 'questions' ? `Вопросы владельцу: ${openQuestionsCount} открытых` + (expiredQuestionsCount ? `, просрочено ${expiredQuestionsCount}` : '') + ` (в списке ${questions.length})` : active === 'debts' ? `Открытые долги: ${debts.length} · ${ledger.source || 'inbox/duty/ledger.md'}` : `Реестр работ: ${works.length} из ${data.worksTotal || works.length}`),
         listView,
         active === 'all' ? h('p', { style: S.meta }, `Карточки: активных ${states.active || 0}, ready ${states.ready || 0}, parked ${states.parked || 0}, архив ${states.archived || 0} · без «Долги» ${q.withoutDebts || 0} · долгов ledger ${q.ledgerOpen || 0} · просрочено вопросов ${q.expiredQuestions || 0} · карточек с деревом ${q.worktreeCards || 0}`) : null,
         h('p', { style: S.meta }, `Снимок ${formatTime(data.generatedAt)} · ${data.source || 'session-dispatcher'} · 0 токенов ИИ` + (data.report && data.report.present ? ` · отчёт: ${data.report.path} от ${formatTime(data.report.updatedAt)}` : ' · отчёт не найден')),
