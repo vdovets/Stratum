@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T19:59:47.503Z",
+  "generatedAt": "2026-12-25T20:01:13.734Z",
   "commit": "82001b05eb08",
   "totals": {
     "files": 2934,
-    "bytes": 26619901,
+    "bytes": 26619905,
     "byType": {
       "docs": 1391,
       "other": 37,
@@ -16,7 +16,7 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10064041,
+      "docs": 10064045,
       "other": 227610,
       "config": 948451,
       "code": 6890788,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "5dd33fc242e27a68e3fbef410733ab52df06f3c5d96ec070ed8ed12683be3411"
+    "hash": "4b24b9819c15caedb1ea9a0bf0f136fabf4f163584746fe1544ccc7b78f6c24b"
   },
   "modules": [
     {
@@ -7271,8 +7271,8 @@
     {
       "path": "docs/sessions/2026-12-25-api-v1-manifests.md",
       "type": "docs",
-      "bytes": 4423,
-      "sha256": "b7b74fcfe9684240329f2d620116a19344e09980a13a1d97b714237a3df46181"
+      "bytes": 4425,
+      "sha256": "6681c56d5348b5117c4839c237132c326f5578c52d75a7330ff68d526beee184"
     },
     {
       "path": "docs/sessions/2026-12-25-dispatcher-debts-history.md",
@@ -7355,8 +7355,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2246,
-      "sha256": "aaed2a97506e8b362af82183fec6ba7f0f162362a0e9ff821790b8f2d9f26f17"
+      "bytes": 2248,
+      "sha256": "35612d744f8bd66ce13400650e5528229c7c237bd90a5de554e788c899cf2cca"
     },
     {
       "path": "docs/share-sheet-ios.md",

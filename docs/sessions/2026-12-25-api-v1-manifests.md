@@ -2,7 +2,7 @@
 topic: Stratum API v1 — срезы ещё семи плагинов с GET-состоянием
 branch: feat/api-v1-manifests-133
 worktree: .worktrees/api-v1-manifests-133
-pr: —
+pr: #1304
 status: в работе
 state: active
 last-touched: 2026-12-25
