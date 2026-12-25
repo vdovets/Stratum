@@ -3,6 +3,16 @@
 Короткие записи: что задеплоено, где бэкапы, чем проверить, как откатить.
 Каталог приложения — `/opt/stacks/tgbridge/app`, состояние — `/opt/stacks/tgbridge/data/state.json`.
 
+## 2026-12-26 — 1.33.7 (E6.10 голос → заметка, /note)
+
+- Что: мост 1.33.6 → **1.33.7** (код из PR #1261; сборка и деплой с main `60fae954`); E6.10 голос → черновик заметки, команда `/note`; плагин `@stratum/spiral-notes` 0.4.0 установлен в live (`plugin_manager install_bundle /workspace/infra/spiral-notes`, `application: applied`, маршрут `POST /api/stratum-notes/transcribe` активен).
+- Полигон: `tgbridge-test` синхронизирован с `origin/main` — 1.33.7 (`/health` ok:true).
+- Тег: `tgbridge-v1.33.7` (на `60fae954`).
+- Бэкап: `/opt/stacks/tgbridge/app.bak-20261225-220433`.
+- Проверки: `/health` → `{"ok":true,"version":"1.33.7",...}` (25.12 22:05 UTC); `recon-run --report` — расхождений 0, бот 1.33.7.
+- Откат: скопировать `app.bak-20261225-220433` в `/opt/stacks/tgbridge/app` и Restart контейнера `tgbridge`.
+- Журнал: `docs/history/2026-12-26-spiral-notes-and-bot-1.33.7.md`.
+
 ## 2026-12-17 — 1.33.6 и портал 1.45.15 (Ждут ответа, 5 тем, удаление архивных)
 
 - Что: мост 1.33.5 → **1.33.6** (PR #1008, коммит `e41b700e`); полигон
