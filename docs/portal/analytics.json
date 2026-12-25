@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T16:56:54Z",
+  "generatedAt": "2026-12-25T08:01:24Z",
   "spiral": {
     "weeks": [
       {
@@ -73,11 +73,6 @@
   "traffic": {
     "days": [
       {
-        "date": "2026-12-18",
-        "visits": 7,
-        "views": 368
-      },
-      {
         "date": "2026-12-19",
         "visits": 10,
         "views": 30
@@ -104,58 +99,229 @@
       },
       {
         "date": "2026-12-24",
-        "visits": 8,
-        "views": 154
+        "visits": 13,
+        "views": 263
+      },
+      {
+        "date": "2026-12-25",
+        "visits": 7,
+        "views": 170
       }
     ],
     "top": [
       {
         "path": "/code.html",
-        "views": 126
+        "views": 133
       },
       {
         "path": "/",
-        "views": 115
-      },
-      {
-        "path": "/agent.html",
-        "views": 71
+        "views": 124
       },
       {
         "path": "/guide.html",
+        "views": 82
+      },
+      {
+        "path": "/agent.html",
+        "views": 78
+      },
+      {
+        "path": "/analytics.html",
+        "views": 71
+      },
+      {
+        "path": "/second-opinion.html",
+        "views": 69
+      },
+      {
+        "path": "/mobile.html",
         "views": 69
       },
       {
         "path": "/control.html",
-        "views": 63
-      },
-      {
-        "path": "/second-opinion.html",
-        "views": 62
-      },
-      {
-        "path": "/mobile.html",
-        "views": 62
-      },
-      {
-        "path": "/dispatcher.html",
-        "views": 61
+        "views": 69
       },
       {
         "path": "/tools.html",
-        "views": 59
+        "views": 66
       },
       {
-        "path": "/admin.html",
-        "views": 58
+        "path": "/index.html",
+        "views": 66
       }
     ]
   },
   "uptime": {
-    "ok": 0,
-    "fail": 0,
+    "ok": 30,
+    "fail": 3,
     "unknown": 0,
-    "items": []
+    "items": [
+      {
+        "name": "agents-diet.timer",
+        "status": "ok",
+        "lastRun": "2026-12-21T09:00:12Z"
+      },
+      {
+        "name": "analytics-refresh.timer",
+        "status": "fail",
+        "lastRun": "2026-12-24T08:09:55Z"
+      },
+      {
+        "name": "audit-snapshot.timer",
+        "status": "ok",
+        "lastRun": "2026-12-15T22:04:34Z"
+      },
+      {
+        "name": "audit.timer",
+        "status": "ok",
+        "lastRun": "2026-12-24T08:02:32Z"
+      },
+      {
+        "name": "btc-db-dump.timer",
+        "status": "ok",
+        "lastRun": "2026-12-25T02:10:00Z"
+      },
+      {
+        "name": "circle.timer",
+        "status": "ok",
+        "lastRun": "2026-12-21T08:06:32Z"
+      },
+      {
+        "name": "counters-guard.timer",
+        "status": "ok",
+        "lastRun": "2026-12-25T07:40:52Z"
+      },
+      {
+        "name": "cross-test.timer",
+        "status": "ok",
+        "lastRun": "2026-12-20T07:06:48Z"
+      },
+      {
+        "name": "debt-sweep.timer",
+        "status": "fail",
+        "lastRun": "2026-12-20T19:02:11Z"
+      },
+      {
+        "name": "dmarc.timer",
+        "status": "ok",
+        "lastRun": "2026-12-16T08:41:36Z"
+      },
+      {
+        "name": "finance-prices.timer",
+        "status": "ok",
+        "lastRun": "2026-12-25T04:13:42Z"
+      },
+      {
+        "name": "first-runs-remind.timer",
+        "status": "ok",
+        "lastRun": "2026-12-16T08:30:05Z"
+      },
+      {
+        "name": "geoip-update.timer",
+        "status": "ok",
+        "lastRun": "2026-12-02T08:58:09Z"
+      },
+      {
+        "name": "github-cycle.timer",
+        "status": "ok",
+        "lastRun": "2026-12-25T07:35:15Z"
+      },
+      {
+        "name": "host-pulse.timer",
+        "status": "fail",
+        "lastRun": "2026-12-25T06:32:03Z"
+      },
+      {
+        "name": "journal-polygon.timer",
+        "status": "ok",
+        "lastRun": "2026-12-25T00:08:47Z"
+      },
+      {
+        "name": "journal-slot-check.timer",
+        "status": "ok",
+        "lastRun": "2026-12-24T22:18:51Z"
+      },
+      {
+        "name": "log-watch.timer",
+        "status": "ok",
+        "lastRun": "2026-12-25T07:25:46Z"
+      },
+      {
+        "name": "memory-freshness.timer",
+        "status": "ok",
+        "lastRun": "2026-12-25T07:34:23Z"
+      },
+      {
+        "name": "memory-search.timer",
+        "status": "ok",
+        "lastRun": "2026-12-25T03:28:42Z"
+      },
+      {
+        "name": "plane-am.timer",
+        "status": "ok",
+        "lastRun": "2026-12-25T07:00:48Z"
+      },
+      {
+        "name": "plane-db-dump.timer",
+        "status": "ok",
+        "lastRun": "2026-12-25T02:00:03Z"
+      },
+      {
+        "name": "plane-minio-mirror.timer",
+        "status": "ok",
+        "lastRun": "2026-12-25T02:05:12Z"
+      },
+      {
+        "name": "plane-pm.timer",
+        "status": "ok",
+        "lastRun": "2026-12-24T19:00:54Z"
+      },
+      {
+        "name": "plane-reconcile.timer",
+        "status": "ok",
+        "lastRun": "2026-12-24T08:14:09Z"
+      },
+      {
+        "name": "portal-pulse.timer",
+        "status": "ok",
+        "lastRun": "2026-12-24T08:48:17Z"
+      },
+      {
+        "name": "pr-behind.timer",
+        "status": "ok",
+        "lastRun": "2026-12-25T07:16:40Z"
+      },
+      {
+        "name": "savings-weekly.timer",
+        "status": "ok",
+        "lastRun": "2026-12-21T08:24:50Z"
+      },
+      {
+        "name": "session-watchdog.timer",
+        "status": "ok",
+        "lastRun": "2026-12-25T07:50:31Z"
+      },
+      {
+        "name": "stratum-backup.timer",
+        "status": "ok",
+        "lastRun": "2026-12-25T02:30:07Z"
+      },
+      {
+        "name": "stratum-dispatcher-digest.timer",
+        "status": "ok",
+        "lastRun": "2026-12-25T02:00:03Z"
+      },
+      {
+        "name": "stratum-host-patches.timer",
+        "status": "ok",
+        "lastRun": null
+      },
+      {
+        "name": "token-tweaks-ab-remind.timer",
+        "status": "ok",
+        "lastRun": null
+      }
+    ]
   },
   "code": {
     "months": [
@@ -174,15 +340,15 @@
       {
         "month": "2026-12",
         "dirs": {
-          "docs": 168755,
-          "infra": 97411,
-          "scripts": 69188,
-          "journal": 21212,
-          ".github": 851,
-          "(корень)": 1486,
+          "docs": 175797,
+          "infra": 99705,
+          "scripts": 71417,
           "test": 51,
+          "projects": 44228,
+          "journal": 21486,
+          "(корень)": 1488,
+          ".github": 855,
           ".agents": 1087,
-          "projects": 29855,
           "tmp": 5,
           "ops": 21
         }
@@ -200,8 +366,8 @@
     "days": [
       {
         "date": "2026-12-14",
-        "opened": 74,
-        "merged": 72
+        "opened": 36,
+        "merged": 35
       },
       {
         "date": "2026-12-15",
@@ -250,42 +416,41 @@
       },
       {
         "date": "2026-12-24",
-        "opened": 15,
-        "merged": 13
+        "opened": 44,
+        "merged": 44
+      },
+      {
+        "date": "2026-12-25",
+        "opened": 9,
+        "merged": 9
       }
     ],
     "medianHours": 0,
-    "sample": 485
+    "sample": 488
   },
   "ci": {
     "workflows": [
       {
         "name": "plugins",
-        "total": 123,
-        "failed": 35,
-        "rate": 28
-      },
-      {
-        "name": "portal",
-        "total": 123,
-        "failed": 0,
-        "rate": 0
-      },
-      {
-        "name": "recon",
         "total": 124,
-        "failed": 0,
-        "rate": 0
+        "failed": 49,
+        "rate": 40
       },
       {
         "name": "tgbridge",
         "total": 124,
-        "failed": 0,
-        "rate": 0
+        "failed": 2,
+        "rate": 2
       },
       {
-        "name": "dsh-canary",
-        "total": 2,
+        "name": "portal",
+        "total": 124,
+        "failed": 3,
+        "rate": 2
+      },
+      {
+        "name": "recon",
+        "total": 124,
         "failed": 0,
         "rate": 0
       }

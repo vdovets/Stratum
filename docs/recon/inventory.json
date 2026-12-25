@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T08:00:05.606Z",
-  "commit": "084c744d",
+  "generatedAt": "2026-12-25T08:01:45.250Z",
+  "commit": "f0701ced",
   "totals": {
     "files": 2909,
-    "bytes": 26553908,
+    "bytes": 26557895,
     "byType": {
       "docs": 1384,
       "other": 37,
@@ -18,7 +18,7 @@
     "typeBytes": {
       "docs": 10033927,
       "other": 227610,
-      "config": 936225,
+      "config": 940212,
       "code": 6874483,
       "tests": 1997932,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "ed3ed33203c607553f7dfb29bb062bfb205945e0e8478ed8d662d36e81b2a1a0"
+    "hash": "a407ed084e3c67127dd308c09ad927bb0c5977ad62a08196f074d9fbffc2bf47"
   },
   "modules": [
     {
@@ -3239,8 +3239,8 @@
     {
       "path": "docs/portal/analytics.json",
       "type": "config",
-      "bytes": 5069,
-      "sha256": "fe123bd657ca781c9ea2d96fad5046568d9fb1570ea43d878fc69fd400cebf9e"
+      "bytes": 9056,
+      "sha256": "13913767a3b8ee91c2428f25bcdd042c31f28b8257c90a39513ca6a73f0ee6b0"
     },
     {
       "path": "docs/portal/bot-features.md",
