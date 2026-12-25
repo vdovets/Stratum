@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T22:18:46.757Z",
-  "commit": "6e168e5e9427",
+  "generatedAt": "2026-12-25T22:21:36.132Z",
+  "commit": "a0e38b0398cc",
   "totals": {
     "files": 2935,
-    "bytes": 26678019,
+    "bytes": 26678838,
     "byType": {
       "docs": 1402,
       "other": 37,
@@ -18,7 +18,7 @@
     "typeBytes": {
       "docs": 10124854,
       "other": 227610,
-      "config": 946191,
+      "config": 947010,
       "code": 6890788,
       "tests": 2004478,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "3e5eb7a55929b3bbc9a949b89ea62b1ff13fee31ca17e69cd7e06bb44ab2a14e"
+    "hash": "c3952367364b6fd7b474aff357b80b1b6c50822bf91534a12034cebdc1ba6b18"
   },
   "modules": [
     {
@@ -10409,8 +10409,8 @@
     {
       "path": "infra/plane/docker-compose.yml",
       "type": "config",
-      "bytes": 6499,
-      "sha256": "f7ea2265ec58ab1ce54aacf96c57e827b5e640bfdd0e0c2f45436873106e3710"
+      "bytes": 7318,
+      "sha256": "dce2d6a5fd0d1a9ddd7de833b73f1da938ea8a4cc2607881975589ee0aace109"
     },
     {
       "path": "infra/plane/engine/install.sh",
