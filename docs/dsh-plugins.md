@@ -1070,3 +1070,9 @@ Discover и 282 официальных пакета. Наше измерение
 - Скелет 2.1.4 (MIT) скопирован в `infra/dsh-spiral-dispatcher`, личность `spiral-dispatcher`, панель «Диспетчерская», добавлена вкладка «Очередь»; старый пакет удалён из профиля web после live.
 - Данные: `~/.dsh/storages/manage-session-favorites.json`, `~/.dsh/trash/manage-session/`, tombstones и namespace `manage-session` не меняются; откат — восстановить профиль из бэкапа и вернуть `dsh-manage-session` 2.1.4.
 - Автопилот `scripts/session-dispatcher.mjs --run` отключён (код 2); очередь/советы/долги/вопросы остались.
+
+## 25.12.2026: вкладка «Долги» в Диспетчерской (0.2.7 + Spiral Home 0.22.1, подготовлено)
+
+- `infra/spiral-home/dispatcher.mjs`: `readLedgerDebts`/`plainDebt` читают `inbox/duty/ledger.md` (openDebtLines) и кладут в `/api/stratum-spiral-home/dispatcher` поле `ledger`; счётчик `quotas.ledgerOpen` берётся из живого ledger.
+- `infra/dsh-spiral-dispatcher/lib/client.js`: новая вкладка `dms-tab-debts` «Долги» после «Очереди» — карточки: приоритет/дата/строка, «Что это», «Почему важно», «Подробности и что сделать», «Зачем»; фильтров нет, только обновление; 0 токенов ИИ.
+- Тесты: `infra/dsh-spiral-dispatcher/test` 15/15, `infra/spiral-home/test/dispatcher.test.mjs` 14/14; версии: dispatcher 0.2.7, Spiral Home 0.22.1; live-установка/рестарт — после мержа, откат — 0.2.6/0.22.0.

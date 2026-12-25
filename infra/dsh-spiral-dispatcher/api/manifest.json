@@ -1,7 +1,7 @@
 {
   "name": "dispatcher",
   "package": "@stratum/spiral-dispatcher",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "prefix": "/api/stratum/v1/dispatcher",
   "upstream": "/api/stratum-spiral-home/dispatcher",
   "readOnly": true,
