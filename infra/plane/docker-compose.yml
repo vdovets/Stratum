@@ -201,6 +201,7 @@ services:
     volumes:
       - proxy_config:/config
       - proxy_data:/data
+      - /srv/stratum/volume/infra/plane/Caddyfile:/etc/caddy/Caddyfile:ro
     depends_on:
       - web
       - api
