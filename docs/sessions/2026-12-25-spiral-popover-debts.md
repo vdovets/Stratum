@@ -2,9 +2,9 @@
 topic: Фильтр «Долги» в поповере Диспетчерской Spiral UI
 branch: fix/spiral-popover-debts-130
 worktree: .worktrees/spiral-popover-debts-130
-pr: —
-status: в работе
-state: active
+pr: #1297
+status: влито
+state: archived
 last-touched: 2026-12-25
 date: 2026-12-25
 guards: логик 5, навигатор 5, методист 3
@@ -28,7 +28,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `node --test infra/spiral-home/test/*.test.mjs` — 132/132; `node --check infra/spiral-home/client.js`; карточки, docs-structure, portal-sync, links-check, check-secrets, inventory.
 ## Публикация
-нет
+084c744d
 ## Дифф
 infra/spiral-home/client.js; infra/spiral-home/test/spiral-home.test.mjs; docs/portal/plugins.md; docs/dsh-plugins.md; карточки; снимки.
 ## Долги
