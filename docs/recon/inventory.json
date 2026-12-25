@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T21:37:06.037Z",
-  "commit": "3b2a312b0439",
+  "generatedAt": "2026-12-25T21:41:58.574Z",
+  "commit": "42e81a5b37d4",
   "totals": {
     "files": 2933,
-    "bytes": 26670452,
+    "bytes": 26670824,
     "byType": {
       "docs": 1400,
       "other": 37,
@@ -16,7 +16,7 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10117629,
+      "docs": 10118001,
       "other": 227610,
       "config": 945849,
       "code": 6890788,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "3c3be59af9fc09f3806573ffab1113afaa4cebea97b29166af639ce21033d6f3"
+    "hash": "1795e12583b741d390e2a3ae7144f1666ff7524a20cbddf8826502ea3d5237d4"
   },
   "modules": [
     {
@@ -3761,8 +3761,8 @@
     {
       "path": "docs/prompts/journal-release.md",
       "type": "docs",
-      "bytes": 6448,
-      "sha256": "ec421c39d9807cc5015ae1de8d41e916c5be5faadab5801dc2abff26d54c8d29"
+      "bytes": 6842,
+      "sha256": "c7bd043e49774208352486dcc46a96722032719288ad7e5f039b5f849f7b6e7f"
     },
     {
       "path": "docs/prompts/parallel-sessions-hardening.md",
@@ -7373,8 +7373,8 @@
     {
       "path": "docs/sessions/2026-12-26-dispatcher-close.md",
       "type": "docs",
-      "bytes": 3407,
-      "sha256": "33dd4b360e77c9a754c6a1b6708988b6bf6833d83bdc2d5d3ee5d7d04cbd4b25"
+      "bytes": 3385,
+      "sha256": "ba3ffcb6446748dd1a3cb2db8fac41f956a283106db41721c7075bbf30011777"
     },
     {
       "path": "docs/sessions/2026-12-26-journal-release-00.md",
