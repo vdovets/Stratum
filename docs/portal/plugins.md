@@ -729,8 +729,7 @@ E6.22: консольные проверки четырёх обёрток пе�
 
 - Журнал выкладки: `docs/history/dispatcher-debts-tab-2026-12-25.md`; исходники до установки — `inbox/backups/plugins-source-20261225T055725Z.tar.gz`.
 
-## Stratum API v1 — срезы ещё семи плагинов с GET-состоянием (25.12.2026, в PR)
+## Stratum API v1 — только живые плагины (25.12.2026)
 
-- `infra/{dsh-agent-diet,dsh-ai-proxy,dsh-no-ai-window,dsh-one-gate,dsh-spiral-guards,dsh-token-tweaks,dsh-vision-guard}/api/{manifest.json,openapi.json}`: read-only прокси-срезы `GET /state` (у `spiral-guards` — `GET /facts`) на существующие upstream-маршруты; версии — из `package.json`, код плагинов не менялся.
-- Каталог `/api/stratum/v1/plugins`: 14 плагинов; OpenAPI — 22 пути; proxy-манифестов — 12. Живой DSH не перезапускался: выкладка/рестарт ждут «да» владельца, после них — `verify-stratum-live` (идёт по `manifest.routes`, поэтому видит и `GET /facts`).
-- Тесты: `node --test scripts/api-manifest-versions.test.mjs infra/spiral-home/test/api-v1.test.mjs scripts/verify-stratum-live.test.mjs` — 9/9 (контракт манифестов, новые пути каталога, proxy-пути не только `/state`).
+- В каталоге `/api/stratum/v1/plugins` — 9 плагинов, 17 путей OpenAPI, 7 proxy-манифестов. Из семи плагинов, добавленных PR #1304, в live остались `token-tweaks` и `vision-guard` (`GET /state` → 200); срезы `agent-diet`, `ai-proxy`, `no-ai-window`, `one-gate`, `spiral-guards` сняты: их upstream-маршруты в live-профиле не активны (404).
+- Проверка: `node scripts/verify-stratum-live.mjs` после мержа фикса; тесты `node --test scripts/api-manifest-versions.test.mjs infra/spiral-home/test/api-v1.test.mjs scripts/verify-stratum-live.test.mjs` — 9/9 (ровно 9 манифестов, 17 путей, 7 proxy, proxy-пути из `manifest.routes`).

@@ -1,14 +1,14 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T20:01:13.734Z",
-  "commit": "82001b05eb08",
+  "generatedAt": "2026-12-25T20:24:37.441Z",
+  "commit": "17cdc1304d4a",
   "totals": {
-    "files": 2934,
-    "bytes": 26619905,
+    "files": 2925,
+    "bytes": 26619049,
     "byType": {
-      "docs": 1391,
+      "docs": 1392,
       "other": 37,
-      "config": 334,
+      "config": 324,
       "code": 605,
       "tests": 356,
       "assets": 98,
@@ -16,11 +16,11 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10064045,
+      "docs": 10068054,
       "other": 227610,
-      "config": 948451,
+      "config": 944021,
       "code": 6890788,
-      "tests": 2004913,
+      "tests": 2004478,
       "assets": 5820420,
       "data": 177676,
       "shell": 486002
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "4b24b9819c15caedb1ea9a0bf0f136fabf4f163584746fe1544ccc7b78f6c24b"
+    "hash": "b72745bfb92dc7a3b17ce676ec00657b92d7a30650cdec269c1760c042d5f34e"
   },
   "modules": [
     {
@@ -260,8 +260,8 @@
       "description": "Spiral UI inside DSH: a top sidebar entry and a fullscreen project panel",
       "status": "🕓 0.7.0: здоровье таблиц и телеметрия всех слоёв, «Требует внимания», спарклайны `memory-health`; тесты 35; PR feat/spiral-ui-memory-1217; в профиле 0.6.0 до рестарта DSH",
       "files": 64,
-      "bytes": 700280,
-      "hash": "b552dd09051a43747721cbdd005c9451156a87a1ee2bb07b5bd26456fa5ca6b7",
+      "bytes": 699847,
+      "hash": "5e1ed078f94cc322837ec73f43c2bc2947ac2d5e6ef2c9061feb0cb40bc5000c",
       "source": "package"
     },
     {
@@ -403,9 +403,9 @@
       "path": "infra/dsh-no-ai-window",
       "description": "Soft red decision window: can this request be done without AI, with cost and analysis",
       "status": "✅ 2026-12-16: live в профиле; авто-хук — после рестарта",
-      "files": 11,
-      "bytes": 28021,
-      "hash": "4f5c35fb48a2d4f8d49d9e5c54dea197e241987803648371749886c8746d25f5",
+      "files": 9,
+      "bytes": 27211,
+      "hash": "156ca070e65094cc31db077a10cb31473216d41bbd3b3a01e52e02e42bd52f8d",
       "source": "package"
     },
     {
@@ -415,9 +415,9 @@
       "path": "infra/dsh-agent-diet",
       "description": "Weekly AGENTS.md diet guard: size, sections, trend and report",
       "status": "🕓 2026-12-16: пакет+тесты; в профиль не включён",
-      "files": 10,
-      "bytes": 8547,
-      "hash": "d6c5dd5356c29b6b4f0776a73fea4e9ac7ab21df21a816a38c56583497b9be89",
+      "files": 8,
+      "bytes": 7740,
+      "hash": "390735dbd950103b319086d71c1b41070cee2af8028e44b987901b828e667832",
       "source": "package"
     },
     {
@@ -439,9 +439,9 @@
       "path": "infra/dsh-spiral-guards",
       "description": "Read-only host route: deterministic guard facts for the three Spiral guards",
       "status": "🕓 2026-12-16: live-плагин; маршрут ok после синхронизации /workspace",
-      "files": 9,
-      "bytes": 7956,
-      "hash": "f47153d2ee91b58da91ef29090998d7b4a07665338c5d39f63264beb38bc1d05",
+      "files": 7,
+      "bytes": 6580,
+      "hash": "4d50a0ab2af4bca44bed7daa78ec2568e3ba2339854597f0866c66f318de4616",
       "source": "package"
     },
     {
@@ -475,9 +475,9 @@
       "path": "infra/dsh-one-gate",
       "description": "One gate: run all local checks in one call and return one concise summary, no model",
       "status": "🕓 2026-12-16: пакет+тесты 3/3+CLI; установка/рестарт — после мержа",
-      "files": 11,
-      "bytes": 22870,
-      "hash": "ef50457439557772adeec62b970cb2d651fe11a82b77f5867d113d43caef95ed",
+      "files": 9,
+      "bytes": 22081,
+      "hash": "4867ec781c845cc64c1a1e615cde4265ab23831b46862bc3ce76afdc1109d8aa",
       "source": "package"
     },
     {
@@ -535,9 +535,9 @@
       "path": "infra/dsh-ai-proxy",
       "description": "E3.2 AI-proxy: deny policy, cache and per-module token accounting at the DSH llm/stream waterfall",
       "status": "",
-      "files": 8,
-      "bytes": 14784,
-      "hash": "4865826d1e209e42701fdbed989811565c85be5a34684d7be0e19bd043737446",
+      "files": 6,
+      "bytes": 13995,
+      "hash": "1b057809bafaf2330efd8d5e2cab2f5cf996eec25326531bda7e19bba0549a4b",
       "source": "package"
     },
     {
@@ -1223,8 +1223,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 141999,
-      "sha256": "ff7fff4c405615bf8979eb4a5274c04c63b5a9346956207743db0fbf102000eb"
+      "bytes": 142100,
+      "sha256": "4104b2bc8b915a630820257afdc0012a039ef23354b2cf4b9dfda10dc87f411c"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -2397,6 +2397,12 @@
       "sha256": "ed26c6fadc0813b11bb4d14dc5043c2995d6b192dff11a7b8206138e375f3f08"
     },
     {
+      "path": "docs/history/2026-12-25-api-v1-manifests.md",
+      "type": "docs",
+      "bytes": 2941,
+      "sha256": "bb50f64747b24c5ce38c498d57f07bca738ce60c7b9cbb6536d65ad6f922ca61"
+    },
+    {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
       "type": "docs",
       "bytes": 5356,
@@ -2873,8 +2879,8 @@
     {
       "path": "docs/incidents.md",
       "type": "docs",
-      "bytes": 76766,
-      "sha256": "ed2a5baebe9788f8c37ff2b21d230da6c70bc711017f6847ee75753fd7a86a28"
+      "bytes": 78434,
+      "sha256": "a8c1fd224171f85c6245742fed6106ba0906f5d297774ba2775b708c78991c43"
     },
     {
       "path": "docs/ingress.md",
@@ -3503,8 +3509,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 159085,
-      "sha256": "b65bea4f7f6f0a5c0d959577c101b9b2fea5cf9848befc5043f9ae02a2d2e528"
+      "bytes": 158811,
+      "sha256": "72a3db9d987fb9cd72d8579913f63e7c751cb1daf38ec3933037144a36bff50f"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -7271,8 +7277,8 @@
     {
       "path": "docs/sessions/2026-12-25-api-v1-manifests.md",
       "type": "docs",
-      "bytes": 4425,
-      "sha256": "6681c56d5348b5117c4839c237132c326f5578c52d75a7330ff68d526beee184"
+      "bytes": 4025,
+      "sha256": "7c6be6d2bf9fe2ba43c3bbea331007124571387ba8aa19c3264c19a0db98cbf6"
     },
     {
       "path": "docs/sessions/2026-12-25-dispatcher-debts-history.md",
@@ -7355,8 +7361,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2248,
-      "sha256": "35612d744f8bd66ce13400650e5528229c7c237bd90a5de554e788c899cf2cca"
+      "bytes": 2221,
+      "sha256": "9074c4b19a26d18b55fccd7c2564f65df85b714f11cf5063a48d988fbb188bdd"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -8091,18 +8097,6 @@
       "sha256": "6cea741f6c16813084560bb0f10030f2e5c083f3a1458721c3c9eeaa4934b1c5"
     },
     {
-      "path": "infra/dsh-agent-diet/api/manifest.json",
-      "type": "config",
-      "bytes": 343,
-      "sha256": "6c6b3c4bb3c94279ebb66c9a5c2d511d9466a409e0110aef5d763e1c3d76fb53"
-    },
-    {
-      "path": "infra/dsh-agent-diet/api/openapi.json",
-      "type": "config",
-      "bytes": 464,
-      "sha256": "dfd058c99c5711001f80a12de1d024f27038fe47f2ba6f980871b221512fff59"
-    },
-    {
       "path": "infra/dsh-agent-diet/CHANGELOG.md",
       "type": "docs",
       "bytes": 185,
@@ -8149,18 +8143,6 @@
       "type": "tests",
       "bytes": 786,
       "sha256": "d0c4ee0bc12ca1d6256761efe8684de71b91914c7f0e406816dd1b00b4bffdb1"
-    },
-    {
-      "path": "infra/dsh-ai-proxy/api/manifest.json",
-      "type": "config",
-      "bytes": 335,
-      "sha256": "2f759fada27ec1ef88e4cb19db5ee6d8872a283dcba023343b645e5a23e64891"
-    },
-    {
-      "path": "infra/dsh-ai-proxy/api/openapi.json",
-      "type": "config",
-      "bytes": 454,
-      "sha256": "a84a808d0f4b459950b2c4d8c41b434afdcd5af73fa5fd174d8f12194037f157"
     },
     {
       "path": "infra/dsh-ai-proxy/CHANGELOG.md",
@@ -8577,18 +8559,6 @@
       "sha256": "7f27444b79560e7e72b0e6c96dc07f2cf214bd30c8ad6b958e069c51be6112ca"
     },
     {
-      "path": "infra/dsh-no-ai-window/api/manifest.json",
-      "type": "config",
-      "bytes": 344,
-      "sha256": "ad661f0bc02da7cf747c2f23adf85ee09581190e4082d24088e11bf6dc8cbb3f"
-    },
-    {
-      "path": "infra/dsh-no-ai-window/api/openapi.json",
-      "type": "config",
-      "bytes": 466,
-      "sha256": "6f6b36d88a4c907adb46f59bfd1e356553bde89e2afeec9ff3b7786bcfc6618a"
-    },
-    {
       "path": "infra/dsh-no-ai-window/CHANGELOG.md",
       "type": "docs",
       "bytes": 1471,
@@ -8641,18 +8611,6 @@
       "type": "tests",
       "bytes": 5474,
       "sha256": "c5b9c5b0f806544233d849db7dc5d7c349e12a2e2367dc239f653741ac4b2e94"
-    },
-    {
-      "path": "infra/dsh-one-gate/api/manifest.json",
-      "type": "config",
-      "bytes": 335,
-      "sha256": "4c647e1edbedcbe08bc2749857db2268aed30b248ab5dc9a085e8d2dd488ebc1"
-    },
-    {
-      "path": "infra/dsh-one-gate/api/openapi.json",
-      "type": "config",
-      "bytes": 454,
-      "sha256": "1cf78b348ba372ff7392a4c6fb3f84ab3e53bfe011dcfa1a65a33a877cc87a26"
     },
     {
       "path": "infra/dsh-one-gate/CHANGELOG.md",
@@ -9703,18 +9661,6 @@
       "type": "tests",
       "bytes": 22486,
       "sha256": "ccbeb79d33e241fcc6dbab7ff88a3e62125efdf22f21217cb518df6f04e97c9e"
-    },
-    {
-      "path": "infra/dsh-spiral-guards/api/manifest.json",
-      "type": "config",
-      "bytes": 355,
-      "sha256": "6e89bc25fc58aac4028fe6ccc7731956fc094c374896f3a023ce4e1ff12469ff"
-    },
-    {
-      "path": "infra/dsh-spiral-guards/api/openapi.json",
-      "type": "config",
-      "bytes": 1021,
-      "sha256": "93b9bf28749e8ba06996310505a828dcdcd7bbc6488720d6e21a56f0fa07d878"
     },
     {
       "path": "infra/dsh-spiral-guards/CHANGELOG.md",
@@ -11645,8 +11591,8 @@
     {
       "path": "infra/spiral-home/test/api-v1.test.mjs",
       "type": "tests",
-      "bytes": 8321,
-      "sha256": "b84d3a931ab9fa634fa009f8da8d43ae9a70d967c8290123b846b8c6a5dbca00"
+      "bytes": 7888,
+      "sha256": "cd12480554548409a2cf062b78604575cab9a250959ba794158c063f35e1341e"
     },
     {
       "path": "infra/spiral-home/test/audit.test.mjs",
@@ -13055,8 +13001,8 @@
     {
       "path": "journal/incidents.json",
       "type": "config",
-      "bytes": 389,
-      "sha256": "5eb17dea3f4dc2aa41a35f84e2d56302598f448f6de754a9a4ea63ffd8b11bda"
+      "bytes": 530,
+      "sha256": "a779c15dc884777c01de423d9321b1531143839fbfa4a84614b864c21fb454bb"
     },
     {
       "path": "journal/kuma.py",
@@ -15341,8 +15287,8 @@
     {
       "path": "scripts/api-manifest-versions.test.mjs",
       "type": "tests",
-      "bytes": 2263,
-      "sha256": "9096c432a0f07f07be6ea6e317d387e4f7756ce37f13eef39c9debef557cfdb6"
+      "bytes": 2261,
+      "sha256": "f81c4bbf2eaf742b110a55c17fe53e823d22a43eaaf812c7349140503d0e6f99"
     },
     {
       "path": "scripts/api-smoke.mjs",
