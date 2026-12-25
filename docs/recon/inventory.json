@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T07:57:43.086Z",
-  "commit": "38891bd8",
+  "generatedAt": "2026-12-25T08:00:05.606Z",
+  "commit": "084c744d",
   "totals": {
-    "files": 2907,
-    "bytes": 26548812,
+    "files": 2909,
+    "bytes": 26553908,
     "byType": {
-      "docs": 1382,
+      "docs": 1384,
       "other": 37,
       "config": 320,
       "code": 603,
@@ -16,7 +16,7 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10028831,
+      "docs": 10033927,
       "other": 227610,
       "config": 936225,
       "code": 6874483,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "355ec9fd821e5acbd7a5055baafb9a227fb914ff78249e98566628b393279ac5"
+    "hash": "ed3ed33203c607553f7dfb29bb062bfb205945e0e8478ed8d662d36e81b2a1a0"
   },
   "modules": [
     {
@@ -2623,6 +2623,12 @@
       "type": "docs",
       "bytes": 2303,
       "sha256": "aad15b616b9b497dbc0f2f0c55bebb75fe59203ed5ff5c2565ea1a8f908212ea"
+    },
+    {
+      "path": "docs/history/portal-1.48.3-2026-12-25.md",
+      "type": "docs",
+      "bytes": 2357,
+      "sha256": "5f861d5406507451f98bebfcb71ecca4c786970e3f198102f47f0dc779f56cd6"
     },
     {
       "path": "docs/history/portal-bot-1.24.0-2026-12-13.md",
@@ -7269,6 +7275,12 @@
       "sha256": "eb1f6728ffc41a4947746250ed53a8e538da59cff3a2ece532a75144b85b9fca"
     },
     {
+      "path": "docs/sessions/2026-12-25-inventory-base.md",
+      "type": "docs",
+      "bytes": 2937,
+      "sha256": "6a10b3f1af56d5eab10a69c4973dfde74a9538958ecb11eca9d537c10ea38377"
+    },
+    {
       "path": "docs/sessions/2026-12-25-journal-release-00.md",
       "type": "docs",
       "bytes": 3590,
@@ -7295,14 +7307,14 @@
     {
       "path": "docs/sessions/2026-12-25-spiral-popover-debts.md",
       "type": "docs",
-      "bytes": 4412,
-      "sha256": "6aaa470f8b5912a1c8d231b2cf9602c2a3db15390b22081a246fe7d6ae14fb48"
+      "bytes": 4413,
+      "sha256": "744ffaf4ffce99215a1e5a7b88ba9bb4e58793fb27a737468d1d93fba148233c"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2247,
-      "sha256": "acef18b13bf9d2e2a4b79e70ae4ec7c33ca208e8281f279f6dc56a4e8726f129"
+      "bytes": 2048,
+      "sha256": "e18e255c374d38273794ccc9554c7fa4f3bbc82b73f501e77f9cefed172f56be"
     },
     {
       "path": "docs/share-sheet-ios.md",
