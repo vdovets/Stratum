@@ -2,9 +2,9 @@
 topic: Live-проверка вкладки «Долги» и починка снимка инвентаря
 branch: docs/live-debts-tab-66
 worktree: .worktrees/live-debts-tab-66
-pr: —
-status: в работе
-state: active
+pr: #1292
+status: влито
+state: archived
 last-touched: 2026-12-25
 date: 2026-12-25
 guards: логик 5, навигатор 5, методист 3
@@ -27,7 +27,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `node scripts/verify-stratum-live.mjs` — код 0; `node scripts/portal-live-check.mjs --internal` — код 0; живые `/dispatcher` — ledger.open=50; `node scripts/inventory.mjs --check` на ветке после коммита.
 ## Публикация
-нет
+66ad14af
 ## Дифф
 docs/history/dispatcher-debts-tab-2026-12-25.md; docs/dsh-plugins.md; docs/portal/plugins.md; docs/recon/inventory*; карточки.
 ## Долги
