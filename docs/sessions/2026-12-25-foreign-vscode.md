@@ -2,9 +2,9 @@
 topic: Перенос VS Code, memory-vault и ioainet-наработок из /workspace в ветку
 branch: chore/foreign-vscode-129
 worktree: .worktrees/foreign-vscode-129
-pr: —
-status: в работе
-state: active
+pr: #1294
+status: влито
+state: archived
 last-touched: 2026-12-25
 date: 2026-12-25
 guards: логик 5, навигатор 5, методист 3
@@ -27,7 +27,7 @@ L583/L584: разнести чужие файлы /workspace по ветке/PR.
 ## Проверки
 - `node scripts/entity-registry-check.mjs --check`; `check-session-card --all`; `check-docs-structure`; `portal-sync`; `links-check`; `check-secrets`; `inventory --check`.
 ## Публикация
-нет
+95d16658
 ## Дифф
 docs/portal/vscode*, build.py/CHANGELOG/registry/tools/map; infra/vscode-*, memory-vault, ioainet-volume, code; scripts/*; docs/history/*; карточки; снимки.
 ## Долги

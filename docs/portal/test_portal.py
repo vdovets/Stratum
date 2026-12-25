@@ -470,6 +470,15 @@ def main(out=None):
             errors.append('registry: счётчик действий не прочитан с фикстуры')
     except Exception as exc:
         errors.append(f'registry: фикстура не прошла — {exc}')
+    loop_page = os.path.join(out, 'portal-loop.html')
+    if os.path.exists(loop_page):
+        loop_text = open(loop_page, encoding='utf-8').read()
+        for needle, label in (('id=pulse', 'блок пульса'), ('Пульс:', 'подпись пульса'),
+                              ('pulse.last / pulse.next', 'поля pulse.last/pulse.next')):
+            if needle not in loop_text:
+                errors.append(f'portal-loop.html: нет элемента — {label}')
+    else:
+        errors.append('нет portal-loop.html')
     docs_page = os.path.join(out, 'documents.html')
     if os.path.exists(docs_page):
         if 'topic:' in open(docs_page, encoding='utf-8').read():

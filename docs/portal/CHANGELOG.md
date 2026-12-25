@@ -1,5 +1,9 @@
 # Журнал изменений портала
 
+## 1.48.3 — 2026-12-25
+
+Страница «Портал-цикл»: блок «Пульс» с `pulse.last`/`pulse.next` из `docs/recon/loop/state.json` (L274); `docs/reports/portal-loop/2026-12-25.md` и state — недельный прогон 25.12; портал 1.48.3 выложен после мержа по «да» владельца.
+
 ## 1.48.2 — 2026-12-22
 
 Страница `/vscode.html`: зафиксирована transient-ошибка `invalid JSON` после ответа (HarcoChen `refreshDynamicPlugins` повторно вызывал `runtime.start()`, health-check падал) и патч `patch-harcochen-dynamic-start.mjs` — при running Runtime `start()` пропускается. Также в логах остаётся отдельный долг: `schedule/list` DSH 0.2.2 имеет новый формат (`{items, rrule}`), HarcoChen 0.12.0 ждёт старый массив.
