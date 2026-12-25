@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T20:29:00.164Z",
+  "generatedAt": "2026-12-25T20:31:01.211Z",
   "commit": "17cdc1304d4a",
   "totals": {
     "files": 2925,
-    "bytes": 26620048,
+    "bytes": 26619963,
     "byType": {
       "docs": 1392,
       "other": 37,
@@ -16,9 +16,9 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10068753,
+      "docs": 10068930,
       "other": 227610,
-      "config": 944321,
+      "config": 944059,
       "code": 6890788,
       "tests": 2004478,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "f14fe83b1bd96fbf1671b9e65fc7df1880d0cf9cfe4426752dd567693ded9ecf"
+    "hash": "3a7a263a2289abbf5d5f3dd18e41b81cb34b085e82eb9ced3d1ffdc5348e48e1"
   },
   "modules": [
     {
@@ -2879,8 +2879,8 @@
     {
       "path": "docs/incidents.md",
       "type": "docs",
-      "bytes": 78635,
-      "sha256": "217a376ab35645ba45f97c45c97a1c19474d2c704f75bcb305704c07a2ddf564"
+      "bytes": 78812,
+      "sha256": "8aecc63b903a5ad284ba7ffc06dba894d5f76fea1d9771d8c1f181cc7d14cdf6"
     },
     {
       "path": "docs/ingress.md",
@@ -13001,8 +13001,8 @@
     {
       "path": "journal/incidents.json",
       "type": "config",
-      "bytes": 530,
-      "sha256": "a779c15dc884777c01de423d9321b1531143839fbfa4a84614b864c21fb454bb"
+      "bytes": 568,
+      "sha256": "1c6410629b3677bd36bd426add6ffe4d2c4d06f619d4272eaca14e78642beba4"
     },
     {
       "path": "journal/kuma.py",
@@ -13061,8 +13061,8 @@
     {
       "path": "journal/test-findings.json",
       "type": "config",
-      "bytes": 16669,
-      "sha256": "013f1669d954b4b620bcca1c825b5886ed763dc9b9d8dad3a58f830ab8e2c5a7"
+      "bytes": 16370,
+      "sha256": "b4118cf12d62bbceda135895080756e7376a92b544df574626539c87d138eb61"
     },
     {
       "path": "journal/test-plan.json",
@@ -13073,8 +13073,8 @@
     {
       "path": "journal/test-status.json",
       "type": "config",
-      "bytes": 12243,
-      "sha256": "308c6043c0ec30e79c4909c15f95c172fb9943ef00c65e34f26dac910ea18c0b"
+      "bytes": 12242,
+      "sha256": "470f646e164512d4a41deb54ec8418e8e5ac7f09bdd9dec32bb98128d1fca796"
     },
     {
       "path": "journal/topics-backlog.md",
