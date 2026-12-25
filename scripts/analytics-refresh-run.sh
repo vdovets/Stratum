@@ -31,7 +31,7 @@ if [ "$DRY" = "1" ]; then echo "снимок или карты изменили�
 node scripts/sessions-index.mjs >/dev/null 2>&1 || true
 node scripts/links-check.mjs >/dev/null
 bash scripts/check-secrets.sh >/dev/null
-node scripts/inventory.mjs --write >/dev/null
+// inventory_after_card: снимок после карточки, иначе файл карточки не в счётчике
 # pre-commit хук требует карточку сессии с branch: и планом до первого коммита кода.
 cat > "docs/sessions/$TODAY-analytics-refresh.md" <<EOF
 ---
@@ -69,6 +69,7 @@ docs/portal/analytics.json, docs/portal/tools.md, docs/portal/rules.md, docs/ses
 приёмка: 0 вопросов, до кода
 Простыми словами: портал получает свежий снимок аналитики и карт автоматически.
 EOF
+node scripts/inventory.mjs --write >/dev/null
 git add -A
 git -c user.name="dsh-agent" -c user.email="agent@stratum.local" commit -q -m "chore(portal): refresh analytics and maps $TODAY"
 git push -q -u origin "$BRANCH"
