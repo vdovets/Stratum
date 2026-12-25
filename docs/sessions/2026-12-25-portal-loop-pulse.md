@@ -2,9 +2,9 @@
 topic: Портал-цикл: глубокий прогон 25.12 и пульс на странице
 branch: docs/portal-loop-2026-12-25
 worktree: .worktrees/portal-loop-2026-12-25
-pr: —
-status: в работе
-state: active
+pr: #1295
+status: влито
+state: archived
 last-touched: 2026-12-25
 date: 2026-12-25
 guards: логик 5, навигатор 5, методист 3
@@ -27,7 +27,7 @@ L598: глубокий прогон старше 8 дней; по «да» вл�
 ## Проверки
 - `recon-run --report`, `links-check`, сборка на хосте, смоук 5 страниц через portal (200+title), `test_portal.py`, `check-secrets`, `inventory --check`.
 ## Публикация
-нет
+f778aaa7
 ## Дифф
 docs/portal/loop_page.py, docs/portal/test_portal.py, docs/portal/build.py, docs/portal/CHANGELOG.md; docs/recon/loop/*, docs/recon/last-run.json, docs/recon/run-report.md, docs/reports/portal-loop/2026-12-25.md, docs/improvements.json; карточки; снимки.
 ## Долги

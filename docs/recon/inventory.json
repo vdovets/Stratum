@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T07:47:06.201Z",
-  "commit": "95d16658",
+  "generatedAt": "2026-12-25T07:53:52.427Z",
+  "commit": "f778aaa7",
   "totals": {
-    "files": 2905,
-    "bytes": 26538619,
+    "files": 2906,
+    "bytes": 26546132,
     "byType": {
-      "docs": 1380,
+      "docs": 1381,
       "other": 37,
       "config": 320,
       "code": 603,
@@ -16,11 +16,11 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10021536,
+      "docs": 10026784,
       "other": 227610,
       "config": 935981,
-      "code": 6872571,
-      "tests": 1997190,
+      "code": 6874094,
+      "tests": 1997932,
       "assets": 5820420,
       "data": 177676,
       "shell": 485635
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "1bf86c2f7c342e3f0637ec08f0e5c7b2bac1b92f42a5dacb249e7b72968f0e9e"
+    "hash": "c45b535ce3b3fe083f00199157f9ab06f3887664ec2bff3cee8355d135e37d1b"
   },
   "modules": [
     {
@@ -260,8 +260,8 @@
       "description": "Spiral UI inside DSH: a top sidebar entry and a fullscreen project panel",
       "status": "🕓 0.7.0: здоровье таблиц и телеметрия всех слоёв, «Требует внимания», спарклайны `memory-health`; тесты 35; PR feat/spiral-ui-memory-1217; в профиле 0.6.0 до рестарта DSH",
       "files": 64,
-      "bytes": 697287,
-      "hash": "ec8f41da7518eaaafc48f6fe6933c14046316700297b00fb1eed17b76974f9be",
+      "bytes": 699552,
+      "hash": "9f0e97bc4042d371f6562e9a65b37203bb783e3c62ef8ad4cde77f98f5f875d5",
       "source": "package"
     },
     {
@@ -1217,8 +1217,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 140294,
-      "sha256": "028c8f049a3be449e9ed5f410cd249e7b428ec0803fde382c57e65ea40b0d93c"
+      "bytes": 140645,
+      "sha256": "d0a9029b1a4424255bea6f086997eba31b39d860767e69ff0051bddb5c5be0b2"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -3491,8 +3491,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 156944,
-      "sha256": "ec3811eb98dde56a32c7391dff1b8485823647e31e7dbddbcbbe594e1f966429"
+      "bytes": 157435,
+      "sha256": "6275c46afce60b618d6a37b8eb139dc1b66f3db8fe8fecf850293452e889ccd1"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -7283,14 +7283,20 @@
     {
       "path": "docs/sessions/2026-12-25-portal-loop-pulse.md",
       "type": "docs",
-      "bytes": 4055,
-      "sha256": "442ab3f26b4ba44d2142250e3cf2755d59452d284740e7743d434ce853884bf2"
+      "bytes": 4056,
+      "sha256": "b016512eb9ea6c6f58d962b02f06d2e80b9223255de161bffc410f957068c168"
+    },
+    {
+      "path": "docs/sessions/2026-12-25-spiral-popover-debts.md",
+      "type": "docs",
+      "bytes": 4412,
+      "sha256": "6aaa470f8b5912a1c8d231b2cf9602c2a3db15390b22081a246fe7d6ae14fb48"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2254,
-      "sha256": "d2af0ba44f778a83d5d30da3b94ca844bd64ad8e7dd485fa6fff47b11312b151"
+      "bytes": 2247,
+      "sha256": "acef18b13bf9d2e2a4b79e70ae4ec7c33ca208e8281f279f6dc56a4e8726f129"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -11309,8 +11315,8 @@
     {
       "path": "infra/spiral-home/client.js",
       "type": "code",
-      "bytes": 183537,
-      "sha256": "6365ca9a6089d0a65e0a567fd6ec5cc1f49457add1ebbf1bd4329aa03d05c518"
+      "bytes": 185060,
+      "sha256": "1f67e53d59e1ef90276c551ad41b83e8a1f1522e1fca576469c99240cf2ea246"
     },
     {
       "path": "infra/spiral-home/cordis.patch.yml",
@@ -11603,8 +11609,8 @@
     {
       "path": "infra/spiral-home/test/spiral-home.test.mjs",
       "type": "tests",
-      "bytes": 28836,
-      "sha256": "b01e795a8fce14bbd2ad898a9574e5083bc463ee161ff3c4e01eda0e94a85fe3"
+      "bytes": 29578,
+      "sha256": "b5866753c795ad728d6826a0593eeb9b32f9826237eaf96ed966f28f7c2474ca"
     },
     {
       "path": "infra/spiral-home/test/state.test.mjs",

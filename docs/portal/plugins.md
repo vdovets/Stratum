@@ -723,4 +723,6 @@ E6.22: консольные проверки четырёх обёрток пе�
 - Данные read-only, 0 токенов ИИ; файлы плагинов установлены 25.12 05:57Z с бэкапом `20261225-dispatcher-debts-027`; после рестарта владельцем 25.12 живая проверка `verify-stratum-live` — ok (spiral 0.22.1, plugin 0.2.7, dispatcher отдаёт ledger 50, API 15/15); откат — версии 0.2.6/0.22.0 и бэкап источников, журнал — `docs/history/dispatcher-debts-tab-2026-12-25.md`.
 
 - Проверки: тесты плагинов 147/147; program, inventory, sessions-index, docs-structure, portal-sync, scripts-catalog, maps-sync, secrets, карточки, entity-registry — зелёные.
+- 25.12: в поповере «Диспетчерская» на странице Spiral UI добавлен фильтр «Долги» — те же карточки из `ledger` (что это / почему важно / подробности / зачем), источник и счётчик; серверный API уже отдавал `ledger` с 0.22.1, версия не меняется, клиент обновляется после перезагрузки страницы.
+
 - Журнал выкладки: `docs/history/dispatcher-debts-tab-2026-12-25.md`; исходники до установки — `inbox/backups/plugins-source-20261225T055725Z.tar.gz`.

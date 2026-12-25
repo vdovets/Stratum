@@ -1071,6 +1071,8 @@ Discover и 282 официальных пакета. Наше измерение
 - Данные: `~/.dsh/storages/manage-session-favorites.json`, `~/.dsh/trash/manage-session/`, tombstones и namespace `manage-session` не меняются; откат — восстановить профиль из бэкапа и вернуть `dsh-manage-session` 2.1.4.
 - Автопилот `scripts/session-dispatcher.mjs --run` отключён (код 2); очередь/советы/долги/вопросы остались.
 
+- 25.12: поповер «Диспетчерская» в Spiral UI (`client.js`) показывает фильтр «Долги» из того же `data.ledger`; версия 0.22.1 не бампается (клиентская правка), клиент отдаётся после перезагрузки страницы; тесты 132/132.
+
 ## 25.12.2026: вкладка «Долги» в Диспетчерской (0.2.7 + Spiral Home 0.22.1, live, verify ok)
 
 - `infra/spiral-home/dispatcher.mjs`: `readLedgerDebts`/`plainDebt` читают `inbox/duty/ledger.md` (openDebtLines) и кладут в `/api/stratum-spiral-home/dispatcher` поле `ledger`; счётчик `quotas.ledgerOpen` берётся из живого ledger.
