@@ -1,0 +1,6 @@
+# R-28 C4: digest-pin Plane — 2026-12-26
+
+- Что: образы Plane (13 сервисов, 10 уникальных образов) закреплены по digest в `infra/plane/docker-compose.yml` (PR [#1319](https://github.com/vdovets/Stratum/pull/1319), merge `c714f0a8`); живой стек обновлён `portainer-stack deploy plane`.
+- Инцидент: после обновления `plane-proxy-1` ушёл в `Restarting (1)`, Plane отдавал 502 несколько минут; причина — пустой `CERT_ACME_CA` в новом контейнере (Caddyfile `acme_ca` без аргумента). Исправление — PR [#1320](https://github.com/vdovets/Stratum/pull/1320) (merge `a8860b5a`): в compose значение по умолчанию `https://acme-v02.api.letsencrypt.org/directory`; повторный deploy — `plane-proxy-1` running, restarts 0; `https://plane.offlinenet.io/` → 200, API отвечает (gunicorn запущен; `/api/` → 404), `web`/`space`/`admin` healthy, остальные контейнеры running. Запись — `docs/incidents.md` 2026-12-26.
+- Бэкап до окна: `inbox/backups/20261226-plane-digest-pin/compose.yml` (экспорт Portainer, `env-names.txt`); откат — вернуть тег `stable` (или `git show c714f0a8^:infra/plane/docker-compose.yml`) и переразвернуть стек.
+- Остаток R-28 C2–C5 (строка ledger 568): socket proxy, Docker event alerts + drift, внешний heartbeat, least-privilege MCP-токены, key-injecting proxy, egress allowlist, non-root/workspace separation. Digest-pin Plane/Ollama — выполнены.

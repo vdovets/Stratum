@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T22:28:49.778Z",
-  "commit": "c714f0a86169",
+  "generatedAt": "2026-12-25T22:32:55.146Z",
+  "commit": "a8860b5a9e4d",
   "totals": {
-    "files": 2935,
-    "bytes": 26678886,
+    "files": 2936,
+    "bytes": 26682035,
     "byType": {
-      "docs": 1402,
+      "docs": 1403,
       "other": 37,
       "config": 324,
       "code": 605,
@@ -16,7 +16,7 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10124854,
+      "docs": 10128003,
       "other": 227610,
       "config": 947058,
       "code": 6890788,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "b5fdd45fce8aea47dc21c999f544d1b0d44b68206925fd2872895bdf4474d012"
+    "hash": "97eb4625c6debae7081336a89dce1998836855a9aacee88e0344e69bed2b97d6"
   },
   "modules": [
     {
@@ -1115,8 +1115,8 @@
     {
       "path": "docs/decisions/2026-12-18-c4-updates.md",
       "type": "docs",
-      "bytes": 8243,
-      "sha256": "d56988ff1bd1b2bdc066df6f731ba1af85ffca3b77f8d0808901ee57ff5b2c7a"
+      "bytes": 8360,
+      "sha256": "b75856790dfb2008e293180af0b18dd11c96b2cfb8cbdec58ccdb58ab16166ec"
     },
     {
       "path": "docs/decisions/2026-12-18-c5-agent.md",
@@ -2415,6 +2415,12 @@
       "sha256": "a7a937ff2254ce710caff1ac1baab72ecd79660687d1dbef1bd78d6fee0b5975"
     },
     {
+      "path": "docs/history/2026-12-26-r28-plane-digest-pin.md",
+      "type": "docs",
+      "bytes": 1697,
+      "sha256": "f76dc18b71c850090b40398e38a2a433fd6fc9d5444ab6e01676d4ef12ae75f1"
+    },
+    {
       "path": "docs/history/2026-12-26-spiral-notes-and-bot-1.33.7.md",
       "type": "docs",
       "bytes": 2329,
@@ -2897,8 +2903,8 @@
     {
       "path": "docs/incidents.md",
       "type": "docs",
-      "bytes": 78598,
-      "sha256": "d72d798657caec5b76c1ebb57b9c895751a6326d8eafad18d8e3aa73242903c6"
+      "bytes": 79933,
+      "sha256": "29d894a4f5118fbdf8e1488349ed78ef6124aaa2a9748ae50f4578ed4ac25574"
     },
     {
       "path": "docs/ingress.md",
