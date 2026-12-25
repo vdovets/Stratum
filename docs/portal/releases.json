@@ -3,6 +3,14 @@
   "releases": [
     {
       "project": "portal",
+      "version": "1.48.3",
+      "tag": "portal-v1.48.3",
+      "date": "2026-12-25",
+      "commit": "f778aaa",
+      "summary": "docs(portal): deep pulse 2026-12-25 and show pulse on loop page (#1295)"
+    },
+    {
+      "project": "portal",
       "version": "1.47.3",
       "tag": "portal-v1.47.3",
       "date": "2026-12-20",
