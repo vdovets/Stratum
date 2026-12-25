@@ -1040,6 +1040,7 @@ Discover и 282 официальных пакета. Наше измерение
 - Live-каталог после мержа фикса пересчитывается из `infra/*/api` без рестарта; 5 лишних proxy-маршрутов в памяти до следующего рестарта отдают 404 и не анонсируются.
 
 ## Готовятся в PR #814 (draft, не установлены)
+Аудит 26.12 (перед установкой): `@stratum/spiral-notes` 0.4.0 — **SAFE**, свой локальный код: host `index.js` регистрирует только `POST /api/stratum-notes/transcribe` через `ctx.connection.fetch` (лимит 25 МБ, таймаут 120 с) и ходит только на локальный `STT_URL`/`http://stt:9000`; клиент хранит заметки в `localStorage`, `fetch` только на same-origin `/api/stratum-notes/transcribe` по кнопке «Голос», `navigator.locks`; нет `child_process`, `eval`/`new Function`, чтения файлов/секретов и внешних сетей; тесты `infra/spiral-notes/test` — 9/9.
 
 | Пакет | Версия | Что делает | Строка в профиле |
 |---|---|---|---|
