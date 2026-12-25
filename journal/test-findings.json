@@ -416,7 +416,54 @@
       "note": "en/2026-12-23-guards-ten-sessions 0 undefinedxundefined undefined",
       "ts": "2026-12-24T21:05:16Z",
       "fixed": "2026-12-24T21:05:51Z"
+    },
+    {
+      "id": "J-03",
+      "title": "Все записи RU и EN",
+      "status": "fixed",
+      "expected": "200 для всех; нет пустых",
+      "got": "/posts/2026-12-25-dispatcher-debts.html 404; /en/posts/2026-12-25-dispatcher-debts.html 404",
+      "found": "2026-12-25T09:01:54Z",
+      "fixed": "2026-12-25T09:05:29Z"
+    },
+    {
+      "id": "J-19",
+      "title": "EN-лента",
+      "status": "fixed",
+      "expected": "число постов совпадает с entries/en, заголовки непустые",
+      "got": "64 постов, заголовков 64",
+      "found": "2026-12-25T09:01:54Z",
+      "fixed": "2026-12-25T09:05:29Z"
+    },
+    {
+      "id": "J-59",
+      "title": "OG-обложки файлами",
+      "status": "fixed",
+      "expected": "200, image/png, 1200×630",
+      "got": "ru/2026-12-25-dispatcher-debts 404 undefinedxundefined undefined; en/2026-12-25-dispatcher-debts 404 undefinedxundefined undefined",
+      "found": "2026-12-25T09:01:54Z",
+      "fixed": "2026-12-25T09:05:29Z"
+    },
+    {
+      "id": "J-75",
+      "title": "Слаг записи в журнале выпусков",
+      "status": "fixed",
+      "expected": "у каждой записи с даты начала журнала есть строка выпуска или пропуска",
+      "got": "2026-12-25-dispatcher-debts",
+      "found": "2026-12-25T09:01:54Z",
+      "note": "2026-12-25-dispatcher-debts",
+      "ts": "2026-12-25T09:05:29Z",
+      "fixed": "2026-12-25T09:06:25Z"
+    },
+    {
+      "id": "J-06",
+      "title": "Фиды и служебное",
+      "status": "fixed",
+      "expected": "200; robots содержит sitemap",
+      "got": "feed 200, 0, sitemap 200, robots 200",
+      "found": "2026-12-25T09:05:29Z",
+      "fixed": "2026-12-25T09:06:25Z"
     }
   ],
-  "updated": "2026-12-24T21:05:51Z"
+  "updated": "2026-12-25T09:06:25Z"
 }
