@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T05:59:27.142Z",
-  "commit": "da98d617",
+  "generatedAt": "2026-12-25T05:59:42.366Z",
+  "commit": "2ea252a9",
   "totals": {
     "files": 2758,
-    "bytes": 25175758,
+    "bytes": 25175727,
     "byType": {
       "docs": 1319,
       "other": 37,
@@ -16,7 +16,7 @@
       "shell": 106
     },
     "typeBytes": {
-      "docs": 9464958,
+      "docs": 9464927,
       "other": 227610,
       "config": 921139,
       "code": 6159166,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "a193b1b0d00cebd7a1cacc38ac4e9cf4ce576f47d7893160f202591b6031b478"
+    "hash": "46521285c94bdeab6d1f769c658adec481c2681b7b4d8dbb3c05bc115288f33c"
   },
   "modules": [
     {
@@ -7175,8 +7175,8 @@
     {
       "path": "docs/sessions/2026-12-25-dispatcher-debts-history.md",
       "type": "docs",
-      "bytes": 3563,
-      "sha256": "62ba68af9de4e6b0abe3d973a52b0d1b1f4317f995ba1a8f5ed01fbfc27f9300"
+      "bytes": 3532,
+      "sha256": "0b51f9d1f96d0083ab189284a40f915dc9881cc3f4f47025ddc66c40d425d1c5"
     },
     {
       "path": "docs/sessions/2026-12-25-dispatcher-debts-tab.md",
