@@ -33,7 +33,7 @@ guards: pending
 ## Дифф
 - registry.md, matrix.md; recon-run.mjs, lib/recon-classify.mjs; inventory.mjs, gh-pr.mjs, contour-keeper.mjs, portal-pulse.mjs, portal-live-check.mjs, verify-stratum-live.mjs, github-cycle-run.sh; docs/contour.md, admin-scripts.md, improvements.json, tasks/registry.json.
 ## Долги
-- Перенесён: деплой tgbridge 1.33.7 (E6.10) — отдельная строка inbox/duty/ledger.md.
-- Перенесён: L267 закрыт решением владельца, L663 (ключ E4) — inbox/duty/ledger.md.
+- Перенесён: деплой tgbridge 1.33.7 (E6.10) — отдельная строка ledger, см. docs/sessions/2026-12-25-recon-statuses-automation.md.
+- Перенесён: L267 закрыт решением владельца, L663 (ключ E4) — docs/sessions/2026-12-25-recon-statuses-automation.md.
 Простыми словами: реестр честно считает план отдельно от поломок, а снимки и контур сами проверяются таймерами без ИИ.
 Без ИИ: сверка, снимки, PR, проверки и таймеры — скрипты; ИИ — только решения и текст.

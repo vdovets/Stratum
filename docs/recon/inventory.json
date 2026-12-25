@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T18:32:43.393Z",
+  "generatedAt": "2026-12-25T18:35:22.256Z",
   "commit": "f798c2eacf77",
   "totals": {
     "files": 2918,
-    "bytes": 26600085,
+    "bytes": 26600165,
     "byType": {
       "docs": 1389,
       "other": 37,
@@ -16,7 +16,7 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10053050,
+      "docs": 10053130,
       "other": 227610,
       "config": 942230,
       "code": 6890202,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "9baebfabc675916cc43521a9df5615ec6224f18c44e6d44f1344eb417e882d05"
+    "hash": "ab7a388e7c82a02a6ec3756e3595d4cddae051bf2ff1881d178dae8b03d20841"
   },
   "modules": [
     {
@@ -7331,8 +7331,8 @@
     {
       "path": "docs/sessions/2026-12-25-recon-statuses-automation.md",
       "type": "docs",
-      "bytes": 3672,
-      "sha256": "92685442f7c1e477f406a6e33bb3d621dee35e3b0a683fb4504f80631fe1a7af"
+      "bytes": 3752,
+      "sha256": "898d7d8181ee9ee1d8725e3ab698be3bccc27ccb42d16a8febf2d2413e9af22b"
     },
     {
       "path": "docs/sessions/2026-12-25-spiral-popover-debts.md",
