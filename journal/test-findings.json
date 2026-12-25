@@ -416,7 +416,34 @@
       "note": "en/2026-12-23-guards-ten-sessions 0 undefinedxundefined undefined",
       "ts": "2026-12-24T21:05:16Z",
       "fixed": "2026-12-24T21:05:51Z"
+    },
+    {
+      "id": "J-03",
+      "title": "Все записи RU и EN",
+      "status": "fixed",
+      "expected": "200 для всех; нет пустых",
+      "got": "/posts/2026-12-26-api-v1-slices.html 404; /en/posts/2026-12-26-api-v1-slices.html 404",
+      "found": "2026-12-25T21:01:40Z",
+      "fixed": "2026-12-25T21:04:57Z"
+    },
+    {
+      "id": "J-19",
+      "title": "EN-лента",
+      "status": "fixed",
+      "expected": "число постов совпадает с entries/en, заголовки непустые",
+      "got": "65 постов, заголовков 65",
+      "found": "2026-12-25T21:01:40Z",
+      "fixed": "2026-12-25T21:04:57Z"
+    },
+    {
+      "id": "J-59",
+      "title": "OG-обложки файлами",
+      "status": "fixed",
+      "expected": "200, image/png, 1200×630",
+      "got": "ru/2026-12-26-api-v1-slices 404 undefinedxundefined undefined; en/2026-12-26-api-v1-slices 404 undefinedxundefined undefined",
+      "found": "2026-12-25T21:01:40Z",
+      "fixed": "2026-12-25T21:04:57Z"
     }
   ],
-  "updated": "2026-12-24T21:05:51Z"
+  "updated": "2026-12-25T21:04:57Z"
 }
