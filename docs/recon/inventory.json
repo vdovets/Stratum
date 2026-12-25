@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T20:36:31.980Z",
-  "commit": "17cdc1304d4a",
+  "generatedAt": "2026-12-25T20:57:54.771Z",
+  "commit": "2909b78537ff",
   "totals": {
     "files": 2925,
-    "bytes": 26620231,
+    "bytes": 26620251,
     "byType": {
       "docs": 1392,
       "other": 37,
@@ -16,9 +16,9 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10069198,
+      "docs": 10069245,
       "other": 227610,
-      "config": 944059,
+      "config": 944032,
       "code": 6890788,
       "tests": 2004478,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "5643a1693093e59787b796a3e1e04a69acfaee11dc5f4a6426deabd2df922ed3"
+    "hash": "9e4bc9092098ee36e00d0fc2eaaa3ff19090da81558a60e245a540301d05c723"
   },
   "modules": [
     {
@@ -1223,8 +1223,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 142208,
-      "sha256": "4fe9bae744e142496f51371876772d13abead01f3723601284f7d6f35198c9a9"
+      "bytes": 142371,
+      "sha256": "272f6534ae0cb7afdb769e565da062c6220081080fa623d50ceac82dc260ec8a"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -2399,8 +2399,8 @@
     {
       "path": "docs/history/2026-12-25-api-v1-manifests.md",
       "type": "docs",
-      "bytes": 3212,
-      "sha256": "3e4afe9d533e8ca8c8fc81b410624d1a4d9cff5a433f27c48d15b6c1d1e6eaae"
+      "bytes": 3343,
+      "sha256": "5a471e5816b1f9b90f11b42f2087ea6c1bbc536181c67f7f3b88aa46861c9177"
     },
     {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
@@ -2879,8 +2879,8 @@
     {
       "path": "docs/incidents.md",
       "type": "docs",
-      "bytes": 78866,
-      "sha256": "b917e09985e66843a32e90838f782067510a1d06f959b25235c3c3179284bc52"
+      "bytes": 78598,
+      "sha256": "d72d798657caec5b76c1ebb57b9c895751a6326d8eafad18d8e3aa73242903c6"
     },
     {
       "path": "docs/ingress.md",
@@ -3509,8 +3509,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 158905,
-      "sha256": "542708b7640ad954405abccc4985043100afcc067e3fd8627c967c4fcedb2f1d"
+      "bytes": 159044,
+      "sha256": "cf70d8dc1d326631379cd8e66424611ffa794ebccfe244c62f12b5b0be863d41"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -7277,8 +7277,8 @@
     {
       "path": "docs/sessions/2026-12-25-api-v1-manifests.md",
       "type": "docs",
-      "bytes": 4262,
-      "sha256": "3a992871963613a465e4607d0ef3eb53d7e50edc33ff36231378d065c616e0c1"
+      "bytes": 4319,
+      "sha256": "77bd283f945df2267da25b3e52a51a31e74fb9613d34842b7e72e3aab5488a91"
     },
     {
       "path": "docs/sessions/2026-12-25-dispatcher-debts-history.md",
@@ -7361,8 +7361,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2223,
-      "sha256": "ea9a2368e6326896d5ad1ebd6de4711a1c70d1662fea8fff686a774f94d4c859"
+      "bytes": 2048,
+      "sha256": "e18e255c374d38273794ccc9554c7fa4f3bbc82b73f501e77f9cefed172f56be"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -13001,8 +13001,8 @@
     {
       "path": "journal/incidents.json",
       "type": "config",
-      "bytes": 568,
-      "sha256": "1c6410629b3677bd36bd426add6ffe4d2c4d06f619d4272eaca14e78642beba4"
+      "bytes": 541,
+      "sha256": "d1b8d685438c163b5b10efeee267bd725c6eed295ca1dbb0231dbb246175ed7c"
     },
     {
       "path": "journal/kuma.py",
