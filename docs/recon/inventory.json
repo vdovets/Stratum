@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T08:00:05.606Z",
-  "commit": "084c744d",
+  "generatedAt": "2026-12-25T08:03:44.649Z",
+  "commit": "4b4248a4",
   "totals": {
-    "files": 2909,
-    "bytes": 26553908,
+    "files": 2910,
+    "bytes": 26559929,
     "byType": {
-      "docs": 1384,
+      "docs": 1385,
       "other": 37,
       "config": 320,
       "code": 603,
@@ -16,14 +16,14 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10033927,
+      "docs": 10035832,
       "other": 227610,
-      "config": 936225,
+      "config": 940212,
       "code": 6874483,
       "tests": 1997932,
       "assets": 5820420,
       "data": 177676,
-      "shell": 485635
+      "shell": 485764
     },
     "modules": 42,
     "codeModules": 33,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "ed3ed33203c607553f7dfb29bb062bfb205945e0e8478ed8d662d36e81b2a1a0"
+    "hash": "f5bb18097319d5ae58bff7fa54627badfb3e0d0df603296bb24180c071d99929"
   },
   "modules": [
     {
@@ -3239,8 +3239,8 @@
     {
       "path": "docs/portal/analytics.json",
       "type": "config",
-      "bytes": 5069,
-      "sha256": "fe123bd657ca781c9ea2d96fad5046568d9fb1570ea43d878fc69fd400cebf9e"
+      "bytes": 9056,
+      "sha256": "13913767a3b8ee91c2428f25bcdd042c31f28b8257c90a39513ca6a73f0ee6b0"
     },
     {
       "path": "docs/portal/bot-features.md",
@@ -7249,6 +7249,12 @@
       "type": "docs",
       "bytes": 4924,
       "sha256": "b208a69a9a811b1ca0cfaa07da58d2b3db02d04557d8f7d1fcd48f2d8c159ed6"
+    },
+    {
+      "path": "docs/sessions/2026-12-25-analytics-refresh.md",
+      "type": "docs",
+      "bytes": 1905,
+      "sha256": "296bf4f1047dcb4e38f6fac1c50838e366369ddced3398f4986ef12c518d2efe"
     },
     {
       "path": "docs/sessions/2026-12-25-dispatcher-debts-history.md",
@@ -15179,8 +15185,8 @@
     {
       "path": "scripts/analytics-refresh-run.sh",
       "type": "shell",
-      "bytes": 6444,
-      "sha256": "da2ffa75ccebf2b4eb40bf77ce47579984742862df93b1c644b0380f2fee8c85"
+      "bytes": 6573,
+      "sha256": "64da05fda7331eb9753882e69a8aab9c2d3cd6679e55fe2a44daccdb4e0b9e1c"
     },
     {
       "path": "scripts/analytics-refresh-run.test.mjs",
