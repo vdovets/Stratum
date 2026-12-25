@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T22:35:46.467Z",
-  "commit": "61529204efef",
+  "generatedAt": "2026-12-25T22:37:51.357Z",
+  "commit": "655c85b70114",
   "totals": {
-    "files": 2937,
-    "bytes": 26683491,
+    "files": 2938,
+    "bytes": 26685653,
     "byType": {
-      "docs": 1403,
+      "docs": 1404,
       "other": 38,
       "config": 324,
       "code": 605,
@@ -16,7 +16,7 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10128003,
+      "docs": 10130165,
       "other": 228992,
       "config": 947132,
       "code": 6890788,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "9da4abc96eba58d2b6c6424274885418a4be712b0c73cff5b431b6f49462c74d"
+    "hash": "8ef79d7fe03b561b372c96ede1afa9b846719627e96271ab7ae8fe679779766d"
   },
   "modules": [
     {
@@ -2407,6 +2407,12 @@
       "type": "docs",
       "bytes": 3343,
       "sha256": "5a471e5816b1f9b90f11b42f2087ea6c1bbc536181c67f7f3b88aa46861c9177"
+    },
+    {
+      "path": "docs/history/2026-12-26-l475-caddy-retries.md",
+      "type": "docs",
+      "bytes": 2162,
+      "sha256": "c5c87755a3991bdb2e36c73458368bea3abeef8d3fa78dc1fbfae50e8d659593"
     },
     {
       "path": "docs/history/2026-12-26-r28-ollama-digest-pin.md",
