@@ -2,9 +2,9 @@
 topic: Журнал выкладки вкладки «Долги» и точный откат
 branch: docs/debts-tab-history-122
 worktree: .worktrees/debts-tab-history-122
-pr: —
-status: в работе
-state: active
+pr: #1291
+status: влито
+state: archived
 last-touched: 2026-12-25
 date: 2026-12-25
 guards: логик 5, навигатор 5, методист 3
@@ -27,7 +27,7 @@ guards: логик 5, навигатор 5, методист 3
 ## Проверки
 - `node scripts/portal-sync.mjs --check`; `bash scripts/check-secrets.sh`; `node scripts/inventory.mjs --check`.
 ## Публикация
-нет
+f0ff2c31
 ## Дифф
 docs/history/dispatcher-debts-tab-2026-12-25.md; docs/dsh-plugins.md; docs/portal/plugins.md; карточки; снимки.
 ## Долги

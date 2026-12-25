@@ -716,11 +716,11 @@ E6.22: консольные проверки четырёх обёрток пе�
 - DSH 0.3 фаза 0: каталог `infra/dsh-next/` приписан к области плагинов в `scripts/portal-sync.mjs`; тест `portal-sync.test.mjs` — 21/21.
 - DSH 0.3 фаза 0: фаза 1 (сборка образа, отдельный стек, DNS/NPM/Portainer, cutover) — после отдельного «да» владельца.
 
-## Вкладка «Долги» в Диспетчерской (25.12.2026, @stratum/spiral-home 0.22.1 + @stratum/spiral-dispatcher 0.2.7, файлы установлены, ждёт рестарта DSH)
+## Вкладка «Долги» в Диспетчерской (25.12.2026, @stratum/spiral-home 0.22.1 + @stratum/spiral-dispatcher 0.2.7, live, verify ok)
 
 - `/api/stratum-spiral-home/dispatcher` теперь отдаёт `ledger`: открытые долги из `inbox/duty/ledger.md` с номером строки, приоритетом, датой и простыми полями `what`, `details`, `importance`, `purpose`; закрытые долги не попадают.
 - В панели «Диспетчерская» DSH появилась вкладка «Долги»: карточки с ответами «Что это», «Почему важно», «Подробности и что сделать» и «Зачем»; счётчик открытых долгов, источник и время снимка.
-- Данные read-only, 0 токенов ИИ; файлы плагинов установлены 25.12 05:57Z с бэкапом `20261225-dispatcher-debts-027`, вкладка появится после рестарта DSH; откат — версии 0.2.6/0.22.0 и бэкап источников, журнал — `docs/history/dispatcher-debts-tab-2026-12-25.md`.
+- Данные read-only, 0 токенов ИИ; файлы плагинов установлены 25.12 05:57Z с бэкапом `20261225-dispatcher-debts-027`; после рестарта владельцем 25.12 живая проверка `verify-stratum-live` — ok (spiral 0.22.1, plugin 0.2.7, dispatcher отдаёт ledger 50, API 15/15); откат — версии 0.2.6/0.22.0 и бэкап источников, журнал — `docs/history/dispatcher-debts-tab-2026-12-25.md`.
 
 - Проверки: тесты плагинов 147/147; program, inventory, sessions-index, docs-structure, portal-sync, scripts-catalog, maps-sync, secrets, карточки, entity-registry — зелёные.
 - Журнал выкладки: `docs/history/dispatcher-debts-tab-2026-12-25.md`; исходники до установки — `inbox/backups/plugins-source-20261225T055725Z.tar.gz`.
