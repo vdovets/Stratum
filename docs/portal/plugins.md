@@ -731,5 +731,5 @@ E6.22: консольные проверки четырёх обёрток пе�
 
 ## Stratum API v1 — только живые плагины (25.12.2026)
 
-- В каталоге `/api/stratum/v1/plugins` — 9 плагинов, 17 путей OpenAPI, 7 proxy-манифестов. Из семи плагинов, добавленных PR #1304, в live остались `token-tweaks` и `vision-guard` (`GET /state` → 200); срезы `agent-diet`, `ai-proxy`, `no-ai-window`, `one-gate`, `spiral-guards` сняты: их upstream-маршруты в live-профиле не активны (404).
+- В каталоге `/api/stratum/v1/plugins` — 9 плагинов, 17 путей OpenAPI, 7 proxy-манифестов. Из семи плагинов, добавленных [PR #1304](https://github.com/vdovets/Stratum/pull/1304), в live остались `token-tweaks` и `vision-guard` (`GET /state` → 200); срезы `agent-diet`, `ai-proxy`, `no-ai-window`, `one-gate`, `spiral-guards` сняты: их upstream-маршруты в live-профиле не активны (404).
 - Проверка: `node scripts/verify-stratum-live.mjs` после мержа фикса; тесты `node --test scripts/api-manifest-versions.test.mjs infra/spiral-home/test/api-v1.test.mjs scripts/verify-stratum-live.test.mjs` — 9/9 (ровно 9 манифестов, 17 путей, 7 proxy, proxy-пути из `manifest.routes`).

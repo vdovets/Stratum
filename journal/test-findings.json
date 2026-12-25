@@ -416,7 +416,15 @@
       "note": "en/2026-12-23-guards-ten-sessions 0 undefinedxundefined undefined",
       "ts": "2026-12-24T21:05:16Z",
       "fixed": "2026-12-24T21:05:51Z"
+    },
+    {
+      "id": "J-19",
+      "title": "EN-лента",
+      "status": "open",
+      "expected": "число постов совпадает с entries/en, заголовки непустые",
+      "got": "65 постов, заголовков 65",
+      "found": "2026-12-25T20:26:49Z"
     }
   ],
-  "updated": "2026-12-24T21:05:51Z"
+  "updated": "2026-12-25T20:26:49Z"
 }
