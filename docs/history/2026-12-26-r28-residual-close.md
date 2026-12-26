@@ -1,0 +1,5 @@
+# R-28 C2–C5: остаток закрыт по решению владельца — 2026-12-26
+
+- Владелец 26.12 выбрал закрыть L568 (строка ledger 568): digest-pin Ollama выполнен (`docs/history/2026-12-26-r28-ollama-digest-pin.md`, PR #1316), digest-pin Plane выполнен (`docs/history/2026-12-26-r28-plane-digest-pin.md`, PR #1319 + env-фикс PR #1320, инцидент 502 закрыт), Caddy lb_try для Plane — PR #1322. Остальные меры C2–C5 (socket proxy для dozzle/beszel-agent/autoheal, Docker event alerts + drift, внешний heartbeat, least-privilege MCP-токены, key-injecting proxy, egress allowlist, non-root/workspace separation) — принятый риск/отдельные будущие окна/бэклог по ADR `docs/decisions/2026-12-18-c{2,4,5}-*.md`; отдельного ledger-долга нет.
+- Проверки на момент закрытия: Plane HTTPS 200, `plane-proxy-1` running restarts 0, Ollama digest-pin running, `/api/tags` отвечает; `docs/incidents.md` 2026-12-26 (Plane 502) закрыт; ledger open 9 после закрытия 568/270/281.
+- Остаток R-28 не скрыт: перечислен в ADR и `docs/network-dns.md`/`docs/stack-audit.md`; новые окна — по явному запросу владельца.
