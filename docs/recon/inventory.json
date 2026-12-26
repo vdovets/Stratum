@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-26T14:26:20.886Z",
-  "commit": "915024c06bcc",
+  "generatedAt": "2026-12-26T14:28:56.187Z",
+  "commit": "cf93e78d4d2b",
   "totals": {
-    "files": 2947,
-    "bytes": 26704591,
+    "files": 2948,
+    "bytes": 26708682,
     "byType": {
-      "docs": 1412,
+      "docs": 1413,
       "other": 38,
       "config": 324,
       "code": 605,
@@ -16,7 +16,7 @@
       "shell": 112
     },
     "typeBytes": {
-      "docs": 10144322,
+      "docs": 10148413,
       "other": 228992,
       "config": 947132,
       "code": 6890788,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "efcfc0ee711ea7f9785f9890a687e901a8691a2f84aa014aa6e87b1ec710f746"
+    "hash": "3b47fe38eb9a2748a7791ccff4a4b22704f72dbbcf5b5e074ddd103d4cf7232f"
   },
   "modules": [
     {
@@ -2461,6 +2461,12 @@
       "type": "docs",
       "bytes": 1379,
       "sha256": "8e0bd201719a95610779ac1b3452d51e1e2fc387227e46d0b27b8facd859eab6"
+    },
+    {
+      "path": "docs/history/2026-12-26-r28-socket-proxy.md",
+      "type": "docs",
+      "bytes": 4091,
+      "sha256": "edf5456adb0b96730202ef752bae5938f1b2399c8380e6fe8e17cc14d7401865"
     },
     {
       "path": "docs/history/2026-12-26-spiral-notes-and-bot-1.33.7.md",
