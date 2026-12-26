@@ -443,7 +443,34 @@
       "got": "ru/2026-12-26-api-v1-slices 404 undefinedxundefined undefined; en/2026-12-26-api-v1-slices 404 undefinedxundefined undefined",
       "found": "2026-12-25T21:01:40Z",
       "fixed": "2026-12-25T21:04:57Z"
+    },
+    {
+      "id": "J-03",
+      "title": "Все записи RU и EN",
+      "status": "fixed",
+      "expected": "200 для всех; нет пустых",
+      "got": "/posts/2026-12-27-mcp-token-scope.html 404; /en/posts/2026-12-27-mcp-token-scope.html 404; /posts/2026-12-27-socket-proxy.html 404; /en/posts/2026-12-27-socket-proxy.html 404",
+      "found": "2026-12-26T21:02:24Z",
+      "fixed": "2026-12-26T21:05:37Z"
+    },
+    {
+      "id": "J-19",
+      "title": "EN-лента",
+      "status": "fixed",
+      "expected": "число постов совпадает с entries/en, заголовки непустые",
+      "got": "68 постов, заголовков 68",
+      "found": "2026-12-26T21:02:24Z",
+      "fixed": "2026-12-26T21:05:37Z"
+    },
+    {
+      "id": "J-59",
+      "title": "OG-обложки файлами",
+      "status": "fixed",
+      "expected": "200, image/png, 1200×630",
+      "got": "ru/2026-12-27-mcp-token-scope 404 undefinedxundefined undefined; ru/2026-12-27-socket-proxy 404 undefinedxundefined undefined; en/2026-12-27-mcp-token-scope 404 undefinedxundefined undefined",
+      "found": "2026-12-26T21:02:24Z",
+      "fixed": "2026-12-26T21:05:37Z"
     }
   ],
-  "updated": "2026-12-25T21:04:57Z"
+  "updated": "2026-12-26T21:15:01Z"
 }
