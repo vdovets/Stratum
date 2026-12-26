@@ -443,7 +443,15 @@
       "got": "ru/2026-12-26-api-v1-slices 404 undefinedxundefined undefined; en/2026-12-26-api-v1-slices 404 undefinedxundefined undefined",
       "found": "2026-12-25T21:01:40Z",
       "fixed": "2026-12-25T21:04:57Z"
+    },
+    {
+      "id": "J-52",
+      "title": "Поиск RU/EN и подсветка",
+      "status": "open",
+      "expected": "найдено, есть mark, пустой результат с подсказкой, без скролла",
+      "got": "ru 390:0/0 1024:14/1 1440:0/0; en 390:15 1024:15 1440:15",
+      "found": "2026-12-26T00:05:23Z"
     }
   ],
-  "updated": "2026-12-25T21:04:57Z"
+  "updated": "2026-12-26T00:05:23Z"
 }
