@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-26T14:58:43.900Z",
-  "commit": "abb86c0c0717",
+  "generatedAt": "2026-12-26T15:01:28.849Z",
+  "commit": "39e9d824bdfd",
   "totals": {
-    "files": 2948,
-    "bytes": 26712403,
+    "files": 2949,
+    "bytes": 26715920,
     "byType": {
-      "docs": 1413,
+      "docs": 1414,
       "other": 38,
       "config": 324,
       "code": 605,
@@ -16,7 +16,7 @@
       "shell": 112
     },
     "typeBytes": {
-      "docs": 10149299,
+      "docs": 10152816,
       "other": 228992,
       "config": 947344,
       "code": 6891984,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "2de70a556045cc681c900b53f8bbb60aed3bcba2f3f954a1d37ed4927dd5cd93"
+    "hash": "914bc45256c2a6f5477ca02b448ef63422ef5a6c7d8017b788990d2674185a56"
   },
   "modules": [
     {
@@ -1121,8 +1121,8 @@
     {
       "path": "docs/decisions/2026-12-18-c5-agent.md",
       "type": "docs",
-      "bytes": 8489,
-      "sha256": "b20319a3f51104925182e22ecb322fde7bd906e4994c5de11e6b52a19e8a5a4f"
+      "bytes": 9314,
+      "sha256": "505551acc69ae979ae0c87b092f0980a46e4c1796ecd5b651bef58954c1300d4"
     },
     {
       "path": "docs/decisions/2026-12-18-dsh-open-debts.md",
@@ -2445,6 +2445,12 @@
       "sha256": "207bf74868584821ed1bbf47d1afb54e64a7b62881a3b5971c16a36762286748"
     },
     {
+      "path": "docs/history/2026-12-26-r28-mcp-token-scope.md",
+      "type": "docs",
+      "bytes": 2539,
+      "sha256": "5b5883df8f15a40bd851da6537b6fa562c2f1b5a414750f99a162e8f9464cdff"
+    },
+    {
       "path": "docs/history/2026-12-26-r28-ollama-digest-pin.md",
       "type": "docs",
       "bytes": 1709,
@@ -2465,8 +2471,8 @@
     {
       "path": "docs/history/2026-12-26-r28-socket-proxy.md",
       "type": "docs",
-      "bytes": 4091,
-      "sha256": "edf5456adb0b96730202ef752bae5938f1b2399c8380e6fe8e17cc14d7401865"
+      "bytes": 4244,
+      "sha256": "e36f592c3178d6724469e915ef584faf53869b7a85bb4845b8794c472b900339"
     },
     {
       "path": "docs/history/2026-12-26-spiral-notes-and-bot-1.33.7.md",
