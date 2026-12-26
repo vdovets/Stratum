@@ -10,7 +10,7 @@ On 26 December the R-28 window narrowed the agent's access to the MCP service �
 
 ## Why narrow rather than replace
 
-The stratum-mcp service exposes tools from several modules to the agent, but in practice only two from the btc module are needed — `recent_signals` and `market_snapshot`. So the rest can be switched off without losing work. An outside independent review recommended exactly this staged plan: first drop the extra rights, then harden access further.
+Within stratum-mcp the btc module has exactly two tools — `recent_signals` and `market_snapshot` — while the agent token was issued with full access `*`. Narrowing the list to these two removed an unnecessary permission without losing work. An outside recommendation suggested exactly this staged plan: first drop the extra rights, then harden access further.
 
 ## What was added
 
