@@ -92,10 +92,10 @@ test('tokens.mjs: allow сужает список без смены токена
   const env = makeEnv();
   env.run('issue', 'dsh', '--allow', '*');
   const before = env.tokens().get('dsh');
-  const out = env.run('allow', 'dsh', '--allow', 'btc.recent_signals,btc.market_snapshot');
+  const out = env.run('allow', 'dsh', '--allow', 'recent_signals,market_snapshot');
   const after = env.tokens().get('dsh');
   assert.ok(!out.includes(env.plaintext('dsh')), 'значение токена не печатается');
   assert.equal(after.hash.toString('hex'), before.hash.toString('hex'), 'токен не меняется');
-  assert.deepEqual(after.allow, ['btc.recent_signals', 'btc.market_snapshot']);
+  assert.deepEqual(after.allow, ['recent_signals', 'market_snapshot']);
   assert.throws(() => env.run('allow', 'unknown', '--allow', 'x'), /сначала issue/);
 });
