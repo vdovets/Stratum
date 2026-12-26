@@ -2,7 +2,7 @@
 topic: журнал — ночной выпуск 2026-12-27 00:00 (Docker-сокет и токен агента)
 branch: journal/2026-12-27-00
 worktree: .worktrees/journal-2026-12-27-00
-pr: нет
+pr: #1338
 date: 2026-12-27
 last-touched: 2026-12-27
 status: влито
