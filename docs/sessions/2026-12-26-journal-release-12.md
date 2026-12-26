@@ -2,7 +2,7 @@
 topic: журнал — дневной выпуск 2026-12-26 12:00 (Plane 502 и заметки на голос)
 branch: journal/2026-12-26-12
 worktree: .worktrees/journal-2026-12-26-12
-pr: нет
+pr: #1330
 date: 2026-12-26
 last-touched: 2026-12-26
 status: влито
