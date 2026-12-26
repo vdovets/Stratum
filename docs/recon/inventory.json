@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-26T01:04:58.139Z",
-  "commit": "4168b61679e2",
+  "generatedAt": "2026-12-26T01:17:42.156Z",
+  "commit": "97ec5bf514ef",
   "totals": {
-    "files": 2943,
-    "bytes": 26695603,
+    "files": 2944,
+    "bytes": 26697217,
     "byType": {
-      "docs": 1409,
+      "docs": 1410,
       "other": 38,
       "config": 324,
       "code": 605,
@@ -16,7 +16,7 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10139357,
+      "docs": 10140971,
       "other": 228992,
       "config": 947132,
       "code": 6890788,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "78b55f8605f248aab6fc11de75e8610916ff9e81abb447c66be48aa8e8b67f64"
+    "hash": "edd498995a3fb3e1a6b1bf3198e55291056faaad2cfde5e1c7364bbe4ab37f29"
   },
   "modules": [
     {
@@ -2431,6 +2431,12 @@
       "type": "docs",
       "bytes": 2096,
       "sha256": "6012a3afe971593eb111d5a5d9d38ea5177d1a000ed7321935cf712e11a36d52"
+    },
+    {
+      "path": "docs/history/2026-12-26-owner-decisions-remaining.md",
+      "type": "docs",
+      "bytes": 1399,
+      "sha256": "207bf74868584821ed1bbf47d1afb54e64a7b62881a3b5971c16a36762286748"
     },
     {
       "path": "docs/history/2026-12-26-r28-ollama-digest-pin.md",
@@ -7757,8 +7763,8 @@
     {
       "path": "docs/vpn-xray-xrdp.md",
       "type": "docs",
-      "bytes": 11536,
-      "sha256": "9bf0c5046f97862f551928970524c23d272781c4fca66868acca054e558d4753"
+      "bytes": 11751,
+      "sha256": "12d32e979144b4bbe3622b7f023eef2a105b05156a9c6108a3c8af54f3cd84f5"
     },
     {
       "path": "docs/webui-clients.md",
