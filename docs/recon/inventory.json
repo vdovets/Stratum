@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-26T00:06:09.980Z",
-  "commit": "655c85b70114",
+  "generatedAt": "2026-12-26T00:06:22.374Z",
+  "commit": "0884548a3b6c",
   "totals": {
     "files": 2939,
-    "bytes": 26687813,
+    "bytes": 26688571,
     "byType": {
       "docs": 1405,
       "other": 38,
@@ -23,7 +23,7 @@
       "tests": 2004478,
       "assets": 5820420,
       "data": 177676,
-      "shell": 486002
+      "shell": 486760
     },
     "modules": 42,
     "codeModules": 33,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "3e8103763fb22af7697e53ac73e8104c3fda36aa7fb0115336f88aaa57b2a7d5"
+    "hash": "bb4a53cf5a8ddc5ac920de0fd274f081f1db6891fdcb6f7419ecb9336a61c949"
   },
   "modules": [
     {
@@ -7949,8 +7949,8 @@
     {
       "path": "infra/backup/check-installed.sh",
       "type": "shell",
-      "bytes": 3621,
-      "sha256": "d37daa4991c8d9a1f21e08b63ae4dcf86289419ad22210aa35ddfa51e5322965"
+      "bytes": 4379,
+      "sha256": "a29bba7ae8c87b5e991e255763c00e188c0465d06a2e839b0278eec283ca4e1e"
     },
     {
       "path": "infra/backup/check-stratum-data.sh",

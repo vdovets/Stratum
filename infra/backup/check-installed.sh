@@ -50,6 +50,22 @@ $ROOT/infra/backup/stratum-backup.sh $BIN/stratum-backup.sh
 $ROOT/infra/backup/check-installed.sh $BIN/check-installed.sh
 EOF
 
+# Сетевой дрейф (L475): NPM resolve/upstreams и proxy_net — тот же ежедневный таймер.
+net_drift=0
+if ! bash "$ROOT/scripts/proxy-net-ensure.sh" --check >/tmp/network-drift-proxy.log 2>&1; then
+  echo "дрейф сети: proxy_net — $(tail -1 /tmp/network-drift-proxy.log 2>/dev/null)"
+  net_drift=1
+fi
+if ! bash "$ROOT/scripts/npm-upstream-keepalive.sh" --check >/tmp/network-drift-npm.log 2>&1; then
+  echo "дрейф сети: NPM upstream/resolve — $(tail -1 /tmp/network-drift-npm.log 2>/dev/null)"
+  net_drift=1
+fi
+if [ "$net_drift" -ne 0 ]; then
+  echo "результат: сетевой дрейф (proxy_net/NPM)"
+  kuma_push down network-drift
+  exit 1
+fi
+
 # Возраст последней успешной проверки восстановления.
 verify_age="?"
 if [ -s "$VERIFY_FILE" ]; then
@@ -78,6 +94,6 @@ if [ "$verify_age" = "?" ] || [ "$verify_age" -gt "$VERIFY_DAYS" ]; then
   exit 1
 fi
 
-echo "результат: установленное совпадает с репозиторием; проверка восстановления ${verify_age} дн. назад"
+echo "результат: установленное совпадает с репозиторием; сеть proxy_net/NPM — без дрейфа; проверка восстановления ${verify_age} дн. назад"
 kuma_push up "installed-ok · verify-${verify_age}d"
 exit 0
