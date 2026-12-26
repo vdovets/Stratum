@@ -67,7 +67,7 @@ if [ "$net_drift" -ne 0 ]; then
 fi
 
 # Аудит Docker (L568): docker.sock/privileged/host-network/root, дрейф и create-события — тот же таймер.
-if ! bash "$ROOT/infra/security/docker-audit.sh" >/tmp/docker-audit.log 2>&1; then
+if ! bash "$ROOT/infra/backup/docker-audit.sh" >/tmp/docker-audit.log 2>&1; then
   echo "дрейф Docker:"
   tail -8 /tmp/docker-audit.log 2>/dev/null
   kuma_push down docker-audit
