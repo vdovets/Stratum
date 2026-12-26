@@ -66,6 +66,14 @@ if [ "$net_drift" -ne 0 ]; then
   exit 1
 fi
 
+# Аудит Docker (L568): docker.sock/privileged/host-network/root, дрейф и create-события — тот же таймер.
+if ! bash "$ROOT/infra/backup/docker-audit.sh" >/tmp/docker-audit.log 2>&1; then
+  echo "дрейф Docker:"
+  tail -8 /tmp/docker-audit.log 2>/dev/null
+  kuma_push down docker-audit
+  exit 1
+fi
+
 # Возраст последней успешной проверки восстановления.
 verify_age="?"
 if [ -s "$VERIFY_FILE" ]; then
@@ -94,6 +102,6 @@ if [ "$verify_age" = "?" ] || [ "$verify_age" -gt "$VERIFY_DAYS" ]; then
   exit 1
 fi
 
-echo "результат: установленное совпадает с репозиторием; сеть proxy_net/NPM — без дрейфа; проверка восстановления ${verify_age} дн. назад"
+echo "результат: установленное совпадает с репозиторием; сеть proxy_net/NPM — без дрейфа; Docker-аудит — ок; проверка восстановления ${verify_age} дн. назад"
 kuma_push up "installed-ok · verify-${verify_age}d"
 exit 0

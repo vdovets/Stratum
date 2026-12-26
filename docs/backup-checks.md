@@ -48,6 +48,7 @@ restic, репозиторий `/opt/backups/restic`, таймер `stratum-back
 - Новое с 13.12: сверка «установленное == репозиторий» и напоминание о `--verify`
   (`check-installed.sh`, таймер 05:20 CET, монитор «Скрипты бэкапа» id 30); push бэкапа
   теперь с именем комплекта и размером.
+- С 26.12 в тот же `check-installed.sh` добавлены сетевой drift-аудит (`proxy_net`/NPM) и аудит Docker (`infra/backup/docker-audit.sh`): `docker.sock` только у разрешённых read-only proxy и Portainer, запрет privileged/`network=host`/монтирования корня, дрейф состава контейнеров и новые create-события; при дрейфе — `kuma_push down` и код 1.
 
 ## Границы
 

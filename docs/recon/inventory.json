@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-26T14:15:37.451Z",
-  "commit": "97ec5bf514ef",
+  "generatedAt": "2026-12-26T14:26:20.886Z",
+  "commit": "915024c06bcc",
   "totals": {
-    "files": 2946,
-    "bytes": 26700097,
+    "files": 2947,
+    "bytes": 26704591,
     "byType": {
       "docs": 1412,
       "other": 38,
@@ -13,17 +13,17 @@
       "tests": 356,
       "assets": 98,
       "data": 2,
-      "shell": 111
+      "shell": 112
     },
     "typeBytes": {
-      "docs": 10143852,
+      "docs": 10144322,
       "other": 228992,
       "config": 947132,
       "code": 6890788,
       "tests": 2004478,
       "assets": 5820420,
       "data": 177676,
-      "shell": 486759
+      "shell": 490783
     },
     "modules": 42,
     "codeModules": 33,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "4c164be8672416dd4b5da2c13a1cc29a8c0c0eee78611ce5b0811670a2283e92"
+    "hash": "efcfc0ee711ea7f9785f9890a687e901a8691a2f84aa014aa6e87b1ec710f746"
   },
   "modules": [
     {
@@ -863,8 +863,8 @@
     {
       "path": "docs/backup-checks.md",
       "type": "docs",
-      "bytes": 32567,
-      "sha256": "61b28934af7b037974e1bee600e9d68986bd0ba064ea4787f0b59560d45648eb"
+      "bytes": 33037,
+      "sha256": "6af48e287212752dd4b7ab934b2b51bc6aacc7744c41db5702db072d94836da3"
     },
     {
       "path": "docs/bitrix24-crm.md",
@@ -7991,14 +7991,20 @@
     {
       "path": "infra/backup/check-installed.sh",
       "type": "shell",
-      "bytes": 4379,
-      "sha256": "a29bba7ae8c87b5e991e255763c00e188c0465d06a2e839b0278eec283ca4e1e"
+      "bytes": 4739,
+      "sha256": "35b3830f28d6f5a34fad907d214994930609380b22e398d85225ceb32aea5944"
     },
     {
       "path": "infra/backup/check-stratum-data.sh",
       "type": "shell",
       "bytes": 8838,
       "sha256": "a6fcf2083b62c90b9162ba2c9cba60eefa27551b34d0ae2a969dfb762cae16f0"
+    },
+    {
+      "path": "infra/backup/docker-audit.sh",
+      "type": "shell",
+      "bytes": 3664,
+      "sha256": "80420c3a29601840ab99eba1b3cffc52c61c5d0c3f54a2b49d12ff2ecb66b6f4"
     },
     {
       "path": "infra/backup/plane-db-dump.service",
