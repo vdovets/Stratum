@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T22:37:51.357Z",
-  "commit": "655c85b70114",
+  "generatedAt": "2026-12-26T00:03:44.635Z",
+  "commit": "84f1b24931ff",
   "totals": {
-    "files": 2938,
-    "bytes": 26685653,
+    "files": 2939,
+    "bytes": 26687813,
     "byType": {
-      "docs": 1404,
+      "docs": 1405,
       "other": 38,
       "config": 324,
       "code": 605,
@@ -16,7 +16,7 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10130165,
+      "docs": 10132325,
       "other": 228992,
       "config": 947132,
       "code": 6890788,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "8ef79d7fe03b561b372c96ede1afa9b846719627e96271ab7ae8fe679779766d"
+    "hash": "3e8103763fb22af7697e53ac73e8104c3fda36aa7fb0115336f88aaa57b2a7d5"
   },
   "modules": [
     {
@@ -7167,6 +7167,12 @@
       "sha256": "694c9d2bc8b216ec9d97b7899532347c3d5c0642667e93051e1e6cd680263140"
     },
     {
+      "path": "docs/sessions/2026-12-24-journal-slot-00.md",
+      "type": "docs",
+      "bytes": 1844,
+      "sha256": "202165465acb64c96aa5b60894f6c420f43bb15d92ed226a62d0d26673584a80"
+    },
+    {
       "path": "docs/sessions/2026-12-24-journal-slot-reuse.md",
       "type": "docs",
       "bytes": 4518,
@@ -7205,8 +7211,8 @@
     {
       "path": "docs/sessions/2026-12-24-portal-block-helper.md",
       "type": "docs",
-      "bytes": 3572,
-      "sha256": "da47eb875b6a297e53a47586685f776a9f1ac7eaaa04be2768487d38d5552047"
+      "bytes": 3581,
+      "sha256": "ed450a38a2e917cab02ef483fa951f0dc61214ead711ad19d466986f48eaf431"
     },
     {
       "path": "docs/sessions/2026-12-24-portal-live-internal.md",
@@ -12281,8 +12287,8 @@
     {
       "path": "journal/editorial-log.md",
       "type": "docs",
-      "bytes": 98445,
-      "sha256": "bd054ad35285f0a0ae6724afa4d8b5070edee74cb26617ac1b6be5f80c436f0d"
+      "bytes": 98752,
+      "sha256": "7d9d81da57d028ec5b7dbe018e2e0860fd19b1df6b6d093bd90be03ebfcfbe6d"
     },
     {
       "path": "journal/entries/2026-11-29-stratum-start.md",
