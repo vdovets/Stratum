@@ -191,3 +191,8 @@ bash scripts/proxy-net-ensure.sh --rollback # удалит только пуст
   https://stackoverflow.com/questions/62703337
 - Второе мнение Perplexity (sanitized, `verified:false`):
   `inbox/second-opinion-2026-12-18-dns.md`; краткие выводы включены выше.
+
+## Статус 26.12.2026: L475 закрыт по решению владельца
+
+- Владелец 26.12 решил: закрыть L475; остаток — принятый риск/отдельный бэклог по §4 (`жёсткий gateway IP/ufw/DOCKER-USER` не мигрировать; `Node/Go retries` — Caddy/Go покрыт `lb_try`, Node-клиенты — штатный keepalive; синтетический мониторинг 502 — Kuma 24 публичных монитора, включая Plane CE/Portal/NPM).
+- Сделано: NPM `--check` 23/23 `dynamic=0` (2 динамических `proxy_host` исправлены 26.12, бэкап `inbox/backups/20261226T000852Z-npm-upstream`); `resolver_timeout 2s`; Caddy `lb_try_duration 5s`/`lb_try_interval 250ms` в `infra/plane/Caddyfile` (PR #1322); ежедневный сетевой drift-аудит в `backup-drift` (`proxy-net-ensure.sh --check` + `npm-upstream-keepalive.sh --check`, PR #1324); Kuma 24 монитора; `proxy_net` закреплена/проверяется ежедневно; повтор pwm3 e2e — строка 449 закрыта.
