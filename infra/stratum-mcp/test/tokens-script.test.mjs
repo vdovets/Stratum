@@ -87,3 +87,15 @@ test('tokens.mjs: rotate для неизвестного клиента — ош
   // Имя клиента проверяется по тому же шаблону, что в auth.js.
   assert.throws(() => env.run('rotate', 'Нет-Такого'), /имя клиента/);
 });
+
+test('tokens.mjs: allow сужает список без смены токена и окна', () => {
+  const env = makeEnv();
+  env.run('issue', 'dsh', '--allow', '*');
+  const before = env.tokens().get('dsh');
+  const out = env.run('allow', 'dsh', '--allow', 'btc.recent_signals,btc.market_snapshot');
+  const after = env.tokens().get('dsh');
+  assert.ok(!out.includes(env.plaintext('dsh')), 'значение токена не печатается');
+  assert.equal(after.hash.toString('hex'), before.hash.toString('hex'), 'токен не меняется');
+  assert.deepEqual(after.allow, ['btc.recent_signals', 'btc.market_snapshot']);
+  assert.throws(() => env.run('allow', 'unknown', '--allow', 'x'), /сначала issue/);
+});

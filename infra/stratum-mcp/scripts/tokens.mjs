@@ -132,6 +132,27 @@ if (command === 'revoke') {
   console.log(`клиент "${client}" отозван, осталось: ${Object.keys(clients).join(', ') || '—'}`);
   process.exit(0);
 }
+if (command === 'allow') {
+  if (!client || !NAME_RE.test(client)) {
+    console.error('укажите имя клиента: allow <perplexity|dsh> --allow <список>');
+    process.exit(2);
+  }
+  if (!allow) {
+    console.error('укажите --allow (список инструментов/модулей)');
+    process.exit(2);
+  }
+  const clients = load();
+  const record = clients[client];
+  if (!record) {
+    console.error(`клиента "${client}" нет: сначала issue`);
+    process.exit(1);
+  }
+  const current = typeof record === 'string' ? { hash: record, allow: ['*'] } : record;
+  clients[client] = { ...current, allow };
+  save(clients);
+  console.log(`клиент "${client}": allow ${allow.join(',')} (токен/окно не менялись)`);
+  process.exit(0);
+}
 
 if (command === 'issue') {
   if (!client || !NAME_RE.test(client)) {
@@ -153,5 +174,5 @@ if (command === 'issue') {
   process.exit(0);
 }
 
-console.error('команды: issue <client> --allow <список> | rotate <client> | confirm <client> | revoke <client> | list');
+console.error('команды: issue <client> --allow <список> | allow <client> --allow <список> | rotate <client> | confirm <client> | revoke <client> | list');
 process.exit(2);

@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-26T14:28:56.187Z",
-  "commit": "cf93e78d4d2b",
+  "generatedAt": "2026-12-26T14:31:51.776Z",
+  "commit": "abb86c0c0717",
   "totals": {
     "files": 2948,
-    "bytes": 26708682,
+    "bytes": 26710266,
     "byType": {
       "docs": 1413,
       "other": 38,
@@ -19,8 +19,8 @@
       "docs": 10148413,
       "other": 228992,
       "config": 947132,
-      "code": 6890788,
-      "tests": 2004478,
+      "code": 6891631,
+      "tests": 2005219,
       "assets": 5820420,
       "data": 177676,
       "shell": 490783
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "3b47fe38eb9a2748a7791ccff4a4b22704f72dbbcf5b5e074ddd103d4cf7232f"
+    "hash": "110961d4b047c4b1b3ac9c8ed35518bc271e6d5e0cff6901d9f66a638e826c3c"
   },
   "modules": [
     {
@@ -380,8 +380,8 @@
       "description": "Read-only MCP-сервер Stratum: журнал сигналов и снимок рынка BTC",
       "status": "❓ установка не подтверждена; код `infra/stratum-mcp`",
       "files": 36,
-      "bytes": 130087,
-      "hash": "e40e64259190378f32912c997e7a3ae0272aa7fb686612a0c263bb94f5580040",
+      "bytes": 131671,
+      "hash": "21c03b7a506384a7ab5c8d8011fd179921827f3e56b42cccff2e78111dad045e",
       "source": "package"
     },
     {
@@ -11981,8 +11981,8 @@
     {
       "path": "infra/stratum-mcp/scripts/tokens.mjs",
       "type": "code",
-      "bytes": 6777,
-      "sha256": "789367955777c9bbd1a41a87db9e290811fdf20b9be8a6a3ed6fa47aa9f89dec"
+      "bytes": 7620,
+      "sha256": "8f340cee8d260379df8c1822ef060e85872533a36b231aecf6f99bd5a118b97b"
     },
     {
       "path": "infra/stratum-mcp/server.js",
@@ -12113,8 +12113,8 @@
     {
       "path": "infra/stratum-mcp/test/tokens-script.test.mjs",
       "type": "tests",
-      "bytes": 4201,
-      "sha256": "f78a6cf6829f31bc332023b9fa51c1726c59b7bedaaceb00622095cad2c19480"
+      "bytes": 4942,
+      "sha256": "932d5ed9794a7a7178cd1a042b8a1ed69a47936bd1cc83d4b2080c6cc987aeb4"
     },
     {
       "path": "infra/stratum-mcp/test/tokens-store.test.mjs",
