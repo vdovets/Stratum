@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-26T14:23:30.177Z",
+  "generatedAt": "2026-12-26T14:24:20.189Z",
   "commit": "915024c06bcc",
   "totals": {
     "files": 2947,
-    "bytes": 26704123,
+    "bytes": 26704595,
     "byType": {
       "docs": 1412,
       "other": 38,
@@ -16,7 +16,7 @@
       "shell": 112
     },
     "typeBytes": {
-      "docs": 10143852,
+      "docs": 10144324,
       "other": 228992,
       "config": 947132,
       "code": 6890788,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "efc47853bcc82e7ec53f79f870dd1ad47c7c02029f618ea750bbeed030a3827d"
+    "hash": "43f5df7fd4bc743199cf39301eabd4cba1b8094aa551362afaec68c7ae261778"
   },
   "modules": [
     {
@@ -863,8 +863,8 @@
     {
       "path": "docs/backup-checks.md",
       "type": "docs",
-      "bytes": 32567,
-      "sha256": "61b28934af7b037974e1bee600e9d68986bd0ba064ea4787f0b59560d45648eb"
+      "bytes": 33039,
+      "sha256": "d9cd0bdce11d084f4acb57b91a7b43adb0b7f41cca5e54a2896f1015ec5ef97f"
     },
     {
       "path": "docs/bitrix24-crm.md",
