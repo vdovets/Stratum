@@ -1,0 +1,7 @@
+# Гейт «Простыми словами»: нижний порог в каждой видимой реплике — 2026-12-26
+
+- По решению владельца (полная свобода для того, что подтверждают стражи/киты/второе мнение) закрыт класс повторов `process` из-за пропусков строк «Простыми словами»/«Без ИИ»: S-2026-12-0128 (78 шагов, 1 строка, 2 видимые реплики без пары) и цепочка S-2026-12-0007…0119.
+- Причина: `replyGate` (`scripts/lib/blocks-threshold.mjs`) и `checkBlocks` (`scripts/session-close.mjs`) при `unchecked=[]` считали гейт зелёным и не проверяли нижнюю границу `ceil(шагов/40)`.
+- Исправлено: `replyGate` теперь требует `unchecked.length === 0 && blocksShort(...).ok`; `checkBlocks` в ветке с `unchecked` тоже отказывает при `blocks < expectedBlocks(steps, ratioSteps)`; тесты обновлены (`session-blocks-check.test.mjs`, `session-close.test.mjs`, `blocks-threshold.test.mjs`).
+- Проверки: `node --test scripts/session-blocks-check.test.mjs scripts/session-close.test.mjs scripts/lib/blocks-threshold.test.mjs` — 18 pass; `session-blocks-check.mjs` на текущей сессии — 951 шаг, 47 строк (порог 24) — ok. Второе мнение (Perplexity, `verified:false`, conversation `b04ebf60-895b-4675-af2c-dcb74b2546e5`): гейт в pr-ready/gh-pr — правильный backstop, fail-closed и с обоснованным обходом; файл — `inbox/second-opinion-2026-12-26-process-gate.md`.
+- Ledger: строка 265 (гейт process) закрыта с evidence; карточка сессии 35/43, открытых 8. Остаток: строки 256, 257, 322, 445, 446, 447, 567, 663 (владелец/устройства/доступ/DMARC).
