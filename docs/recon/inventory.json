@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-25T22:19:12.497Z",
+  "generatedAt": "2026-12-26T00:00:53.110Z",
   "commit": "6e168e5e9427",
   "totals": {
-    "files": 2935,
-    "bytes": 26678002,
+    "files": 2939,
+    "bytes": 26687804,
     "byType": {
-      "docs": 1402,
-      "other": 37,
+      "docs": 1405,
+      "other": 38,
       "config": 324,
       "code": 605,
       "tests": 356,
@@ -16,9 +16,9 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10124837,
-      "other": 227610,
-      "config": 946191,
+      "docs": 10132316,
+      "other": 228992,
+      "config": 947132,
       "code": 6890788,
       "tests": 2004478,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "34de68e1c09da2045f191a139f3328d6da4d2dd1f762a540e2b9dbcf5538cc35"
+    "hash": "2eb22faa6300167e2eaa40f08b20d881f8cd2d84f6094b2c1436370cdd53f10a"
   },
   "modules": [
     {
@@ -1115,8 +1115,8 @@
     {
       "path": "docs/decisions/2026-12-18-c4-updates.md",
       "type": "docs",
-      "bytes": 7784,
-      "sha256": "b0d2ef93b008a569548095227c233173c494f1d4ee77d37964faa8811f8b02fb"
+      "bytes": 8360,
+      "sha256": "b75856790dfb2008e293180af0b18dd11c96b2cfb8cbdec58ccdb58ab16166ec"
     },
     {
       "path": "docs/decisions/2026-12-18-c5-agent.md",
@@ -2409,6 +2409,24 @@
       "sha256": "5a471e5816b1f9b90f11b42f2087ea6c1bbc536181c67f7f3b88aa46861c9177"
     },
     {
+      "path": "docs/history/2026-12-26-l475-caddy-retries.md",
+      "type": "docs",
+      "bytes": 2162,
+      "sha256": "c5c87755a3991bdb2e36c73458368bea3abeef8d3fa78dc1fbfae50e8d659593"
+    },
+    {
+      "path": "docs/history/2026-12-26-r28-ollama-digest-pin.md",
+      "type": "docs",
+      "bytes": 1709,
+      "sha256": "a7a937ff2254ce710caff1ac1baab72ecd79660687d1dbef1bd78d6fee0b5975"
+    },
+    {
+      "path": "docs/history/2026-12-26-r28-plane-digest-pin.md",
+      "type": "docs",
+      "bytes": 1697,
+      "sha256": "f76dc18b71c850090b40398e38a2a433fd6fc9d5444ab6e01676d4ef12ae75f1"
+    },
+    {
       "path": "docs/history/2026-12-26-spiral-notes-and-bot-1.33.7.md",
       "type": "docs",
       "bytes": 2329,
@@ -2891,8 +2909,8 @@
     {
       "path": "docs/incidents.md",
       "type": "docs",
-      "bytes": 78598,
-      "sha256": "d72d798657caec5b76c1ebb57b9c895751a6326d8eafad18d8e3aa73242903c6"
+      "bytes": 79933,
+      "sha256": "29d894a4f5118fbdf8e1488349ed78ef6124aaa2a9748ae50f4578ed4ac25574"
     },
     {
       "path": "docs/ingress.md",
@@ -10407,10 +10425,16 @@
       "sha256": "fe324664464b845b02cd8d18b0f22fa1939d443f0f7a02a6288cd95ac8f8ff2d"
     },
     {
+      "path": "infra/plane/Caddyfile",
+      "type": "other",
+      "bytes": 1382,
+      "sha256": "38d94012bf910f86c225a2fce8dbd1534167b11b1b1f4e755977199bbe01eec7"
+    },
+    {
       "path": "infra/plane/docker-compose.yml",
       "type": "config",
-      "bytes": 6499,
-      "sha256": "f7ea2265ec58ab1ce54aacf96c57e827b5e640bfdd0e0c2f45436873106e3710"
+      "bytes": 7440,
+      "sha256": "80962b6598ccd0e73d9642de4f7e9194b243b0116f4dc4802c43813ea1e0d6fc"
     },
     {
       "path": "infra/plane/engine/install.sh",

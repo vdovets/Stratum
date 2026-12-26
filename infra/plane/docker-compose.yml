@@ -31,7 +31,7 @@ x-proxy-env: &proxy-env
   APP_DOMAIN: ${APP_DOMAIN:-localhost}
   FILE_SIZE_LIMIT: ${FILE_SIZE_LIMIT:-5242880}
   CERT_EMAIL: ${CERT_EMAIL}
-  CERT_ACME_CA: ${CERT_ACME_CA}
+  CERT_ACME_CA: ${CERT_ACME_CA:-https://acme-v02.api.letsencrypt.org/directory}
   CERT_ACME_DNS: ${CERT_ACME_DNS}
   LISTEN_HTTP_PORT: ${LISTEN_HTTP_PORT:-80}
   LISTEN_HTTPS_PORT: ${LISTEN_HTTPS_PORT:-443}
@@ -69,16 +69,17 @@ x-app-env: &app-env
   WEBHOOK_ALLOWED_HOSTS: ${WEBHOOK_ALLOWED_HOSTS:-}
 
 services:
+  # R-28 C4: образы закреплены по digest (26.12.2026); обновление — отдельным окном с записью digest и отката.
   web:
     restart: unless-stopped
-    image: makeplane/plane-frontend:${APP_RELEASE:-stable}
+    image: makeplane/plane-frontend@sha256:dc47b71df2f6099b71e0493cac94e2e5bf3a9ceef9abbe808fc55cb40d078eae
     depends_on:
       - api
       - worker
 
   space:
     restart: unless-stopped
-    image: makeplane/plane-space:${APP_RELEASE:-stable}
+    image: makeplane/plane-space@sha256:981bb738cdd5771d7d0e93f1835064ab6439237b4a1f1f3cd56a80f066265ab3
     depends_on:
       - api
       - worker
@@ -86,7 +87,7 @@ services:
 
   admin:
     restart: unless-stopped
-    image: makeplane/plane-admin:${APP_RELEASE:-stable}
+    image: makeplane/plane-admin@sha256:ffa3e414cdc1465f20fd445479d583015ce309e1f9fa2a293c86bb9144a6e004
     depends_on:
       - api
       - web
@@ -94,7 +95,7 @@ services:
   live:
     restart: unless-stopped
     stop_grace_period: 30s
-    image: makeplane/plane-live:${APP_RELEASE:-stable}
+    image: makeplane/plane-live@sha256:a48ff2cf146d5f3e247ee9260b81fe22c7afee18e286f7b0f0d5e584966a06aa
     environment:
       <<: [*live-env, *redis-env]
     depends_on:
@@ -103,7 +104,7 @@ services:
 
   api:
     restart: unless-stopped
-    image: makeplane/plane-backend:${APP_RELEASE:-stable}
+    image: makeplane/plane-backend@sha256:d7b76302e6e3f9b79cde7fc55deb2731cab7f9d1bb699df85ac5710ab2c75ae0
     command: ./bin/docker-entrypoint-api.sh
     volumes:
       - logs_api:/code/plane/logs
@@ -116,7 +117,7 @@ services:
 
   worker:
     restart: unless-stopped
-    image: makeplane/plane-backend:${APP_RELEASE:-stable}
+    image: makeplane/plane-backend@sha256:d7b76302e6e3f9b79cde7fc55deb2731cab7f9d1bb699df85ac5710ab2c75ae0
     command: ./bin/docker-entrypoint-worker.sh
     volumes:
       - logs_worker:/code/plane/logs
@@ -130,7 +131,7 @@ services:
 
   beat-worker:
     restart: unless-stopped
-    image: makeplane/plane-backend:${APP_RELEASE:-stable}
+    image: makeplane/plane-backend@sha256:d7b76302e6e3f9b79cde7fc55deb2731cab7f9d1bb699df85ac5710ab2c75ae0
     command: ./bin/docker-entrypoint-beat.sh
     volumes:
       - logs_beat-worker:/code/plane/logs
@@ -144,7 +145,7 @@ services:
 
   migrator:
     restart: unless-stopped
-    image: makeplane/plane-backend:${APP_RELEASE:-stable}
+    image: makeplane/plane-backend@sha256:d7b76302e6e3f9b79cde7fc55deb2731cab7f9d1bb699df85ac5710ab2c75ae0
     command: ./bin/docker-entrypoint-migrator.sh
     volumes:
       - logs_migrator:/code/plane/logs
@@ -157,7 +158,7 @@ services:
   # Comment this if you already have a database running
   plane-db:
     restart: unless-stopped
-    image: postgres:15.7-alpine
+    image: postgres@sha256:468d34fefd6338031787c7b8e94078975b3aaf4d66c7ead25c39cd3ba46a15c6
     command: postgres -c 'max_connections=1000'
     environment:
       <<: *db-env
@@ -166,13 +167,13 @@ services:
 
   plane-redis:
     restart: unless-stopped
-    image: valkey/valkey:7.2.11-alpine
+    image: valkey/valkey@sha256:10328d00120dc14fbc87b2ed61b7677ddbb0d011e705361b4788329a0ec69a93
     volumes:
       - redisdata:/data
 
   plane-mq:
     restart: unless-stopped
-    image: rabbitmq:3.13.6-management-alpine
+    image: rabbitmq@sha256:611107e29cce05c2acd968325d5dcbde7e2fee404970f1ead75fdb22be2821b3
     environment:
       <<: *mq-env
     volumes:
@@ -181,7 +182,7 @@ services:
   # Comment this if you using any external s3 compatible storage
   plane-minio:
     restart: unless-stopped
-    image: docker.io/pgsty/silo:RELEASE.2026-09-16T00-00-00Z
+    image: docker.io/pgsty/silo@sha256:635197cb9f36d01bee221d34d1c7d7960f6a95c48b0b6c01d99cd13bdae51a46
     command: server /export --console-address ":9090"
     environment:
       <<: *minio-env
@@ -194,12 +195,13 @@ services:
     networks:
       - default
       - proxy_net
-    image: makeplane/plane-proxy:${APP_RELEASE:-stable}
+    image: makeplane/plane-proxy@sha256:277b5a0a99c3050c69d48c75cb197dc37159210701cdae7e771e5f7d80574789
     environment:
       <<: *proxy-env
     volumes:
       - proxy_config:/config
       - proxy_data:/data
+      - /srv/stratum/volume/infra/plane/Caddyfile:/etc/caddy/Caddyfile:ro
     depends_on:
       - web
       - api
