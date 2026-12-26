@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-26T00:06:22.374Z",
-  "commit": "0884548a3b6c",
+  "generatedAt": "2026-12-26T00:09:24.745Z",
+  "commit": "1db8a1c30f55",
   "totals": {
-    "files": 2939,
-    "bytes": 26688571,
+    "files": 2940,
+    "bytes": 26690667,
     "byType": {
-      "docs": 1405,
+      "docs": 1406,
       "other": 38,
       "config": 324,
       "code": 605,
@@ -16,7 +16,7 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10132325,
+      "docs": 10134421,
       "other": 228992,
       "config": 947132,
       "code": 6890788,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "bb4a53cf5a8ddc5ac920de0fd274f081f1db6891fdcb6f7419ecb9336a61c949"
+    "hash": "668e9e8a65edf5bd5e220ca0817a093e0624e6cce8738a768f26e4bcb239fa38"
   },
   "modules": [
     {
@@ -2413,6 +2413,12 @@
       "type": "docs",
       "bytes": 2162,
       "sha256": "c5c87755a3991bdb2e36c73458368bea3abeef8d3fa78dc1fbfae50e8d659593"
+    },
+    {
+      "path": "docs/history/2026-12-26-l475-network-drift.md",
+      "type": "docs",
+      "bytes": 2096,
+      "sha256": "6012a3afe971593eb111d5a5d9d38ea5177d1a000ed7321935cf712e11a36d52"
     },
     {
       "path": "docs/history/2026-12-26-r28-ollama-digest-pin.md",
