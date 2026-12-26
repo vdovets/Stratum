@@ -2,6 +2,7 @@
 // Токены stratum-mcp: токены выдаются по клиентам, в tokens.json лежат только
 // sha256-хеши. Плейнтекст пишется в отдельный файл 600 и печатается только путь.
 //
+//   node scripts/tokens.mjs allow <client> --allow <список>  — сузить allow без смены токена/окна
 //   node scripts/tokens.mjs issue <client> --allow <список>  — новый токен (старый сразу мёртв)
 //   node scripts/tokens.mjs rotate <client>  — новый токен, старый остаётся рабочим до confirm
 //   node scripts/tokens.mjs confirm <client> — закрыть окно: предыдущий токен отозван
@@ -13,6 +14,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { ALLOW_RE } from '../src/auth.js';
 
 const dir = path.resolve(process.env.TOKENS_DIR || './secrets');
 const file = path.resolve(process.env.TOKENS_FILE || path.join(dir, 'tokens.json'));
@@ -132,14 +134,35 @@ if (command === 'revoke') {
   console.log(`клиент "${client}" отозван, осталось: ${Object.keys(clients).join(', ') || '—'}`);
   process.exit(0);
 }
+if (command === 'allow') {
+  if (!client || !NAME_RE.test(client)) {
+    console.error('укажите имя клиента: allow <perplexity|dsh> --allow <список>');
+    process.exit(2);
+  }
+  if (!allow || !allow.length || allow.some((entry) => !ALLOW_RE.test(entry))) {
+    console.error('укажите корректный --allow (список инструментов/модулей)');
+    process.exit(2);
+  }
+  const clients = load();
+  const record = clients[client];
+  if (!record) {
+    console.error(`клиента "${client}" нет: сначала issue`);
+    process.exit(1);
+  }
+  const current = typeof record === 'string' ? { hash: record, allow: ['*'] } : record;
+  clients[client] = { ...current, allow };
+  save(clients);
+  console.log(`клиент "${client}": allow ${allow.join(',')} (токен/окно не менялись)`);
+  process.exit(0);
+}
 
 if (command === 'issue') {
   if (!client || !NAME_RE.test(client)) {
     console.error('укажите имя клиента: issue <perplexity|dsh>');
     process.exit(2);
   }
-  if (!allow) {
-    console.error('укажите --allow (список инструментов/модулей; полный доступ — --allow "*"');
+  if (!allow || !allow.length || allow.some((entry) => !ALLOW_RE.test(entry))) {
+    console.error('укажите корректный --allow (список инструментов/модулей; полный доступ — --allow "*"');
     process.exit(2);
   }
   const token = newToken();
@@ -153,5 +176,5 @@ if (command === 'issue') {
   process.exit(0);
 }
 
-console.error('команды: issue <client> --allow <список> | rotate <client> | confirm <client> | revoke <client> | list');
+console.error('команды: issue <client> --allow <список> | allow <client> --allow <список> | rotate <client> | confirm <client> | revoke <client> | list');
 process.exit(2);

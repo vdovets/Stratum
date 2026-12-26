@@ -54,7 +54,7 @@ Perplexity и сценариях — [docs/stratum-mcp.md](../../docs/stratum-mc
 - Включение — env `MODULES=btc`; неизвестный или пустой список роняет старт, а не тихо
   отдаёт пустой набор.
 - В записи токена — `allow`: `"*"`, имя инструмента, id модуля или `btc.*`.
-  Perplexity можно ограничить одним `recent_signals`, DSH — `*`. Запрещённый вызов
+  Perplexity можно ограничить одним `recent_signals`, DSH — `recent_signals` и `market_snapshot`. Запрещённый вызов
   выглядит для клиента как «неизвестный инструмент», в аудите — `not_allowed`.
 - Новый модуль — отдельным решением, не «заодно».
 
@@ -69,6 +69,7 @@ Perplexity и сценариях — [docs/stratum-mcp.md](../../docs/stratum-mc
 ```bash
 node infra/stratum-mcp/scripts/tokens.mjs issue perplexity --allow recent_signals
 node infra/stratum-mcp/scripts/tokens.mjs issue dsh --allow "*"
+node infra/stratum-mcp/scripts/tokens.mjs allow dsh --allow recent_signals,market_snapshot # сузить allow без смены токена
 node infra/stratum-mcp/scripts/tokens.mjs rotate dsh      # окно: новый токен + prev
 node infra/stratum-mcp/scripts/tokens.mjs confirm dsh     # окно закрыто, старый отозван
 node infra/stratum-mcp/scripts/tokens.mjs revoke perplexity
