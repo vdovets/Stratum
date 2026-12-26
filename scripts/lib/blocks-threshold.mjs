@@ -39,12 +39,15 @@ export function replyGate(report) {
   if (!Array.isArray(report.unchecked)) return blocksShort(report.steps, report.blocks)
   const visible = Number(report.visibleReplies) || 0
   const unchecked = report.unchecked
+  const short = blocksShort(report.steps, report.blocks)
   return {
-    ok: unchecked.length === 0,
-    need: visible,
+    ok: unchecked.length === 0 && short.ok,
+    need: Math.max(visible, short.need),
     visible,
     unchecked,
     steps: Number(report.steps) || 0,
     blocks: Number(report.blocks) || 0,
+    needBlocks: short.need,
+    blocksOk: short.ok,
   }
 }

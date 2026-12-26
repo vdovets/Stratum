@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { expectedBlocks, blocksShort, RATIO_STEPS } from './blocks-threshold.mjs'
+import { expectedBlocks, blocksShort, replyGate, RATIO_STEPS } from './blocks-threshold.mjs'
 
 test('порог «Простыми словами»: одна формула, ceil, минимум одна строка', () => {
   assert.equal(expectedBlocks(0), 1)
@@ -20,4 +20,10 @@ test('blocksShort — строгая проверка нижней границ�
   assert.equal(blocksShort(74, 1).ok, false, '74 шага, одна строка — ниже машинной нормы')
   assert.equal(blocksShort(74, 2).ok, true, 'две строки — минимум')
   assert.equal(blocksShort(74, 3).ok, true, 'три строки проходят порог')
-})
+});
+
+test('replyGate: даже без пропусков проверяет нижнюю границу ceil(шагов/40)', () => {
+  assert.equal(replyGate({ steps: 74, blocks: 1, visibleReplies: 1, unchecked: [] }).ok, false)
+  assert.equal(replyGate({ steps: 12, blocks: 1, visibleReplies: 1, unchecked: [] }).ok, true)
+  assert.equal(replyGate({ steps: 12, blocks: 2, visibleReplies: 1, unchecked: [{ turn: 1, missing: ['Без ИИ'] }] }).ok, false)
+});

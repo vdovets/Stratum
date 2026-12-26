@@ -86,6 +86,9 @@ test('session-close: гейт R-27 проверяет каждую видиму�
   const ok = checkBlocks({ ...report, unchecked: [] })
   assert.equal(ok.ok, true)
   assert.deepEqual(ok.warnings, [])
+  const short = checkBlocks({ steps: 74, replies: 3, blocks: 1, visibleReplies: 1, unchecked: [] })
+  assert.equal(short.ok, false, 'даже без пропусков нижний порог ceil(шагов/40) обязателен')
+  assert.match(short.failed, /нижней границы 2/)
 })
 
 test('pickCard: сессия находится и по session:, и по истории branches:', async () => {

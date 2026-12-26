@@ -18,11 +18,11 @@ test('нет журнала или ноль строк — отказ', () => {
   assert.match(zero.out, /ожидалось не меньше 3/)
 })
 
-test('короткая сессия проходит, длинная с недобором — предупреждение', () => {
+test('короткая сессия проходит, длинная с недобором — отказ', () => {
   const short = checkSessionBlocks({ session: 'session-x', report: { steps: 12, replies: 3, blocks: 1 } })
   assert.equal(short.ok, true)
   assert.doesNotMatch(short.out, /внимание:/)
-  const long = checkSessionBlocks({ session: 'session-x', report: { steps: 272, replies: 12, blocks: 3 } })
-  assert.equal(long.ok, true)
-  assert.match(long.out, /внимание:.*ожидалось не меньше 7/)
+  const long = checkSessionBlocks({ session: 'session-x', report: { steps: 272, replies: 12, blocks: 3, visibleReplies: 12, unchecked: [] } })
+  assert.equal(long.ok, false)
+  assert.match(long.out, /ожидалось не меньше 7/)
 })

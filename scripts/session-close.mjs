@@ -183,6 +183,7 @@ export function checkBlocks(report, { minBlocks = 1, ratioSteps = 40 } = {}) {
   const steps = Number(report.steps) || 0
   const blocks = Number(report.blocks) || 0
   const warnings = []
+  const expected = expectedBlocks(steps, ratioSteps)
   if (Array.isArray(report.unchecked)) {
     if (report.unchecked.length) {
       const shown = report.unchecked.slice(0, 5).map((r) => `ход ${r.turn}: нет ${r.missing.map((m) => `«${m}»`).join(' и ')}`).join('; ')
@@ -192,10 +193,13 @@ export function checkBlocks(report, { minBlocks = 1, ratioSteps = 40 } = {}) {
     if (report.visibleReplies === 0 && blocks < minBlocks) {
       return { ok: false, failed: `в сессии нет ни одной видимой реплики-итога с «Простыми словами» и «Без ИИ» (шагов ${steps})`, warnings }
     }
+    if (blocks < expected) {
+      warnings.push(`шагов ${steps}, строк «Простыми словами» ${blocks} — ожидалось не меньше ${expected} по норме ceil(шагов/40)`)
+      return { ok: false, failed: `шагов ${steps}, строк «Простыми словами» ${blocks} — меньше нижней границы ${expected} по норме ceil(шагов/40)`, warnings }
+    }
     return { ok: true, warnings }
   }
   // Старый формат отчёта без unchecked — прежний порог ceil(шагов/40).
-  const expected = expectedBlocks(steps, ratioSteps)
   if (blocks < expected) {
     warnings.push(`шагов ${steps}, строк «Простыми словами» ${blocks} — ожидалось не меньше ${expected} по норме ceil(шагов/40)`)
   }
