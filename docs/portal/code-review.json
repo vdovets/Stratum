@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26T14:35:32.749Z",
+  "updated": "2026-12-26T14:58:41.611Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -478,17 +478,18 @@
       "path": "infra/stratum-mcp",
       "test": "node --test infra/stratum-mcp/test/*.test.mjs",
       "tests": "pass",
-      "testsAt": "2026-12-26T14:35:32.744Z",
+      "testsAt": "2026-12-26T14:58:41.505Z",
       "testsSummary": "pass 76, fail 0",
-      "review": "pending",
-      "reviewNote": "",
+      "review": "pass",
+      "reviewNote": "review-token-allow: P1 validation of allow fixed with ALLOW_RE; P2 tests prev/negative cases and README/stratum-mcp-tokens docs updated; P3 header and portal dedup fixed",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
-      "testsStreak": 15,
-      "reviewStreak": 0,
-      "polygonStreak": 0
+      "testsStreak": 16,
+      "reviewStreak": 1,
+      "polygonStreak": 0,
+      "reviewAt": "2026-12-26T14:58:41.611Z"
     },
     {
       "id": "spiral-finance",

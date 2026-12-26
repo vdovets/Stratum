@@ -91,11 +91,19 @@ test('tokens.mjs: rotate для неизвестного клиента — ош
 test('tokens.mjs: allow сужает список без смены токена и окна', () => {
   const env = makeEnv();
   env.run('issue', 'dsh', '--allow', '*');
+  env.run('rotate', 'dsh');
   const before = env.tokens().get('dsh');
+  const plainBefore = env.plaintext('dsh');
   const out = env.run('allow', 'dsh', '--allow', 'recent_signals,market_snapshot');
   const after = env.tokens().get('dsh');
-  assert.ok(!out.includes(env.plaintext('dsh')), 'значение токена не печатается');
+  assert.ok(!out.includes(plainBefore), 'значение токена не печатается');
   assert.equal(after.hash.toString('hex'), before.hash.toString('hex'), 'токен не меняется');
+  assert.equal(after.prev.toString('hex'), before.prev.toString('hex'), 'окно ротации сохраняется');
+  assert.equal(env.plaintext('dsh'), plainBefore, 'плейнтекст не переписывается');
   assert.deepEqual(after.allow, ['recent_signals', 'market_snapshot']);
+  assert.throws(() => env.run('allow', 'dsh', '--allow', ''), /корректный --allow/);
+  assert.throws(() => env.run('allow', 'dsh', '--allow', 'recent signals'), /корректный --allow/);
+  assert.throws(() => env.run('allow', 'dsh', '--allow', ','), /корректный --allow/);
+  assert.throws(() => env.run('issue', 'x', '--allow', 'recent signals'), /корректный --allow/);
   assert.throws(() => env.run('allow', 'unknown', '--allow', 'x'), /сначала issue/);
 });

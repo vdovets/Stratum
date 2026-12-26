@@ -39,6 +39,7 @@
 # на сервере пути задаются переменными TOKENS_DIR/TOKENS_FILE
 node infra/stratum-mcp/scripts/tokens.mjs list                     # клиенты и открытые окна
 node infra/stratum-mcp/scripts/tokens.mjs issue dsh --allow '*'    # новый клиент/замена (старый сразу мёртв)
+node infra/stratum-mcp/scripts/tokens.mjs allow dsh --allow recent_signals,market_snapshot  # сузить allow без смены токена/окна
 node infra/stratum-mcp/scripts/tokens.mjs rotate dsh              # новый токен + prev (окно)
 node infra/stratum-mcp/scripts/tokens.mjs confirm dsh             # закрыть окно: prev отозван
 node infra/stratum-mcp/scripts/tokens.mjs revoke dsh              # отозвать клиента целиком

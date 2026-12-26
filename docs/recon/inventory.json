@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-26T14:32:58.587Z",
+  "generatedAt": "2026-12-26T14:58:43.900Z",
   "commit": "abb86c0c0717",
   "totals": {
     "files": 2948,
-    "bytes": 26710503,
+    "bytes": 26712403,
     "byType": {
       "docs": 1413,
       "other": 38,
@@ -16,11 +16,11 @@
       "shell": 112
     },
     "typeBytes": {
-      "docs": 10148666,
+      "docs": 10149299,
       "other": 228992,
-      "config": 947132,
-      "code": 6891631,
-      "tests": 2005203,
+      "config": 947344,
+      "code": 6891984,
+      "tests": 2005905,
       "assets": 5820420,
       "data": 177676,
       "shell": 490783
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "08f453a928ce20bf7c2460b00eb55ebe2cb1372c29282acabbcd6ee809788241"
+    "hash": "2de70a556045cc681c900b53f8bbb60aed3bcba2f3f954a1d37ed4927dd5cd93"
   },
   "modules": [
     {
@@ -380,8 +380,8 @@
       "description": "Read-only MCP-сервер Stratum: журнал сигналов и снимок рынка BTC",
       "status": "❓ установка не подтверждена; код `infra/stratum-mcp`",
       "files": 36,
-      "bytes": 131655,
-      "hash": "225dc2c77ba863e34908fa59f963530e94f9fb6891400b8c3c62a7d5d2c5566a",
+      "bytes": 132887,
+      "hash": "223ea9e38691461e90a7d8126c5ca2d2e781640aa63867f1eeb0c76184cab539",
       "source": "package"
     },
     {
@@ -3005,8 +3005,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 196871,
-      "sha256": "ca7b25dd46feec64e084bfb87180e0e2c73af3f2357240ca733f22a4fc6514ac"
+      "bytes": 196872,
+      "sha256": "521560b8cfb440b2569bd59bcb412753cb69ce60c586a89dff148257b830cfb1"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -3389,8 +3389,8 @@
     {
       "path": "docs/portal/code-review.json",
       "type": "config",
-      "bytes": 19468,
-      "sha256": "f501c70176edc7b7b1dcf1ff9984ff94221e9eee211eb7212c3e7dc3db92de9f"
+      "bytes": 19680,
+      "sha256": "2b5ed706123af56d817ca0c8c839d7f6db735614f543f6c959fe7d62c74238c9"
     },
     {
       "path": "docs/portal/commands_page.py",
@@ -3521,8 +3521,8 @@
     {
       "path": "docs/portal/mcp.md",
       "type": "docs",
-      "bytes": 28383,
-      "sha256": "f80fe79088d036abfd81f02ee3bbf3773d2492844d3a17990a339aa66a848c32"
+      "bytes": 28685,
+      "sha256": "673978f37ee81c275b90bbfd0783952e77b78ed6cb509f0bd22a26b94e8ee0aa"
     },
     {
       "path": "docs/portal/md.py",
@@ -7601,8 +7601,8 @@
     {
       "path": "docs/stratum-mcp-tokens.md",
       "type": "docs",
-      "bytes": 10640,
-      "sha256": "6d16333b0ef71dfe24d196accfd425c19377e602102321388b09bbe7b01b7e1d"
+      "bytes": 10793,
+      "sha256": "5cc9381df5c70f81f5dfb2f30d44112754bc0ea6d29ea4d3bc4c9326e4790ed5"
     },
     {
       "path": "docs/stratum-mcp.md",
@@ -11945,8 +11945,8 @@
     {
       "path": "infra/stratum-mcp/README.md",
       "type": "docs",
-      "bytes": 10776,
-      "sha256": "8aeb10ca62446bb95dbd6502cbb7a4443524c24d7922ce7bc11b07eb0f4f49bb"
+      "bytes": 10953,
+      "sha256": "7616a384032efb4ac8bcf2bd79026a5149a3701d6c180d47844c535e089f0821"
     },
     {
       "path": "infra/stratum-mcp/rotate/plan.mjs",
@@ -11981,8 +11981,8 @@
     {
       "path": "infra/stratum-mcp/scripts/tokens.mjs",
       "type": "code",
-      "bytes": 7620,
-      "sha256": "8f340cee8d260379df8c1822ef060e85872533a36b231aecf6f99bd5a118b97b"
+      "bytes": 7966,
+      "sha256": "dde7ed3dd05cd0d5edba2a1e3d6e12d9942bf82cd7c15a32a0ad5d07223e3ff5"
     },
     {
       "path": "infra/stratum-mcp/server.js",
@@ -12005,8 +12005,8 @@
     {
       "path": "infra/stratum-mcp/src/auth.js",
       "type": "code",
-      "bytes": 5143,
-      "sha256": "8d9b95756ba3d0b87bfd8587fd14b5d19d53c6d5041079bfb0e2f61b4e22d315"
+      "bytes": 5150,
+      "sha256": "2f79973b3a1f092ed2bdf03b4f10ae869cc0ab082d91a941bd870d7a4e0fdecc"
     },
     {
       "path": "infra/stratum-mcp/src/config.js",
@@ -12113,8 +12113,8 @@
     {
       "path": "infra/stratum-mcp/test/tokens-script.test.mjs",
       "type": "tests",
-      "bytes": 4926,
-      "sha256": "26f7aaaa70a56cd146163a5b9834d73c393370fdb82c63b37e9f5fc5936e0ae0"
+      "bytes": 5628,
+      "sha256": "cb84b1e55581e75288e0b6a6512fd37f2aefd3e0852d3d28ec3444887a38dd56"
     },
     {
       "path": "infra/stratum-mcp/test/tokens-store.test.mjs",
