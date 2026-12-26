@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-26T14:15:37.451Z",
-  "commit": "97ec5bf514ef",
+  "generatedAt": "2026-12-26T14:23:30.177Z",
+  "commit": "915024c06bcc",
   "totals": {
-    "files": 2946,
-    "bytes": 26700097,
+    "files": 2947,
+    "bytes": 26704123,
     "byType": {
       "docs": 1412,
       "other": 38,
@@ -13,7 +13,7 @@
       "tests": 356,
       "assets": 98,
       "data": 2,
-      "shell": 111
+      "shell": 112
     },
     "typeBytes": {
       "docs": 10143852,
@@ -23,7 +23,7 @@
       "tests": 2004478,
       "assets": 5820420,
       "data": 177676,
-      "shell": 486759
+      "shell": 490785
     },
     "modules": 42,
     "codeModules": 33,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "4c164be8672416dd4b5da2c13a1cc29a8c0c0eee78611ce5b0811670a2283e92"
+    "hash": "efc47853bcc82e7ec53f79f870dd1ad47c7c02029f618ea750bbeed030a3827d"
   },
   "modules": [
     {
@@ -7991,8 +7991,8 @@
     {
       "path": "infra/backup/check-installed.sh",
       "type": "shell",
-      "bytes": 4379,
-      "sha256": "a29bba7ae8c87b5e991e255763c00e188c0465d06a2e839b0278eec283ca4e1e"
+      "bytes": 4741,
+      "sha256": "509971991d733798b0504f0819188eb5d0889feff94997bc64a75a192461e3db"
     },
     {
       "path": "infra/backup/check-stratum-data.sh",
@@ -11287,6 +11287,12 @@
       "type": "config",
       "bytes": 987,
       "sha256": "e745ab806b5e542383ca54a511d94a58efa4492d2a6a820ceb4197d50beae38b"
+    },
+    {
+      "path": "infra/security/docker-audit.sh",
+      "type": "shell",
+      "bytes": 3664,
+      "sha256": "80420c3a29601840ab99eba1b3cffc52c61c5d0c3f54a2b49d12ff2ecb66b6f4"
     },
     {
       "path": "infra/spiral-adapter/action-gate.js",
