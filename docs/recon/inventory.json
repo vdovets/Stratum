@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-26T01:17:42.156Z",
+  "generatedAt": "2026-12-26T14:15:37.451Z",
   "commit": "97ec5bf514ef",
   "totals": {
-    "files": 2944,
-    "bytes": 26697217,
+    "files": 2946,
+    "bytes": 26700097,
     "byType": {
-      "docs": 1410,
+      "docs": 1412,
       "other": 38,
       "config": 324,
       "code": 605,
@@ -16,14 +16,14 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10140971,
+      "docs": 10143852,
       "other": 228992,
       "config": 947132,
       "code": 6890788,
       "tests": 2004478,
       "assets": 5820420,
       "data": 177676,
-      "shell": 486760
+      "shell": 486759
     },
     "modules": 42,
     "codeModules": 33,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "edd498995a3fb3e1a6b1bf3198e55291056faaad2cfde5e1c7364bbe4ab37f29"
+    "hash": "4c164be8672416dd4b5da2c13a1cc29a8c0c0eee78611ce5b0811670a2283e92"
   },
   "modules": [
     {
@@ -2407,6 +2407,12 @@
       "type": "docs",
       "bytes": 3343,
       "sha256": "5a471e5816b1f9b90f11b42f2087ea6c1bbc536181c67f7f3b88aa46861c9177"
+    },
+    {
+      "path": "docs/history/2026-12-26-analytics-refresh-fix.md",
+      "type": "docs",
+      "bytes": 666,
+      "sha256": "bc825007107403d12d42900929ee181cce379ae1c317713f55f5be85f0dfa3a8"
     },
     {
       "path": "docs/history/2026-12-26-l270-plane-residual.md",
@@ -7203,6 +7209,12 @@
       "sha256": "202165465acb64c96aa5b60894f6c420f43bb15d92ed226a62d0d26673584a80"
     },
     {
+      "path": "docs/sessions/2026-12-24-journal-slot-12.md",
+      "type": "docs",
+      "bytes": 1844,
+      "sha256": "8c9c752452bca9181e2b34b62d265adb87da3b0ea6b190cf8c0ec2309b157dcf"
+    },
+    {
       "path": "docs/sessions/2026-12-24-journal-slot-reuse.md",
       "type": "docs",
       "bytes": 4518,
@@ -7433,8 +7445,8 @@
     {
       "path": "docs/sessions/2026-12-26-dispatcher-close.md",
       "type": "docs",
-      "bytes": 3390,
-      "sha256": "d24c8a0d7995e73fa506acaa3281f7195699f819981e523bf920223b08ad7c30"
+      "bytes": 3452,
+      "sha256": "351fe9c6f67fe8a4e94e5f23ac9e5e3d390edf26586a6bbb1476ea8c55d6e011"
     },
     {
       "path": "docs/sessions/2026-12-26-journal-release-00.md",
@@ -12317,8 +12329,8 @@
     {
       "path": "journal/editorial-log.md",
       "type": "docs",
-      "bytes": 98752,
-      "sha256": "7d9d81da57d028ec5b7dbe018e2e0860fd19b1df6b6d093bd90be03ebfcfbe6d"
+      "bytes": 99061,
+      "sha256": "9ea828f8e6ad7c03069be6a4b03be9506a73adcd50275244dada899be1205d6d"
     },
     {
       "path": "journal/entries/2026-11-29-stratum-start.md",
@@ -15365,8 +15377,8 @@
     {
       "path": "scripts/analytics-refresh-run.sh",
       "type": "shell",
-      "bytes": 6573,
-      "sha256": "64da05fda7331eb9753882e69a8aab9c2d3cd6679e55fe2a44daccdb4e0b9e1c"
+      "bytes": 6572,
+      "sha256": "3d465918e96d3e76da48407fbefc9765b7bb57a91adc59ee77a22779a7e58d3a"
     },
     {
       "path": "scripts/analytics-refresh-run.test.mjs",

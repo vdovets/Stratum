@@ -31,7 +31,7 @@ if [ "$DRY" = "1" ]; then echo "снимок или карты изменили�
 node scripts/sessions-index.mjs >/dev/null 2>&1 || true
 node scripts/links-check.mjs >/dev/null
 bash scripts/check-secrets.sh >/dev/null
-// inventory_after_card: снимок после карточки, иначе файл карточки не в счётчике
+# inventory_after_card: снимок после карточки, иначе файл карточки не в счётчике
 # pre-commit хук требует карточку сессии с branch: и планом до первого коммита кода.
 cat > "docs/sessions/$TODAY-analytics-refresh.md" <<EOF
 ---
