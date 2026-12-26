@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-26T00:09:24.745Z",
-  "commit": "1db8a1c30f55",
+  "generatedAt": "2026-12-26T00:44:09.949Z",
+  "commit": "6a147b9ec83f",
   "totals": {
     "files": 2940,
-    "bytes": 26690667,
+    "bytes": 26691781,
     "byType": {
       "docs": 1406,
       "other": 38,
@@ -16,7 +16,7 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10134421,
+      "docs": 10135535,
       "other": 228992,
       "config": 947132,
       "code": 6890788,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "668e9e8a65edf5bd5e220ca0817a093e0624e6cce8738a768f26e4bcb239fa38"
+    "hash": "efe4a44d9e4aa718fb6c4f26e682f5a1c99a71ad954bd234ec049a0e1435c57b"
   },
   "modules": [
     {
@@ -3089,8 +3089,8 @@
     {
       "path": "docs/network-dns.md",
       "type": "docs",
-      "bytes": 17998,
-      "sha256": "e149fc9a22302c72761c0f90dd6089a63826f48a7312e147574307248e4649c8"
+      "bytes": 19149,
+      "sha256": "603b63cb244e7cad06059b9c7de4b2668e1e43d5f05f4576a6784a654500365e"
     },
     {
       "path": "docs/night-report-2026-11-30.md",
@@ -7409,8 +7409,8 @@
     {
       "path": "docs/sessions/2026-12-26-dispatcher-close.md",
       "type": "docs",
-      "bytes": 3409,
-      "sha256": "9dbef6a60c338f1efb890e20bb7fbfd8e38313f2d5519676d9b77017a1d51099"
+      "bytes": 3372,
+      "sha256": "4ff8ff02e3621221f4528c4997a2778e8309d4c33ab233bbfc4ecad1b1a6a68d"
     },
     {
       "path": "docs/sessions/2026-12-26-journal-release-00.md",
