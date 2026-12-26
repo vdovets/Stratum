@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-26T00:00:53.110Z",
-  "commit": "6e168e5e9427",
+  "generatedAt": "2026-12-26T00:03:44.635Z",
+  "commit": "84f1b24931ff",
   "totals": {
     "files": 2939,
-    "bytes": 26687804,
+    "bytes": 26687813,
     "byType": {
       "docs": 1405,
       "other": 38,
@@ -16,7 +16,7 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10132316,
+      "docs": 10132325,
       "other": 228992,
       "config": 947132,
       "code": 6890788,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "2eb22faa6300167e2eaa40f08b20d881f8cd2d84f6094b2c1436370cdd53f10a"
+    "hash": "3e8103763fb22af7697e53ac73e8104c3fda36aa7fb0115336f88aaa57b2a7d5"
   },
   "modules": [
     {
@@ -7211,8 +7211,8 @@
     {
       "path": "docs/sessions/2026-12-24-portal-block-helper.md",
       "type": "docs",
-      "bytes": 3572,
-      "sha256": "da47eb875b6a297e53a47586685f776a9f1ac7eaaa04be2768487d38d5552047"
+      "bytes": 3581,
+      "sha256": "ed450a38a2e917cab02ef483fa951f0dc61214ead711ad19d466986f48eaf431"
     },
     {
       "path": "docs/sessions/2026-12-24-portal-live-internal.md",
