@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-26T00:44:09.949Z",
-  "commit": "6a147b9ec83f",
+  "generatedAt": "2026-12-26T01:04:58.139Z",
+  "commit": "4168b61679e2",
   "totals": {
-    "files": 2940,
-    "bytes": 26691781,
+    "files": 2943,
+    "bytes": 26695603,
     "byType": {
-      "docs": 1406,
+      "docs": 1409,
       "other": 38,
       "config": 324,
       "code": 605,
@@ -16,7 +16,7 @@
       "shell": 111
     },
     "typeBytes": {
-      "docs": 10135535,
+      "docs": 10139357,
       "other": 228992,
       "config": 947132,
       "code": 6890788,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "efe4a44d9e4aa718fb6c4f26e682f5a1c99a71ad954bd234ec049a0e1435c57b"
+    "hash": "78b55f8605f248aab6fc11de75e8610916ff9e81abb447c66be48aa8e8b67f64"
   },
   "modules": [
     {
@@ -1115,8 +1115,8 @@
     {
       "path": "docs/decisions/2026-12-18-c4-updates.md",
       "type": "docs",
-      "bytes": 8360,
-      "sha256": "b75856790dfb2008e293180af0b18dd11c96b2cfb8cbdec58ccdb58ab16166ec"
+      "bytes": 8525,
+      "sha256": "c1657478721ecb499370b3e870e32df95eca5614286f4f7fd2fc7a483a63b2ff"
     },
     {
       "path": "docs/decisions/2026-12-18-c5-agent.md",
@@ -2409,6 +2409,18 @@
       "sha256": "5a471e5816b1f9b90f11b42f2087ea6c1bbc536181c67f7f3b88aa46861c9177"
     },
     {
+      "path": "docs/history/2026-12-26-l270-plane-residual.md",
+      "type": "docs",
+      "bytes": 1232,
+      "sha256": "df7db9d370a7a2c67faeaec90812d62ba082f7264ee6424795e6349f6e79cf45"
+    },
+    {
+      "path": "docs/history/2026-12-26-l281-spiral-cards.md",
+      "type": "docs",
+      "bytes": 1028,
+      "sha256": "8a0e3b362628d702f3dd483c615d0100400cb245bd9bd9f63904b09e98c0ef15"
+    },
+    {
       "path": "docs/history/2026-12-26-l475-caddy-retries.md",
       "type": "docs",
       "bytes": 2162,
@@ -2431,6 +2443,12 @@
       "type": "docs",
       "bytes": 1697,
       "sha256": "f76dc18b71c850090b40398e38a2a433fd6fc9d5444ab6e01676d4ef12ae75f1"
+    },
+    {
+      "path": "docs/history/2026-12-26-r28-residual-close.md",
+      "type": "docs",
+      "bytes": 1379,
+      "sha256": "8e0bd201719a95610779ac1b3452d51e1e2fc387227e46d0b27b8facd859eab6"
     },
     {
       "path": "docs/history/2026-12-26-spiral-notes-and-bot-1.33.7.md",
@@ -7409,8 +7427,8 @@
     {
       "path": "docs/sessions/2026-12-26-dispatcher-close.md",
       "type": "docs",
-      "bytes": 3372,
-      "sha256": "4ff8ff02e3621221f4528c4997a2778e8309d4c33ab233bbfc4ecad1b1a6a68d"
+      "bytes": 3390,
+      "sha256": "d24c8a0d7995e73fa506acaa3281f7195699f819981e523bf920223b08ad7c30"
     },
     {
       "path": "docs/sessions/2026-12-26-journal-release-00.md",
