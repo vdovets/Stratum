@@ -37,6 +37,10 @@ DSH (агент)      ── MCP-клиент ──▶   (токен, лими�
 
 Права клиента можно сузить: у Perplexity ограничение до `recent_signals`, у DSH — до `recent_signals` и `market_snapshot` (26.12: команда `tokens.mjs allow dsh --allow recent_signals,market_snapshot` меняет allow без смены hash/окна и без перезапуска DSH; перед изменением — бэкап `tokens.json`). Запрещённый вызов выглядит как «неизвестный инструмент», в аудите пишется `not_allowed`.
 
+- 26.12: добавлена команда `node scripts/tokens.mjs allow <client> --allow <список>` — меняет только allow, токен и окно не трогает.
+- Применение для DSH: `allow dsh --allow recent_signals,market_snapshot`; хеш/prev те же, перезапуск DSH не нужен.
+- Откат: вернуть `tokens.json` из бэкапа; `stratum-mcp` перечитывает его по mtime/размеру.
+
 ## Сенсор Perplexity: четыре инструмента вместо 34
 
 Perplexity Pro живёт на ноутбуке и подключён к агенту мостом. Полный набор — 34
