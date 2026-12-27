@@ -1,0 +1,38 @@
+---
+topic: Уборка «Разгруппировано» в DSH — PR
+branch: fix/sessions-ungrouped-cleanup
+worktree: .worktrees/sessions-ungrouped
+pr: —
+status: handoff
+state: active
+last-touched: 2026-12-28
+date: 2026-12-28
+guards: pending
+приёмка: 0 вопросов — уборка по решению владельца
+---
+# Сессия 2026-12-28 — уборка «Разгруппировано» (PR)
+## Цель и контракт
+Цель: закоммитить скрипт уборки PR-ом. Контракт: PR влит, прод не трогаем; бэкапы и папку «Регламентные» — только по «да».
+## План
+1. `--status` после рестарта DSH — сделано: visible 1, archivedRoots 4, targets 0.
+2. Скрипт+тест+доки в ветке — сделано.
+3. Портал: строка в `docs/admin-scripts.md` и `docs/portal/tools.md` — сделано.
+## Сделано
+- `scripts/dsh-sessions-ungrouped.mjs`, тест (4/4), `docs/history/2026-12-27-sessions-ungrouped-cleanup.md`, каталоги.
+## Проверки
+- `node scripts/dsh-sessions-ungrouped.mjs --status` — visible 1, targets 0.
+- `node scripts/dsh-sessions-ungrouped.test.mjs` — 4/4.
+## Открыто
+- Дубли бэкапов (`192804Z`, `210900Z`) и 3 сессии «Регламентные» — ждут «да» владельца.
+- долгов заведено: 0 / в очередь: 0
+## Сомнения
+- 4 архивных id держатся в `session/list` до рестарта DSH.
+- приёмка: 0 вопросов, после кода (уборка по факту).
+## Публикация
+нет
+## Дифф
+- `scripts/dsh-sessions-ungrouped.mjs`, `scripts/dsh-sessions-ungrouped.test.mjs`, `docs/admin-scripts.md`, `docs/portal/tools.md`, `docs/scripts/registry.json`, `docs/history/2026-12-27-sessions-ungrouped-cleanup.md`, `docs/sessions/2026-12-28-sessions-ungrouped-cleanup.md`.
+## Долги
+- нет
+проверено: lead, 2026-12-28, `node scripts/check-session-card.mjs` и `--status`.
+Простыми словами: скрипт уборки сессий вне рабочего пространства вынесен в проверяемый PR.
