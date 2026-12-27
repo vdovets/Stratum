@@ -1,25 +1,25 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-27T20:03:29.863Z",
-  "commit": "72f5de134686",
+  "generatedAt": "2026-12-27T20:05:11.208Z",
+  "commit": "9f0917c95a58",
   "totals": {
-    "files": 2971,
-    "bytes": 26836750,
+    "files": 2972,
+    "bytes": 26839450,
     "byType": {
       "docs": 1432,
       "other": 38,
       "config": 324,
-      "code": 607,
+      "code": 608,
       "tests": 356,
       "assets": 98,
       "data": 2,
       "shell": 114
     },
     "typeBytes": {
-      "docs": 10239168,
+      "docs": 10240476,
       "other": 228992,
-      "config": 950240,
-      "code": 6907058,
+      "config": 950451,
+      "code": 6908239,
       "tests": 2010383,
       "assets": 5820589,
       "data": 180967,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "985cf0c3e25a2b91987b3e35c073b407c2b2b66f82582268d534c98b84cb1afc"
+    "hash": "e87c313cae47d0cc641be908d09ffd1e3227caed2c04cf26270cb7fa686fe3af"
   },
   "modules": [
     {
@@ -524,8 +524,8 @@
       "description": "Диспетчерская DSH: очередь работ и консоль сессий (активные, архив, избранное, очистка, осмотр) на MIT-скелете dsh-manage-session; 0 токенов ИИ.",
       "status": "✅ 2026-12-22: live (рестарт verify ok ts 00:06:26Z pub 401); state 0.12.0, catalog 200/items 1203, favorites/health 200, старый API 405, works 5; `dsh-manage-session` удалён из профиля web; тесты 6/6 (Spiral 110/110, session-dispatcher 12/12 — 128/128)",
       "files": 75,
-      "bytes": 1484246,
-      "hash": "37cc2ae35619b1b1ec51bc2ddc53b03e16f9e03b7d893842caac54a97c121015",
+      "bytes": 1484260,
+      "hash": "d338d1f0c474e94a698deb2d186599af98ed7c4fccff77cbdda7e6f892df5f7a",
       "source": "package"
     },
     {
@@ -1301,8 +1301,8 @@
     {
       "path": "docs/e4-map/README.md",
       "type": "docs",
-      "bytes": 1612,
-      "sha256": "5619abf6e75d031a30b7b1a98eade8165df4766515ba114fa2c51b996719606e"
+      "bytes": 1901,
+      "sha256": "d05b0b02f9cea2e364c8efd6182f91b0472937f14f6199274e53b93eaaa800da"
     },
     {
       "path": "docs/e4-map/THREAT-MODEL.md",
@@ -2501,8 +2501,8 @@
     {
       "path": "docs/history/2026-12-27-reglament-context-audit.md",
       "type": "docs",
-      "bytes": 2505,
-      "sha256": "fc28151e3422d75cbb7d0f6b4747bf152495468ac1b10d0769097872511b21ec"
+      "bytes": 3149,
+      "sha256": "48586a44564e46b9225bcd23369253f5d545780284786e86f5af43640e53b5b9"
     },
     {
       "path": "docs/history/2026-12-27-tunnels-all-combiner.md",
@@ -3042,7 +3042,7 @@
       "path": "docs/knowledge-map.md",
       "type": "docs",
       "bytes": 197830,
-      "sha256": "db5a7246f7230b93b32e20661378cf2df84b99b80353f370422f183b4473b481"
+      "sha256": "06dd95631f096cf099d5eea7f035480681d7837c7a30ca0a0d8cbd668a97f0fb"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -4253,8 +4253,8 @@
     {
       "path": "docs/reports/2026-12-27-4-kita-audit.md",
       "type": "docs",
-      "bytes": 14079,
-      "sha256": "5bf7de3e8d3aa1d0818a88cd624cf3352af3a948c5869cf95ae3c7419cc60ad8"
+      "bytes": 14414,
+      "sha256": "a6d146675e023dd224b57b59a9b695f1ebb89e91bec9e7741da417c25e270805"
     },
     {
       "path": "docs/reports/github-loop/2026-12-09.md",
@@ -4397,8 +4397,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 125524,
-      "sha256": "51493fb6482953cbcd6f02f1b26c6e15b11ec51608417149b16723310b7bffa2"
+      "bytes": 125791,
+      "sha256": "507c38901a839c579ed1d8b89ef48cc0d32e618c6dfacc408348e83c1848d159"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -7529,8 +7529,8 @@
     {
       "path": "docs/sessions/2026-12-27-tunnels-combiner.md",
       "type": "docs",
-      "bytes": 6857,
-      "sha256": "aad0f1570a4bb84ae6297b7b13e1ce531f3ef23e27b8e82434af63e18b2f3775"
+      "bytes": 6885,
+      "sha256": "aed617ea55e9b2ed3c7ee2102e3a1b4397f08bf70addd6cf745da0d7a7ca47f6"
     },
     {
       "path": "docs/sessions/2026-12-27-vscode-dsh-final.md",
@@ -7715,8 +7715,8 @@
     {
       "path": "docs/tasks/registry.json",
       "type": "config",
-      "bytes": 15808,
-      "sha256": "83e0715e33bc66dd1cdbf13ac79cc553e9ddd3268ba6c0c2cde28bffe38515a6"
+      "bytes": 15780,
+      "sha256": "da757a675b11533d42856a71668a17b48e2da703c2f5f587ed7a1889af842030"
     },
     {
       "path": "docs/tasks/savings-baseline.json",
@@ -9443,8 +9443,8 @@
     {
       "path": "infra/dsh-spiral-dispatcher/lib/client.js",
       "type": "code",
-      "bytes": 338137,
-      "sha256": "2080fa05bfd141ce91b33a5073774adb183d6d20ee04b73509bfd4e188de19c0"
+      "bytes": 338151,
+      "sha256": "6df0d8c29d3e5d277543c48b4c2f63dafc6c80ccc8fdf02b3976ffaa5d8b8d9b"
     },
     {
       "path": "infra/dsh-spiral-dispatcher/lib/index.d.ts",
@@ -11195,8 +11195,8 @@
     {
       "path": "infra/reglament/portal-pulse.service",
       "type": "config",
-      "bytes": 343,
-      "sha256": "4db2f11475ea6a7df965eed25378254dad2897a4d565b621cd35f2ac30415ac3"
+      "bytes": 315,
+      "sha256": "0151e50dcda609248200e173e3a13ca870e51be1586d477b1c8edd0879b01c78"
     },
     {
       "path": "infra/reglament/portal-pulse.timer",
@@ -11219,8 +11219,8 @@
     {
       "path": "infra/reglament/README.md",
       "type": "docs",
-      "bytes": 6416,
-      "sha256": "ee387dceec08a5e8cf35c1e8474bb6dcf0cb6997fe37d7aa45ddb6a0d86b935b"
+      "bytes": 6428,
+      "sha256": "edc1d1e504b1f63e8fea37b2e56023aa70a2a097df57ce7dec838fe7b46caf21"
     },
     {
       "path": "infra/reglament/run.sh",
@@ -17551,6 +17551,12 @@
       "type": "tests",
       "bytes": 1848,
       "sha256": "fcd248e21841c821904727fca2b96536397baf67530c51bbfb72d09d7739b415"
+    },
+    {
+      "path": "scripts/portal-pulse-audit.mjs",
+      "type": "code",
+      "bytes": 1167,
+      "sha256": "f2ef591c1de3961ad1ab481e6d719ed3dcc2d269ad5e6103d678a3c8cdc2b37c"
     },
     {
       "path": "scripts/portal-pulse.mjs",

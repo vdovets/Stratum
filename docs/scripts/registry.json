@@ -161,7 +161,7 @@
       "id": "timer:portal-pulse",
       "kind": "таймер",
       "title": "portal-pulse",
-      "entry": "scripts/context-audit.mjs",
+      "entry": "scripts/portal-pulse-audit.mjs",
       "task": "portal-pulse"
     },
     {
@@ -707,11 +707,9 @@
     {
       "path": "scripts/context-audit.mjs",
       "kind": "node",
-      "group": "таймер",
+      "group": "скрипт",
       "desc": "",
-      "switchIds": [
-        "timer:portal-pulse"
-      ]
+      "switchIds": []
     },
     {
       "path": "scripts/context-budget.mjs",
@@ -2696,6 +2694,15 @@
       "group": "тест",
       "desc": "Смысловая проверка: разбор вердикта, косинус, ближайшие фрагменты.",
       "switchIds": []
+    },
+    {
+      "path": "scripts/portal-pulse-audit.mjs",
+      "kind": "node",
+      "group": "таймер",
+      "desc": "portal-pulse-audit — одна команда существующего регламента portal-pulse:",
+      "switchIds": [
+        "timer:portal-pulse"
+      ]
     },
     {
       "path": "scripts/portal-pulse.mjs",

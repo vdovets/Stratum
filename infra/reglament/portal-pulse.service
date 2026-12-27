@@ -5,6 +5,6 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
-ExecStart=/bin/bash /srv/stratum/volume/infra/reglament/run.sh portal-pulse 'node scripts/context-audit.mjs && node scripts/portal-pulse.mjs'
+ExecStart=/bin/bash /srv/stratum/volume/infra/reglament/run.sh portal-pulse 'node scripts/portal-pulse-audit.mjs'
 Nice=10
 TimeoutStartSec=3600

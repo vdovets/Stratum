@@ -1,11 +1,11 @@
 # Снимок «Аудит» в регламенте и чистка вкладок — 27.12.2026
 
 ## Что
-- `portal-pulse.service` (существующий таймер 09:45, без нового таймера) теперь запускает `node scripts/context-audit.mjs && node scripts/portal-pulse.mjs`; вкладка «Аудит» в Spiral UI получает свежий снимок.
+- `portal-pulse.service` (существующий таймер 09:45, без нового таймера): в PR — обёртка `node scripts/portal-pulse-audit.mjs` (сначала `context-audit.mjs`, затем независимо `portal-pulse.mjs`, ненулевой код при ошибке любого шага); на хосте до мержа PR #1345 установлена составная команда `node scripts/context-audit.mjs && node scripts/portal-pulse.mjs` (оба скрипта уже в main), после мержа выложить юнит с обёрткой; вкладка «Аудит» в Spiral UI получает свежий снимок.
 - Spiral UI `0.23.0`: сняты вкладки «Портал» и «Журнал изменений» (дубли), «Твики» → «Пресеты»; навигация 20 вкладок (`nav` ru/en 20). Диспетчерская `0.2.8`: «Очередь» и «Сессии» объединены в одну вкладку «Очередь и сессии» с переключателем. Правки — в PR #1345.
 
 ## Где видно и как проверить
-- Хост: `systemctl cat portal-pulse.service` → ExecStart с `context-audit.mjs && portal-pulse.mjs`; `systemctl list-timers portal-pulse.timer` → следующий запуск 09:45.
+- Хост: `systemctl cat portal-pulse.service` → ExecStart с `context-audit.mjs && portal-pulse.mjs` (временно до мержа PR #1345; после мержа — `portal-pulse-audit.mjs`); `systemctl list-timers portal-pulse.timer` → следующий запуск 09:45; бэкапы юнита `/etc/systemd/system/portal-pulse.service.bak-20261227-2245` (исходный) и `.bak-20261227-2305` (до обёртки).
 - Вручную (контейнер dsh): `node scripts/context-audit.mjs` → `/api/stratum-spiral-home/audit` `ok:true`.
 - После мержа PR #1345 и рестарта DSH: `node scripts/verify-stratum-live.mjs` (Spiral 0.23.0, nav 20; версия Диспетчерской 0.2.8); число вкладок Диспетчерской (4) скрипт не проверяет — проверить глазами: «Долги», «Очередь и сессии» (переключатель «Очередь»/«Сессии»), «Осмотр», «Очистка».
 

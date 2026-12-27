@@ -5693,7 +5693,7 @@ window.__ModuleLoader__.load({
 					(0, react.createElement)("button", { key: "sub-queue", type: "button", role: "tab", className: `dms_tab${mode === "dispatch" ? " dms_tabActive" : ""}`, "aria-selected": mode === "dispatch", "data-dispatcher-subtab": "queue", onClick: () => { setMode("dispatch"); } }, translate(t, "panel.tab.dispatch")),
 					(0, react.createElement)("button", { key: "sub-sessions", type: "button", role: "tab", className: `dms_tab${mode === "manage" ? " dms_tabActive" : ""}`, "aria-selected": mode === "manage", "data-dispatcher-subtab": "sessions", onClick: () => { setMode("manage"); } }, translate(t, "panel.tab.sessions"))
 				]),
-				mode === "dispatch" ? (0, react.createElement)(DispatcherQueue, { openSession, deferOpen: variant === "page" }) : (0, react.createElement)("div", { key: "view", style: {
+				mode === "dispatch" ? (0, react.createElement)(DispatcherQueue, { key: "queue", openSession, deferOpen: variant === "page" }) : (0, react.createElement)("div", { key: "view", style: {
 					display: "flex",
 					flexDirection: "column",
 					flex: "1 1 auto",
