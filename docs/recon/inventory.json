@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-27T10:20:01.505Z",
-  "commit": "29d63f6c8ec2",
+  "generatedAt": "2026-12-27T14:40:08.727Z",
+  "commit": "bd69cbe3",
   "totals": {
-    "files": 2952,
-    "bytes": 26723595,
+    "files": 2953,
+    "bytes": 26728247,
     "byType": {
-      "docs": 1417,
+      "docs": 1418,
       "other": 38,
       "config": 324,
       "code": 605,
@@ -16,9 +16,9 @@
       "shell": 112
     },
     "typeBytes": {
-      "docs": 10159138,
+      "docs": 10162041,
       "other": 228992,
-      "config": 947344,
+      "config": 949093,
       "code": 6892571,
       "tests": 2006671,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "1770c92edbf12f113d37c20287f8e19002c60e24af33a555aaa442ba749a1515"
+    "hash": "73e737b59f4e7a43c3b525cf9ea54c93825e4346c18e64638ccd7b89d77f900a"
   },
   "modules": [
     {
@@ -3767,8 +3767,8 @@
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 106770,
-      "sha256": "4b17d9ee9c68a705f1ab412f7a05c6989331748cca172e8865543fbca24e73e9"
+      "bytes": 108519,
+      "sha256": "56ff7b306b313eaf49ae67229683f99802796fb2e422473c72525668f3f1ff2c"
     },
     {
       "path": "docs/program/README.md",
@@ -7485,10 +7485,16 @@
       "sha256": "6ae81d7666a1c96139af8b0454178dd3e4d2788a162d37e2db0a57424af56425"
     },
     {
+      "path": "docs/sessions/2026-12-27-plan-subagent-tab.md",
+      "type": "docs",
+      "bytes": 2707,
+      "sha256": "51a97db6bccf1dd8dba381146c1eab8794302b311f5ffccfbccadbae12bba14f"
+    },
+    {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2035,
-      "sha256": "2eddd0432a2f3bb70f3411f027e1731b2ca5be6e29e9e18125484b550621713c"
+      "bytes": 2231,
+      "sha256": "aea2337a013fd65a44d18400a03993eb395817682565711c9c2f42b56942082f"
     },
     {
       "path": "docs/share-sheet-ios.md",
