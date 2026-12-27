@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { formatBrief, factsDiffStat, linksCount, factsSnapshot, freezeBrief, planHasPortal } from './guard-facts.mjs'
+import { formatBrief, factsDiffStat, linksCount, factsSnapshot, freezeBrief, planHasPortal, isCardText } from './guard-facts.mjs'
 
 const base = {
   cardPath: 'docs/sessions/a.md',
@@ -97,4 +97,10 @@ test('planHasPortal: «Портал» только в секции ## План',
   assert.equal(planHasPortal('## План\n- [ ] Портал: portal-sync'), true)
   assert.equal(planHasPortal('## Проверки\n```\n## План\nПортал: пример\n```'), false)
   assert.equal(planHasPortal('## Проверки\n```\n~~~\n## План\nПортал: пример\n```'), false)
+})
+
+test('isCardText: handoff без шапки — не карточка, карточка с topic/date — да', () => {
+  assert.equal(isCardText('Простыми словами: ок\n'), false)
+  assert.equal(isCardText('---\ntopic: тест\n---\n# без date'), false)
+  assert.equal(isCardText('---\ntopic: тест\ndate: 2026-12-27\n---\n# карточка'), true)
 })

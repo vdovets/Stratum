@@ -18,7 +18,7 @@
 | `audit-snapshot.*` | `bash scripts/audit-snapshot-run.sh` | 1-е число 10:00 |
 | `log-watch.*` | `node scripts/log-watch.mjs --tg --mail` | каждый час :25 |
 | `debt-sweep.*` | `node scripts/debt-sweep.mjs` | вс 20:00 |
-| `portal-pulse.*` | `node scripts/portal-pulse.mjs` | ежедневно 09:45 |
+| `portal-pulse.*` | `node scripts/portal-pulse-audit.mjs` (снимок «Аудит» + пульс, каждый шаг независим) | ежедневно 09:45 |
 | `analytics-refresh.*` | `bash scripts/analytics-refresh-run.sh` | ежедневно 09:00 |
 | `journal-polygon.*` | `bash scripts/journal-polygon-run.sh` | 01:00 и 13:00 |
 | `journal-slot-check.*` | `node scripts/journal-slot-check.mjs --apply --tg` | 01:15 и 13:15 |

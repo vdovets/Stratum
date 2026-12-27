@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Spiral UI",
-    "description": "Project home in DSH: overview, claims, notes, events, rules, skills, tasks, portal, finance, memory, checks, tweaks and language shell.",
+    "description": "Project home in DSH: overview, claims, notes, events, rules, skills, tasks, finance, memory, checks and language shell.",
     "detail": "docs/portal/plugins.md"
   },
   "ui": {
@@ -28,7 +28,6 @@
       "rules": "Rules",
       "skills": "Skills",
       "tasks": "Tasks",
-      "portal": "Portal",
       "selfdev": "Self-development",
       "scheme": "Flowchart",
       "scripts": "Scripts",
@@ -39,9 +38,8 @@
       "economy": "Savings",
       "checks": "Checks",
       "updates": "Updates",
-      "history": "Changelog",
       "handoff": "Handoff",
-      "tweaks": "Tweaks",
+      "tweaks": "Presets",
       "editorial": "Editorial"
     },
     "hints": {
@@ -50,9 +48,7 @@
       "checks": "No-AI contour checks",
       "overview": "Project plan and overview",
       "tasks": "Regulations and tasks",
-      "portal": "Project portal",
-      "history": "Changelog",
-      "tweaks": "Tweaks and settings"
+      "tweaks": "Presets, models and language"
     }
   }
 }

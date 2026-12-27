@@ -48,11 +48,8 @@ test('main panel is keyed spiral and has a fullscreen control', () => {
   assert.match(client, /fullscreenchange/)
 })
 
-test('home links to the six portal sections and stays GET-only except selfdev/updates/finance refresh POST', () => {
+test('client stays GET-only except selfdev/updates/finance refresh POST', () => {
   const client = read('client.js')
-  for (const path of ['/program.html', '/coordination.html', '/spiral.html', '/journal.html', '/tools.html', '/sessions.html']) {
-    assert.ok(client.includes(`'${path}'`), path)
-  }
   assert.ok(!client.includes('iframe'), 'v0 does not embed the portal')
   assert.match(client, /const API = '\/api\/stratum-spiral-home\/state'/)
   assert.equal((client.match(/fetch\(/g) || []).length, 13, 'same-origin snapshot/finance/getJson/postJson/i18n requests')
@@ -274,7 +271,7 @@ test('plugins tab groups real registry plugins with search and keeps old tabs', 
 
 test('tweaks tab lists presets with token price, cache warning and new-session action', () => {
   const client = read('client.js')
-  assert.ok(client.includes("{ id: 'tweaks', title: 'Твики' }"))
+  assert.ok(client.includes("{ id: 'tweaks', title: 'Пресеты' }"))
   assert.ok(client.includes('data-spiral-tweaks'))
   assert.ok(client.includes("h('h3', { style: S.h3 }, 'Пресеты')"))
   assert.ok(client.includes('prefix-кэш провайдера'))
@@ -325,11 +322,15 @@ test('memory tab has health rings and four memory-type tabs', () => {
   assert.ok(client.includes('Spiral UI'))
 })
 
-test('new tabs: claims, notes, events, portal, selfdev, scheme, scripts, economy, checks, handoff', () => {
+test('new tabs: claims, notes, events, selfdev, scheme, scripts, economy, checks, handoff; portal/history убраны', () => {
   const client = read('client.js')
-  for (const tab of ['claims', 'notes', 'events', 'portal', 'selfdev', 'scheme', 'scripts', 'economy', 'checks', 'handoff', 'updates', 'history']) {
+  for (const tab of ['claims', 'notes', 'events', 'selfdev', 'scheme', 'scripts', 'economy', 'checks', 'handoff', 'updates']) {
     assert.ok(client.includes(`{ id: '${tab}'`), tab)
   }
+  assert.ok(!client.includes("{ id: 'portal'"), 'portal tab removed')
+  assert.ok(!client.includes("{ id: 'history'"), 'history tab removed')
+  assert.ok(client.includes("{ id: 'tweaks', title: 'Пресеты' }"), 'tweaks renamed')
+  assert.match(client, /TAB_IDS\.has\(value\) \? value : 'overview'/, 'removed/unknown tabs fall back to overview')
   assert.match(client, /data-spiral-selfdev/)
   assert.match(client, /data-spiral-scheme/)
   assert.match(client, /data-math-share/)
@@ -377,7 +378,6 @@ test('new tabs: claims, notes, events, portal, selfdev, scheme, scripts, economy
   assert.ok(client.includes('Математика вместо ИИ'))
   assert.ok(client.includes('логотип'))
   assert.ok(client.includes('data-spiral-updates'))
-  assert.ok(client.includes('data-spiral-history'))
   assert.ok(client.includes('data-spiral-savings'))
   assert.ok(client.includes('data-selfdev-view'))
   assert.ok(client.includes('Только AGENTS'))

@@ -2,9 +2,9 @@
 topic: Глобальный план — вкладка субагентских сессий
 branch: docs/plan-subagent-tab-774
 worktree: .worktrees/plan-subagent-tab-774
-pr: —
-status: в работе
-state: active
+pr: '#1342'
+status: влито
+state: archived
 last-touched: 2026-12-27
 date: 2026-12-27
 guards: логик 2, навигатор 3, методист 2

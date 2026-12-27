@@ -81,6 +81,10 @@ export function checkPlan(plan, { root = DEFAULT_ROOT, logPath = join(root, 'doc
         }
       }
     }
+    const items = stage.items || []
+    if (items.length && items.every((item) => item.status === 'done' || item.status === 'waived') && (stage.status === 'todo' || stage.status === 'doing')) {
+      errors.push(`plan.json: ${stage.id}: все пункты done/waived, а этап ${stage.status} — обновите статус этапа`)
+    }
   }
 
   for (const contour of plan.contours || []) {
