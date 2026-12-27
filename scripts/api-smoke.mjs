@@ -78,7 +78,12 @@ if (QUICK) {
 }
 
 // 2. Новая сессия под тест
-const created = await api.createSession({ cwd: '/workspace' });
+let smokeWorkspaceId = '';
+try {
+  const ws = await api.call('workspace/create', { request: { path: '/workspace' } });
+  smokeWorkspaceId = (ws && ws.workspace && ws.workspace.workspaceId) || (ws && ws.workspaceId) || '';
+} catch { /* старый DSH без workspace/create — остаётся cwd */ }
+const created = await api.createSession(smokeWorkspaceId ? { workspaceId: smokeWorkspaceId } : { cwd: '/workspace' });
 const sessionId = created.sessionId || created;
 report('session/create', { sessionId: String(sessionId).slice(0, 24) });
 

@@ -36,7 +36,16 @@ function createGeneralBinder(options = {}) {
   const createSession = options.createSession || (async ({ cwd }) => {
     const { getApi } = require('../dsh/client');
     const api = await getApi();
-    const created = await api.createSession({ cwd });
+    let workspaceId = '';
+    if (typeof api.call === 'function') {
+      try {
+        const ws = await api.call('workspace/create', { request: { path: cwd } });
+        workspaceId = (ws && ws.workspace && ws.workspace.workspaceId) || (ws && ws.workspaceId) || '';
+      } catch (e) {
+        console.log('general: workspace/create не удался, создаю сессию по cwd:', e.message);
+      }
+    }
+    const created = await api.createSession(workspaceId ? { workspaceId } : { cwd });
     return created && (created.sessionId || created);
   });
 

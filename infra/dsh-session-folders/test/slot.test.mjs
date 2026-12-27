@@ -89,3 +89,13 @@ test('client source: exact openWorkspace id, stale pending cleared, retry and cl
   assert.match(source, /window\.clearInterval\(pendingTimer\)/, 'pending timer must be cleared on dispose')
   assert.match(source, /if \(!uiWorkspace\) return/)
 })
+
+
+test('folder visibility is registry-owned and never hides an unshown row', async () => {
+  const { readFileSync } = await import('node:fs')
+  const source = readFileSync(new URL('../client.js', import.meta.url), 'utf8')
+  assert.match(source, /state\.workspaces\.find\(item => Array\.isArray\(item\.sessionIds\) && item\.sessionIds\.includes\(sessionId\)\)/)
+  assert.match(source, /function folderShowsSession\(folder, sessionId\)/)
+  assert.ok(!/owner && owner\.workspaceId !== folder\.workspaceId/.test(source))
+  assert.match(source, /if \(workspaceId === undefined\) return \[\]/)
+})

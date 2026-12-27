@@ -13,7 +13,7 @@ export const name = 'stratum-session-folders'
 export const inject = ['connection']
 
 const ROUTES = '/api/stratum-folders'
-export const VERSION = '0.1.2'
+export const VERSION = '0.1.3'
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {

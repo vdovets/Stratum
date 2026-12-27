@@ -101,24 +101,28 @@ window.__ModuleLoader__.load({
     }
 
     function workspaceForSession(sessionId) {
+      // Владелец сессии — запись рабочего пространства (реестр DSH). cwd не подходит:
+      // сессия с cwd=/workspace вне реестра показывается DSH в «Разгруппировано».
+      return state.workspaces.find(item => Array.isArray(item.sessionIds) && item.sessionIds.includes(sessionId))
+    }
+
+    function folderShowsSession(folder, sessionId) {
+      if (!folder) return false
       const session = state.sessionsById[sessionId]
-      const cwd = session?.cwd
-      if (typeof cwd !== 'string' || cwd === '') return undefined
-      return state.workspaces.find(item => item.path === cwd)
+      if (!session) return false
+      if (session.blank === true) return false
+      if (state.archivedIds.has(sessionId)) return false
+      const owner = workspaceForSession(sessionId)
+      return owner !== undefined && owner.workspaceId === folder.workspaceId
     }
 
     function sessionsInFolder(folderId) {
       const result = []
+      const folder = state.folders.find(item => item.id === folderId)
       for (const [sessionId, assigned] of Object.entries(state.assignments)) {
         if (assigned !== folderId) continue
-        const session = state.sessionsById[sessionId]
-        if (!session) continue
-        if (session.blank === true) continue
-        const folder = state.folders.find(item => item.id === folderId)
-        const owner = workspaceForSession(sessionId)
-        if (folder && owner && owner.workspaceId !== folder.workspaceId) continue
-        if (state.archivedIds.has(sessionId)) continue
-        result.push({ sessionId, session })
+        if (!folderShowsSession(folder, sessionId)) continue
+        result.push({ sessionId, session: state.sessionsById[sessionId] })
       }
       result.sort((a, b) => Number(b.session.updatedAt || 0) - Number(a.session.updatedAt || 0))
       return result
@@ -337,7 +341,7 @@ window.__ModuleLoader__.load({
             const seen = new Set(item.seen || [])
             const fresh = ids.find(id => !seen.has(id) && (() => {
               const owner = workspaceForSession(id)
-              return !owner || owner.workspaceId === item.workspaceId
+              return owner !== undefined && owner.workspaceId === item.workspaceId
             })())
             if (fresh) {
               changed = true
@@ -503,7 +507,8 @@ window.__ModuleLoader__.load({
             headers: headers.map(header => [header.getAttribute('data-row-key'), header.getAttribute('aria-expanded')]),
             sessions: Object.keys(state.assignments).map(sessionId => {
               const session = state.sessionsById[sessionId]
-              return [sessionId, session ? [session.title, session.displayTitle, session.updatedAt, session.running] : null]
+              const ws = workspaceForSession(sessionId)
+              return [sessionId, session ? [session.title, session.displayTitle, session.updatedAt, session.running, state.archivedIds.has(sessionId), ws ? ws.workspaceId : ''] : null]
             }),
           })
           const folderIds = new Set(state.folders.map(folder => folder.id))
@@ -519,11 +524,12 @@ window.__ModuleLoader__.load({
             for (const [sessionId, folderId] of Object.entries(state.assignments)) {
               const folder = state.folders.find(item => item.id === folderId)
               if (folder === undefined) continue
-              const owner = workspaceForSession(sessionId)
-              if (owner && owner.workspaceId !== folder.workspaceId) continue
               const escaped = typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(sessionId) : sessionId.replace(/"/g, '\\"')
               const native = listArea.querySelector(`[data-row-key="session:${escaped}"]`)
-              if (native && !native.hasAttribute('data-ssf-hidden')) { intact = false; break }
+              if (native) {
+                const hidden = native.hasAttribute('data-ssf-hidden')
+                if (folderShowsSession(folder, sessionId) !== hidden) { intact = false; break }
+              }
             }
           }
           if (intact && signature === lastSignature) return
@@ -572,8 +578,9 @@ window.__ModuleLoader__.load({
             for (const [sessionId, folderId] of Object.entries(state.assignments)) {
               const folder = state.folders.find(item => item.id === folderId)
               if (folder === undefined) continue
-              const owner = workspaceForSession(sessionId)
-              if (owner && owner.workspaceId !== folder.workspaceId) continue
+              // Скрываем штатную строку только если сессия реально показана в папке;
+              // архивные/пустые/вне реестра остаются видны штатным списком.
+              if (!folderShowsSession(folder, sessionId)) continue
               const escaped = typeof CSS !== 'undefined' && typeof CSS.escape === 'function' ? CSS.escape(sessionId) : sessionId.replace(/"/g, '\\"')
               const native = listArea.querySelector(`[data-row-key="session:${escaped}"]`)
               if (native) {
@@ -629,13 +636,12 @@ window.__ModuleLoader__.load({
               if (sessionId === undefined) return []
               const workspace = workspaceForSession(sessionId)
               const workspaceId = workspace?.workspaceId
-              const folders = workspaceId === undefined
-                ? state.folders
-                : state.folders.filter(folder => folder.workspaceId === workspaceId)
+              if (workspaceId === undefined) return []
+              const folders = state.folders.filter(folder => folder.workspaceId === workspaceId)
               const current = state.assignments[sessionId]
               const children = folders.map(folder => ({
                 id: folder.id,
-                label: workspaceId === undefined ? `${folder.name} · ${workspaceTitle(folder.workspaceId)}` : folder.name,
+                label: folder.name,
                 disabled: current === folder.id,
                 run: () => { assignSession(sessionId, folder.id) },
               }))

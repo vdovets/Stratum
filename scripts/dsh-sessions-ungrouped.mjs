@@ -123,7 +123,7 @@ function dirBytes(dir) {
 
 export function parseArgs(argv) {
   const opts = {
-    mode: 'status', apply: false, verbose: false,
+    mode: 'status', apply: false, verbose: false, allowRunning: false, allowRecent: false,
     dshHome: process.env.DSH_HOME || join(homedir(), '.dsh'),
     session: process.env.DSH_SESSION_ID || '',
     rollback: null, root: REPO, minAgeHours: 24,
@@ -140,6 +140,8 @@ export function parseArgs(argv) {
     else if (a === '--archive') opts.mode = 'archive'
     else if (a === '--delete') opts.mode = 'delete'
     else if (a === '--apply') opts.apply = true
+    else if (a === '--allow-running') opts.allowRunning = true
+    else if (a === '--allow-recent') opts.allowRecent = true
     else if (a === '--verbose') opts.verbose = true
     else if (a === '--dsh-home') opts.dshHome = resolve(next())
     else if (a === '--session') opts.session = next()
@@ -373,6 +375,10 @@ async function doDelete(opts) {
     console.log(JSON.stringify({ mode: 'delete', dryRun: true, ...info, toDelete: ids.length, dirsFound: dirs.size, bytes, targets: selection.targets.map(t => ({ root: t.root, title: t.title, archived: t.archived })).slice(0, 30), protectedRows: selection.protectedRows.map(r => ({ root: r.root, title: r.title, reason: r.reason })) }, null, 2))
     return 0
   }
+  // Удаление каталогов при работающем DSH оставляет «призраков» в памяти хоста
+  // (в списке остаются записи без файлов до рестарта); это должно быть осознанным.
+  if (!opts.allowRunning) throw new Error('удаление при работающем DSH оставляет призраков до рестарта; остановите DSH или добавьте --allow-running осознанно')
+  if (opts.minAgeHours < 24 && !opts.allowRecent) throw new Error('защита недавних сессий: --min-age-hours меньше 24 требует --allow-recent')
   // защита: цели не должны быть в workspace/folder
   const attached = new Set(snap.workspaces.flatMap(w => w.sessionIds))
   for (const id of ids) {

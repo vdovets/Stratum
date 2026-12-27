@@ -27,6 +27,7 @@ const TOGGLE_ITEM_ID = "stratum.dshSessions.toggleArchived";
 const PORTAL_VSCODE_URL = "https://core.offlinenet.io/vscode.html";
 const ATTACHMENTS_DIR = ".dsh-attachments";
 const HIDDEN_WORKSPACE_PATHS = new Set(["/root/ioainet_io"]);
+const UNGROUPED_LABEL = "Разгруппировано";
 
 const EXTENSION_NOTES = {
     "harcochen.dsh-vsc-integration": {
@@ -338,20 +339,21 @@ function relativeTime(timestamp) {
 function makeGroup(sessions) {
     const byCwd = new Map();
     for (const session of sessions) {
-        const cwd = session.cwd || "(без рабочей папки)";
-        const group = byCwd.get(cwd) || [];
+        const group = byCwd.get(session.cwd || UNGROUPED_LABEL) || [];
         group.push(session);
-        byCwd.set(cwd, group);
+        byCwd.set(session.cwd || UNGROUPED_LABEL, group);
     }
     const groups = [];
     for (const [cwd, group] of byCwd) {
         group.sort((left, right) => right.updatedAt - left.updatedAt || left.title.localeCompare(right.title));
-        const label = cwd === "(без рабочей папки)" ? cwd : (path.basename(cwd) || cwd);
+        const label = cwd === UNGROUPED_LABEL || cwd === "(без рабочей папки)" ? cwd : (path.basename(cwd) || cwd);
         groups.push({ cwd, label, sessions: group });
     }
     groups.sort((left, right) => {
         if (left.cwd === "/workspace") return -1;
         if (right.cwd === "/workspace") return 1;
+        if (left.cwd === UNGROUPED_LABEL) return 1;
+        if (right.cwd === UNGROUPED_LABEL) return -1;
         return left.label.localeCompare(right.label) || left.cwd.localeCompare(right.cwd);
     });
     return groups;
@@ -426,8 +428,8 @@ class SessionsProvider {
             if (session.blank || session.origin === "subagent" || this.isHidden(session)) continue;
             const archived = this.archivedIds.has(session.sessionId);
             if (this.showArchived ? !archived : archived) continue;
-            const cwd = this.workspacePaths.get(session.sessionId) || session.cwd;
-            out.push(cwd === session.cwd ? session : { ...session, cwd });
+            const ownerPath = this.workspacePaths.get(session.sessionId);
+            out.push({ ...session, cwd: ownerPath || UNGROUPED_LABEL });
         }
         return out;
     }
@@ -439,8 +441,8 @@ class SessionsProvider {
         for (const session of this.sessions) {
             if (session.blank || session.origin !== "subagent" || this.isHidden(session)) continue;
             if (!this.archivedIds.has(session.sessionId)) continue;
-            const cwd = this.workspacePaths.get(session.sessionId) || session.cwd;
-            out.push(cwd === session.cwd ? session : { ...session, cwd });
+            const ownerPath = this.workspacePaths.get(session.sessionId);
+            out.push({ ...session, cwd: ownerPath || UNGROUPED_LABEL });
         }
         return out;
     }
