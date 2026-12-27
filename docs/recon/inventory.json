@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-27T18:30:23.793Z",
-  "commit": "ca0b5f56471d",
+  "generatedAt": "2026-12-27T19:05:59.279Z",
+  "commit": "72f5de134686",
   "totals": {
-    "files": 2961,
-    "bytes": 26751217,
+    "files": 2962,
+    "bytes": 26760769,
     "byType": {
-      "docs": 1426,
+      "docs": 1427,
       "other": 38,
       "config": 324,
       "code": 605,
@@ -16,7 +16,7 @@
       "shell": 112
     },
     "typeBytes": {
-      "docs": 10184473,
+      "docs": 10194025,
       "other": 228992,
       "config": 949107,
       "code": 6892571,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "3534e7e1b062fa5e12dd1f683a4b3fa9360f9c83d83563b681c2526b875e69e0"
+    "hash": "47f7e864df16cf5cdaa3cb0899552f8ac055056e169de57ef27d1242bc343ca2"
   },
   "modules": [
     {
@@ -857,8 +857,8 @@
     {
       "path": "docs/backlog.md",
       "type": "docs",
-      "bytes": 293461,
-      "sha256": "7a538749c3c5e7838b554f9382f6201898c1f844b253ea386a544c5b9eb3cbd0"
+      "bytes": 301484,
+      "sha256": "23080d79727c83f4a3896c91ad1726fb5062ec65897c0da66f24989c0e708fe2"
     },
     {
       "path": "docs/backup-checks.md",
@@ -7483,6 +7483,12 @@
       "type": "docs",
       "bytes": 1844,
       "sha256": "eba8c8096ce4fe1eee0aa12025806c6b1b2121487ffccfadabc376dbdb2635f8"
+    },
+    {
+      "path": "docs/sessions/2026-12-27-debt-sweep.md",
+      "type": "docs",
+      "bytes": 1529,
+      "sha256": "f8154a8933a5e48ad2e93e7dc29b825fb29e8b1c2bc84b8ca31b6c542bfec638"
     },
     {
       "path": "docs/sessions/2026-12-27-journal-slot-00.md",
