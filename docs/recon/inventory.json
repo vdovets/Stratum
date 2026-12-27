@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-27T18:17:56.213Z",
-  "commit": "7c2efe880f65",
+  "generatedAt": "2026-12-27T18:29:05.695Z",
+  "commit": "ca0b5f56471d",
   "totals": {
     "files": 2961,
-    "bytes": 26751157,
+    "bytes": 26751167,
     "byType": {
       "docs": 1426,
       "other": 38,
@@ -16,7 +16,7 @@
       "shell": 112
     },
     "typeBytes": {
-      "docs": 10184413,
+      "docs": 10184423,
       "other": 228992,
       "config": 949107,
       "code": 6892571,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "575ffe117f1ece8f58f4f93156dd0dd2ea099ab37611c945de8f654e03c51c63"
+    "hash": "82f4118290a467e6063e31527d71bcf76b60efd776b62e3651093f378abee48d"
   },
   "modules": [
     {
@@ -7493,8 +7493,8 @@
     {
       "path": "docs/sessions/2026-12-27-journal-topics-99-101.md",
       "type": "docs",
-      "bytes": 2873,
-      "sha256": "fd8f9b84c6b116367fdb1baab1964b8e5f834868181dcef655724da86e5e7b04"
+      "bytes": 2883,
+      "sha256": "7c172c6c30d750cc75d0a5827619aadf359607d48c825530c91e0f23d2e341bd"
     },
     {
       "path": "docs/sessions/2026-12-27-plan-subagent-tab.md",
