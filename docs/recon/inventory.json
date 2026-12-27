@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-27T19:18:09.774Z",
+  "generatedAt": "2026-12-27T19:21:10.506Z",
   "commit": "72f5de134686",
   "totals": {
     "files": 2964,
-    "bytes": 26778192,
+    "bytes": 26778865,
     "byType": {
       "docs": 1429,
       "other": 38,
@@ -16,7 +16,7 @@
       "shell": 112
     },
     "typeBytes": {
-      "docs": 10210890,
+      "docs": 10211563,
       "other": 228992,
       "config": 949217,
       "code": 6892571,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "9e9b18feafb6ec03e03b68fbbeb36bac22a28f1cf6bd4b275d46556aa8e484e9"
+    "hash": "0419d4ac621deeeec281d320edee2da21f7bbc1ac240bfb3932358daf32494e2"
   },
   "modules": [
     {
@@ -4241,8 +4241,8 @@
     {
       "path": "docs/reports/2026-12-27-4-kita-audit.md",
       "type": "docs",
-      "bytes": 12962,
-      "sha256": "b89e68c271da6b845d64b5d17bd758b32d17a971a21057b481c1470d9d749a32"
+      "bytes": 13357,
+      "sha256": "9b44d028623d424844e488209ef352661eccff3e1b85500cacd0938f833da64a"
     },
     {
       "path": "docs/reports/github-loop/2026-12-09.md",
@@ -7517,8 +7517,8 @@
     {
       "path": "docs/sessions/2026-12-27-tunnels-combiner.md",
       "type": "docs",
-      "bytes": 5401,
-      "sha256": "749f7547fae18c8df60fba1865c253db34689929dcbf3dd7e1674c197f6dcccc"
+      "bytes": 5679,
+      "sha256": "b07f6b09b1f32479fddeca9bdc010829c1e5d299e6dd73d5664495fa5cbad7ab"
     },
     {
       "path": "docs/sessions/active.md",
