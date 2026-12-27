@@ -21,18 +21,18 @@ guards: pending
 Итог сессии: ИИ/математика — факты и проверки скриптами; ИИ — только выводы.
 Портал: страницы mcp/plugins обновлены; `portal-sync --check` зелёный.
 ## Сделано
-- Комбайн: добавлен `Ensure-IoainetPplx` (ssh `-R 172.21.0.1:8410` или цикл `pplx-bridge.ps1 -All`); bat пересобран из `tunnels-all.ps1`; рабочие копии — `inbox/tunnels-all/` (README, `tunnels-all.ps1`, `build-tunnels-all.mjs`, `verify-tunnels.ps1`).
+- Комбайн: добавлен `Ensure-IoainetPplx` (ssh `-R 172.21.0.1:8410` или цикл `pplx-bridge.ps1 -All`); bat пересобран из `tunnels-all.ps1`; рабочие копии — `inbox/tunnels-all/`; аудит Spiral UI/Диспетчерской/плана — `docs/reports/2026-12-27-4-kita-audit.md` (live 18/19 API ok; audit snapshot собран; guards/facts красный — предложен фикс; 2-е мнение — `inbox/second-opinion-2026-12-27-plan-finish.md`, verified:false).
 - Ноутбук 27.12: bat/ps1 установлены (sha256 bat `e2f380c4…`, ps1 `8e595fff…`), синтаксис ok; задача `ioainet-pplx-bridge` отключена (Enabled=false), бэкап XML; VBS оставлен только с WSL keep-alive (бэкап `.bak-20261227`).
 - До перезагрузки проверено: порты 8000/1080/1081/13389/13390 слушают, `172.20.0.1:8410` отвечает (`perplexity-web-mcp 2.14.7`), SOCKS 1081 → Frankfurt DE; дубли `Desktop\ioainet_io\bridge.bat` и `tunnel-offlinenet.bat` отсутствуют.
 ## Проверки
 - `program-check` — чисто; `knowledge-map --check` — после `--write --accept`; `portal-sync --check --base origin/main` — зелёный; `check-session-card` — ок; `links-check` — ок.
 - Перезагрузка ноутбука ещё не выполнялась; ручные петли до 27.12 уходят при выходе — проверка после входа за владельцем.
 ## Сомнения
-- Дубль-задача отключена, но её запущенный экземпляр живёт до перезагрузки; старые ручные петли — тоже. Индекс сессий: активных 3 при лимите 2 — две чужие карточки.
+- Дубль-задача отключена, но её запущенный экземпляр живёт до перезагрузки; старые ручные петли — тоже. Индекс сессий: активных 3 при лимите 2 — две чужие карточки. Для финиша предложены 3 дела (E3 sync, E6.24 чужая сессия, E4.1 минимальный коммит) и заморозка E4.2/E5.
 ## Публикация
 нет
 ## Дифф
-- infra/dsh-laptop/README.md; docs/portal/mcp.md; docs/portal/plugins.md; docs/laptop-bridge.md; docs/history/2026-12-27-tunnels-all-combiner.md; docs/sessions/2026-12-27-tunnels-combiner.md; docs/sessions/active.md.
+- infra/dsh-laptop/README.md; docs/portal/mcp.md; docs/portal/plugins.md; docs/laptop-bridge.md; docs/history/2026-12-27-tunnels-all-combiner.md; docs/reports/2026-12-27-4-kita-audit.md; docs/sessions/2026-12-27-tunnels-combiner.md; docs/sessions/active.md.
 ## Долги
 - нет; открытые 14 ledger не менялись.
 проверено: 2026-12-27, program-check, knowledge-map, portal-sync, check-session-card, guard-facts.

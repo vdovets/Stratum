@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-27T19:11:06.895Z",
+  "generatedAt": "2026-12-27T19:15:00.955Z",
   "commit": "72f5de134686",
   "totals": {
-    "files": 2963,
-    "bytes": 26761942,
+    "files": 2964,
+    "bytes": 26775056,
     "byType": {
-      "docs": 1428,
+      "docs": 1429,
       "other": 38,
       "config": 324,
       "code": 605,
@@ -16,7 +16,7 @@
       "shell": 112
     },
     "typeBytes": {
-      "docs": 10195198,
+      "docs": 10208312,
       "other": 228992,
       "config": 949107,
       "code": 6892571,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "ef3b52247ac8edda056e67967760cddced1daaa10d893949b5bd2372ffed69d7"
+    "hash": "2c1241696f05211b2f471abd5dd51f371af9f8b445675502c47a083723bcf457"
   },
   "modules": [
     {
@@ -3029,8 +3029,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 196872,
-      "sha256": "521560b8cfb440b2569bd59bcb412753cb69ce60c586a89dff148257b830cfb1"
+      "bytes": 197587,
+      "sha256": "3e6068842baa6b782f9c51516ccf9ccb61e195e544247f1aad4b7db4dd515e6d"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -4237,6 +4237,12 @@
       "type": "docs",
       "bytes": 8116,
       "sha256": "09e1f1115b417f6208cc6f6a941e4b5bfac90d9d3e4f937c076304a5bad80386"
+    },
+    {
+      "path": "docs/reports/2026-12-27-4-kita-audit.md",
+      "type": "docs",
+      "bytes": 11963,
+      "sha256": "bcf0d5579487883bf366a82cded0dcf75f16c1be2ebdd2e6a93b4ce4f4e3b918"
     },
     {
       "path": "docs/reports/github-loop/2026-12-09.md",
@@ -7511,8 +7517,8 @@
     {
       "path": "docs/sessions/2026-12-27-tunnels-combiner.md",
       "type": "docs",
-      "bytes": 4267,
-      "sha256": "12482c67793c6ca7c8ac1b0c82bd8517fe9460a68bd9cd9997d078087703a683"
+      "bytes": 4703,
+      "sha256": "446c7c03971933a7b51017d4bf8f2c91dd3997cedcddfbdbeb27684a49d13359"
     },
     {
       "path": "docs/sessions/active.md",
