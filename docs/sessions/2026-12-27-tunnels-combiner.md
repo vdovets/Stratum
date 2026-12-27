@@ -2,7 +2,7 @@
 topic: Комбайн тоннелей и автозапуск ноутбука
 branch: docs/tunnels-combiner-27
 worktree: .worktrees/tunnels-combiner-27
-pr: —
+pr: '#1345'
 status: в работе
 state: active
 last-touched: 2026-12-27
