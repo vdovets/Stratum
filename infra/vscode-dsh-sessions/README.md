@@ -3,7 +3,7 @@
 Companion-расширение для `harcochen.dsh-vsc-integration` 0.12.0.
 Добавляет в контейнер **DSH** боковой панели три представления.
 
-## DSH Sessions (0.1.8)
+## DSH Sessions (0.1.11)
 
 Дерево строится по **двум** свежим источникам DSH (оба читают актуальный
 `dsh.serverUrl` из `User/settings.json` и новый launch-токен):
@@ -15,11 +15,15 @@ Companion-расширение для `harcochen.dsh-vsc-integration` 0.12.0.
 
 Что показывается:
 
-- **галочка снята (по умолчанию)** — только **активные** сессии из workspace
-  registry: `sessionIds` минус `archivedSessionIds`; пустые (`blank`) и subagent
-  скрыты; сессии вне workspace registry (старый «хвост» из 1178) не тянутся;
-- **галочка стоит** — только **архивные** сессии из `archivedSessionIds` (также без
-  blank/subagent);
+- **галочка снята (по умолчанию)** — все обычные активные сессии (не архивные),
+  включая сессии вне workspace registry; `blank` и subagent скрыты;
+- **галочка стоит** — все обычные архивные сессии (включая архивные вне registry);
+  `blank` и subagent скрыты;
+- визуальный архив ioainet (`/root/ioainet_io`) в VS Code скрыт: он остаётся только
+  в DSH как напоминание; активные/архивные ioainet-сессии в дерево не тянутся;
+- опция `stratum.dshSessions.showSubagents` (по умолчанию `false`): отдельная ветка
+  «Субагентные сессии» только в архивном режиме (только архивные; активные субагенты
+  не тянутся);
 - смешанного списка нет; в строке видно `активных N · архивных M` и режим;
 - клик по сессии открывает её через `dsh.switchSession(sessionId)`; кнопка
   `$(archive)` в заголовке и `DSH Sessions: Only Archived` дублируют чекбокс;
@@ -27,11 +31,12 @@ Companion-расширение для `harcochen.dsh-vsc-integration` 0.12.0.
   и **прошлый снимок** (если он был), а не все сессии; при первом сбое группы не
   показываются, запрос повторяется до 6 раз с шагом 5 с.
 
-На 22.12.2026 после DSH restart: `session/list` — 1198, workspace registry — 218
-(199 workspace + 7 crypto + 12 ioainet), archived — 227 (в списке 215, без blank —
-210), активных по registry после исключения blank — 17 (11 workspace + 3 crypto +
-3 ioainet), вне registry — 965 (скрыты). Если DSH web показывает меньше строк, это
-его локальная группировка/папки; дерево следует registry, а не числу видимых строк.
+На 27.12.2026 после отвязки ioainet и параллельной уборки: `session/list` — 1193,
+clean — 232, blank — 5, subagent — 956; нормальных активных — **29**, архивных — **200**
+(ioainet-архив скрыт в VS Code); registry — 229 (workspace 219 + crypto 10 + ioainet
+placeholder 0). Три оставшиеся ioainet-сессии переведены в архив; 11 старых удалены
+параллельной уборкой. В DSH workspace `ioainet_io (архив · ioainet.io)` остаётся
+визуальным напоминанием, но `/root/ioainet_io` пуст и не смонтирован.
 
 Почему раньше было 1178 и 401: DSH перезапустился в 17:31 UTC, token-sync записал
 новый токен в 17:32 UTC, но HarcoChen держал старый токен и получал
@@ -49,7 +54,9 @@ HarcoChen добавлен патч авто-переподключения пр
 - раскрываются описание, пакет, версия, статус (вкл/выкл, установлен/встроен,
   optional/removable, ошибка/read-only причина);
 - пункт «Управление плагинами» и кнопка `$(gear)` открывают штатную панель
-  HarcoChen (`dsh.managePlugins`); дерево read-only.
+  HarcoChen (`dsh.managePlugins`); в дереве у бандла есть кнопка `$(power)` для
+  включения/выключения (`pluginManager/setBundleEnabled`), read-only и ошибочные
+  бандлы не переключаются.
 
 ## Расширения VS Code
 
@@ -57,6 +64,23 @@ HarcoChen добавлен патч авто-переподключения пр
 имён, «Что делает / Зачем / Как пользоваться / Версия», действиями «Открыть
 карточку» и «Настройки». В конце — ссылка на `https://core.offlinenet.io/vscode.html`.
 Список обновляется при изменении набора расширений.
+
+## Вложения DSH как файлы
+
+В workspace автоматически синхронизируется зеркало вложений DSH в папку
+`.dsh-attachments` (systemd-таймер `dsh-attachments-sync.timer` на хосте,
+`infra/dsh-attachments/`):
+
+- `files/` — загруженные файлы с исходными именами: `files/<xx>/<hash>/<имя>`;
+- `media/` — объекты вложений (картинки/PDF/…), расширение определяется по
+  содержимому: `media/<xx>/<hash>.<ext>`;
+- `.dsh-attachments/README.md` и `index.json` — описание и счётчики.
+
+В DSH Sessions есть пункт **«Вложения DSH (файлы)»** и команда
+`DSH: Открыть папку вложений` (`stratum.dshSessions.openAttachments`), которая
+открывает README зеркала и показывает папку в Explorer. Копии доступны и в DSH
+(`/workspace/.dsh-attachments`), и в code-server; исходный стор DSH не меняется.
+Папка добавлена в `.gitignore`. Для отката: `infra/dsh-attachments/install.sh --rollback`.
 
 ## Требования
 

@@ -1,29 +1,29 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-27T20:02:39.325Z",
+  "generatedAt": "2026-12-27T20:03:29.863Z",
   "commit": "72f5de134686",
   "totals": {
-    "files": 2965,
-    "bytes": 26787573,
+    "files": 2971,
+    "bytes": 26836750,
     "byType": {
-      "docs": 1430,
+      "docs": 1432,
       "other": 38,
       "config": 324,
-      "code": 605,
+      "code": 607,
       "tests": 356,
       "assets": 98,
       "data": 2,
-      "shell": 112
+      "shell": 114
     },
     "typeBytes": {
-      "docs": 10218658,
+      "docs": 10239168,
       "other": 228992,
-      "config": 949056,
-      "code": 6890558,
-      "tests": 2007970,
+      "config": 950240,
+      "code": 6907058,
+      "tests": 2010383,
       "assets": 5820589,
       "data": 180967,
-      "shell": 490783
+      "shell": 499353
     },
     "modules": 42,
     "codeModules": 33,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "be01e8bef5b4621bab44f84acc5489b05032886615a14f3782e94ae83e9ce686"
+    "hash": "985cf0c3e25a2b91987b3e35c073b407c2b2b66f82582268d534c98b84cb1afc"
   },
   "modules": [
     {
@@ -543,13 +543,13 @@
     {
       "id": "PL-42",
       "name": "dsh-sessions",
-      "version": "0.1.8",
+      "version": "0.1.11",
       "path": "infra/vscode-dsh-sessions",
       "description": "Persistent tree of DSH sessions (active/archive), DSH plugins and VS Code extensions with click-to-open.",
       "status": "🕓 2026-12-22: пакет/установщик в ветке; после мержа — установка и проверка",
       "files": 4,
-      "bytes": 61545,
-      "hash": "76169e042db718de90c1fad67c37c5fbd0a4763a6cf4778cfaf6fd707c9fcaf4",
+      "bytes": 71558,
+      "hash": "1a174feb3bb873ec2daad99fa225654b4f0b61a012de126b25d35c2b445d7c27",
       "source": "package"
     }
   ],
@@ -725,8 +725,8 @@
     {
       "path": ".gitignore",
       "type": "config",
-      "bytes": 3103,
-      "sha256": "3ccbcdd6937c926b4ff2ca81d15a1569a9a0753098a003801902044a9b40327e"
+      "bytes": 3122,
+      "sha256": "8444cd2fc4c8de4672f9746f908dc357a68ee39d9c159f0b19de953e5a28c426"
     },
     {
       "path": "AGENTS.md",
@@ -2487,6 +2487,12 @@
       "sha256": "c923213b96cc9363db4c7abe0080434bf6a6b13a9d326a43f37ecce0257d17cc"
     },
     {
+      "path": "docs/history/2026-12-27-ioainet-detach-vscode.md",
+      "type": "docs",
+      "bytes": 9769,
+      "sha256": "4fded11bc651d54c4da7661aa3a9f606740a3d22c7fefd78891c9bad4e8bfafd"
+    },
+    {
       "path": "docs/history/2026-12-27-journal-topics-queue.md",
       "type": "docs",
       "bytes": 2107,
@@ -3372,7 +3378,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 120005,
-      "sha256": "6e763a281f299b94d371dd8bfd72344ce25f40fb57f08aba4d73fde4e4be77f2"
+      "sha256": "2b69a1bdcfa5a37875d4ff7a88c51da68e2dc5c11cf0ebd3ff1b49e8fac7540b"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -3389,8 +3395,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 63234,
-      "sha256": "0f05a89c38bbcd7631823f65a18c4c497887cdc03b5e18c1f1d68bd23a78db83"
+      "bytes": 64575,
+      "sha256": "9e3d5d5bb21e4bc7c65fec399577b0aece7b989ce2490c1a48d88613be8eda18"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -3611,8 +3617,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 160514,
-      "sha256": "514f215079eeef25f6bb364bd48fa34f4e559f9456c91f32f78d13975026fc59"
+      "bytes": 161494,
+      "sha256": "8c1bf685968de96d9307c4d3771179dda50ae7a31bdeda86554ccb1590ad065c"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3761,8 +3767,8 @@
     {
       "path": "docs/portal/vscode.md",
       "type": "docs",
-      "bytes": 19331,
-      "sha256": "daabe18e665feedd63621e9dfe4dd80d11b918ed94a39f10c3f1ff321e0be3e3"
+      "bytes": 22538,
+      "sha256": "f9bc2096eb53482a6ed2a18037e1c9df47885a4794c6098fac231f86b30610b2"
     },
     {
       "path": "docs/preflight.md",
@@ -7527,6 +7533,12 @@
       "sha256": "aad0f1570a4bb84ae6297b7b13e1ce531f3ef23e27b8e82434af63e18b2f3775"
     },
     {
+      "path": "docs/sessions/2026-12-27-vscode-dsh-final.md",
+      "type": "docs",
+      "bytes": 3183,
+      "sha256": "4a778d8372d96498a6d534360b0c6239a25fe7bf7fe0388a22082647f6994d24"
+    },
+    {
       "path": "docs/sessions/active.md",
       "type": "docs",
       "bytes": 2215,
@@ -8353,6 +8365,18 @@
       "type": "tests",
       "bytes": 5326,
       "sha256": "28f5264eee33647d0204924f9934aa9b39984302da306b180cd10c41c626954a"
+    },
+    {
+      "path": "infra/dsh-attachments/install.sh",
+      "type": "shell",
+      "bytes": 1979,
+      "sha256": "6028f52fd001a3ccf9d2cb670d106faed164a73029521ba97bf7ad69890d5092"
+    },
+    {
+      "path": "infra/dsh-attachments/sync-dsh-attachments.py",
+      "type": "code",
+      "bytes": 5490,
+      "sha256": "8de53fcabde812dfb95dfd740749548c2cdd531396a11cf5f9944abd1a0512a3"
     },
     {
       "path": "infra/dsh-control/CHANGELOG.md",
@@ -10291,6 +10315,18 @@
       "type": "tests",
       "bytes": 4080,
       "sha256": "948bd6ba2efe22d24c62081edef9d608c8799fc095944d6675abc83a5de6d574"
+    },
+    {
+      "path": "infra/ioainet-migration/detach-stratum.sh",
+      "type": "shell",
+      "bytes": 6591,
+      "sha256": "8987be932def41b918590d9f42805c42d11dfc5061a2f9d9903d620fe0920769"
+    },
+    {
+      "path": "infra/ioainet-migration/restore-sessions.py",
+      "type": "code",
+      "bytes": 4138,
+      "sha256": "192da276bfac355ab4d90ade844ef8d9e9beed6e5b640b8edf04ca5c554a7fa0"
     },
     {
       "path": "infra/ioainet-volume/install-remount-hook.sh",
@@ -12245,20 +12281,20 @@
     {
       "path": "infra/vscode-dsh-sessions/extension.js",
       "type": "code",
-      "bytes": 45096,
-      "sha256": "9711dea60f64f615022f1b9fd8dae39e8d13ab4213405730245497dd724d3f0e"
+      "bytes": 51914,
+      "sha256": "b8eb3fedb4856a22006ea0df2b780161ba9949eac4ac58c84d050260b8988b2f"
     },
     {
       "path": "infra/vscode-dsh-sessions/package.json",
       "type": "config",
-      "bytes": 4199,
-      "sha256": "38542d0d118a828d3e71442abecb6a4cfa36036b23620f91cb4f9aa3241dc53a"
+      "bytes": 5364,
+      "sha256": "165ead3e160507518b35593f8158895b7ac81b8669e120cd85bf3b23639beed0"
     },
     {
       "path": "infra/vscode-dsh-sessions/README.md",
       "type": "docs",
-      "bytes": 7855,
-      "sha256": "2bbc6ea6bd9c103bfc4927671a977d2b487221cff92aad86c049563ec0576f7b"
+      "bytes": 9885,
+      "sha256": "f5fecf6635e0953e67a8b2cf30a8a7ce92084459d3d2dc06f03ab0c1647303ef"
     },
     {
       "path": "infra/vscode-token-sync/vscode-dsh-token-sync.service",
@@ -17531,8 +17567,8 @@
     {
       "path": "scripts/portal-sync.mjs",
       "type": "code",
-      "bytes": 18273,
-      "sha256": "e738f3172d6c7d4b6d08dbfa4a38607e9ff86b976a82165860d1d327baf74fcf"
+      "bytes": 18327,
+      "sha256": "f30c78d4eddb58dd75408b8fc4c34493fe6a7816e23c98ae9583f5116fb2d063"
     },
     {
       "path": "scripts/portal-sync.test.mjs",
@@ -18329,8 +18365,8 @@
     {
       "path": "test/dsh-sessions.vsix",
       "type": "tests",
-      "bytes": 16057,
-      "sha256": "9b547b2a3d3ec07edec92ce4bf9f5b094399208d06a6364663ca3687035b0bab"
+      "bytes": 18470,
+      "sha256": "4c19f80db37fa37a489655866ac2cea023e2ef645d717e43a33a011d6dadd777"
     },
     {
       "path": "test/session-watchdog.test.mjs",

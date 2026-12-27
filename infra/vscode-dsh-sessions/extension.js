@@ -25,6 +25,8 @@ const ARCHIVE_POLL_MS = 500;
 const TOGGLE_COMMAND = "stratum.dshSessions.toggleArchived";
 const TOGGLE_ITEM_ID = "stratum.dshSessions.toggleArchived";
 const PORTAL_VSCODE_URL = "https://core.offlinenet.io/vscode.html";
+const ATTACHMENTS_DIR = ".dsh-attachments";
+const HIDDEN_WORKSPACE_PATHS = new Set(["/root/ioainet_io"]);
 
 const EXTENSION_NOTES = {
     "harcochen.dsh-vsc-integration": {
@@ -34,6 +36,18 @@ const EXTENSION_NOTES = {
     "stratum.dsh-sessions": {
         why: "Постоянное дерево сессий и плагинов в сайдбаре DSH; фильтр «только архивные» / «только активные».",
         how: "Галочка в DSH Sessions: стоит — только архивные, снята — только активные. Клик по сессии открывает её в чате.",
+    },
+    "eamodio.gitlens": {
+        why: "Git blame, история строк, сравнение веток и коммитов прямо в VS Code.",
+        how: "Открыть файл — виден blame в строке; панели GitLens в сайдбаре; лицензия/аккаунт по желанию.",
+    },
+    "kilocode.kilo-code": {
+        why: "AI-агент для кода в боковой панели (по умолчанию вне нашего DSH-чата).",
+        how: "Открыть панель Kilo Code; провайдера/ключ задать в его настройках (ключи не храним в git).",
+    },
+    "continue.continue": {
+        why: "Ассистент/агент Continue с выбором локальной или внешней модели.",
+        how: "Открыть панель Continue; выбрать модель и провайдера в настройках расширения.",
     },
     "github.vscode-pull-request-github": {
         why: "PR и issues GitHub прямо в VS Code.",
@@ -366,6 +380,7 @@ class SessionsProvider {
         this.loading = undefined;
         this.error = undefined;
         this.showArchived = vscode.workspace.getConfiguration("stratum.dshSessions").get("showArchived", false) === true;
+        this.showSubagents = vscode.workspace.getConfiguration("stratum.dshSessions").get("showSubagents", false) === true;
     }
 
     fire() {
@@ -375,6 +390,16 @@ class SessionsProvider {
     setShowArchived(checked) {
         this.showArchived = checked === true;
         this.fire();
+    }
+
+    setShowSubagents(checked) {
+        this.showSubagents = checked === true;
+        this.fire();
+    }
+
+    isHidden(session) {
+        const cwd = this.workspacePaths.get(session.sessionId) || session.cwd || "";
+        return HIDDEN_WORKSPACE_PATHS.has(String(cwd).replace(/\/+$/, ""));
     }
 
     dispose() {
@@ -387,9 +412,9 @@ class SessionsProvider {
         let active = 0;
         let archived = 0;
         for (const session of this.sessions) {
-            if (session.blank || session.origin === "subagent") continue;
+            if (session.blank || session.origin === "subagent" || this.isHidden(session)) continue;
             if (this.archivedIds.has(session.sessionId)) archived += 1;
-            else if (this.accountedIds.has(session.sessionId)) active += 1;
+            else active += 1;
         }
         return { active, archived };
     }
@@ -398,13 +423,22 @@ class SessionsProvider {
         if (!this.archiveReady) return [];
         const out = [];
         for (const session of this.sessions) {
-            if (session.blank || session.origin === "subagent") continue;
+            if (session.blank || session.origin === "subagent" || this.isHidden(session)) continue;
             const archived = this.archivedIds.has(session.sessionId);
-            if (this.showArchived) {
-                if (!archived) continue;
-            } else {
-                if (archived || !this.accountedIds.has(session.sessionId)) continue;
-            }
+            if (this.showArchived ? !archived : archived) continue;
+            const cwd = this.workspacePaths.get(session.sessionId) || session.cwd;
+            out.push(cwd === session.cwd ? session : { ...session, cwd });
+        }
+        return out;
+    }
+
+    visibleSubagentSessions() {
+        // Отдельная ветка только в архивном режиме: активные субагенты не тянем.
+        if (!this.archiveReady || !this.showArchived) return [];
+        const out = [];
+        for (const session of this.sessions) {
+            if (session.blank || session.origin !== "subagent" || this.isHidden(session)) continue;
+            if (!this.archivedIds.has(session.sessionId)) continue;
             const cwd = this.workspacePaths.get(session.sessionId) || session.cwd;
             out.push(cwd === session.cwd ? session : { ...session, cwd });
         }
@@ -484,10 +518,10 @@ class SessionsProvider {
             item.description = this.showArchived
                 ? `показаны только архивные · архивных ${archived} · активных ${active}`
                 : `показаны только активные · активных ${active} · архивных ${archived}`;
-            item.tooltip = "Галочка установлена — видны только архивные. Снята — только активные. Смешанного списка нет.";
+            item.tooltip = "Галочка установлена — видны только архивные. Снята — только активные. Смешанного списка нет. Показаны все обычные сессии, включая вне registry; ioainet-архив скрыт в VS Code.";
         } else {
             item.description = `список DSH не получен · активных ${active} · архивных ${archived}`;
-            item.tooltip = `workspace/follow не получен: ${this.archiveError || "причина неизвестна"}. Чужие/неучтённые сессии не подставляются.`;
+            item.tooltip = `workspace/follow не получен: ${this.archiveError || "причина неизвестна"}. Показан прошлый снимок, если он был.`;
         }
         item.checkboxState = {
             state: this.showArchived ? vscode.TreeItemCheckboxState.Checked : vscode.TreeItemCheckboxState.Unchecked,
@@ -502,6 +536,14 @@ class SessionsProvider {
         if (!element) {
             await this.load();
             const items = [this.toggleItem()];
+            const attachmentsItem = infoItem(
+                "Вложения DSH (файлы)",
+                ".dsh-attachments",
+                "Автоматическое зеркало вложений DSH: files/ с исходными именами и media/ с расширениями по содержимому. Обновляется systemd-таймером на хосте.",
+            );
+            attachmentsItem.iconPath = new vscode.ThemeIcon("paperclip");
+            attachmentsItem.command = { command: "stratum.dshSessions.openAttachments", title: "Открыть вложения DSH" };
+            items.push(attachmentsItem);
             if (this.error) {
                 const errorItem = new vscode.TreeItem("Не удалось загрузить список сессий — нажмите для повтора", vscode.TreeItemCollapsibleState.None);
                 errorItem.tooltip = this.error;
@@ -529,9 +571,8 @@ class SessionsProvider {
                     items.push(infoItem(
                         this.showArchived ? "Архивных сессий нет" : "Активных сессий нет",
                         "",
-                        "Список пуст для выбранного режима. Учитываются только сессии из workspace/follow.",
+                        "Список пуст для выбранного режима. Учитываются все обычные сессии; subagent/blank скрыты.",
                     ));
-                    return items;
                 }
                 for (const group of groups) {
                     const item = new vscode.TreeItem(group.label, vscode.TreeItemCollapsibleState.Collapsed);
@@ -543,7 +584,29 @@ class SessionsProvider {
                     items.push(item);
                 }
             }
+            if (this.showSubagents && this.showArchived) {
+                const subagents = this.visibleSubagentSessions();
+                if (subagents.length) {
+                    const branch = new vscode.TreeItem(`Субагентные сессии (${subagents.length})`, vscode.TreeItemCollapsibleState.Collapsed);
+                    branch.description = "отдельная ветка · только архивные";
+                    branch.tooltip = "Субагентные сессии показываются отдельно и только в архивном режиме; активные субагенты не тянутся.";
+                    branch.iconPath = new vscode.ThemeIcon("rocket");
+                    branch.dshSubagentBranch = subagents;
+                    items.push(branch);
+                }
+            }
             return items;
+        }
+        if (element.dshSubagentBranch) {
+            return makeGroup(element.dshSubagentBranch).map((group) => {
+                const item = new vscode.TreeItem(group.label, vscode.TreeItemCollapsibleState.Collapsed);
+                item.description = `${group.sessions.length} · ${group.cwd}`;
+                item.tooltip = group.cwd;
+                item.iconPath = new vscode.ThemeIcon("folder");
+                item.contextValue = "dshGroup";
+                item.dshGroup = group;
+                return item;
+            });
         }
         if (element.dshGroup) {
             return element.dshGroup.sessions.map((session) => {
@@ -641,6 +704,28 @@ class PluginsProvider {
         return item;
     }
 
+    async toggleBundle(item) {
+        const bundle = item && item.dshBundle;
+        if (!bundle || typeof bundle.name !== "string") return;
+        if (bundle.readOnlyReason) {
+            void vscode.window.showWarningMessage(`DSH: плагин ${bundle.name} только для чтения: ${bundle.readOnlyReason}`);
+            return;
+        }
+        if (bundle.errorCode) {
+            void vscode.window.showErrorMessage(`DSH: плагин ${bundle.name} с ошибкой загрузки (${bundle.errorCode}) не переключается`);
+            return;
+        }
+        const enabled = !bundle.enabled;
+        try {
+            await dshRpc("pluginManager/setBundleEnabled", { name: bundle.name, enabled });
+            await this.refresh(true);
+            vscode.window.setStatusBarMessage(`DSH: ${bundle.name} — ${enabled ? "включён" : "выключен"}`, 5000);
+        } catch (error) {
+            const message = error instanceof Error ? error.message : String(error);
+            void vscode.window.showErrorMessage(`DSH: не удалось переключить плагин ${bundle.name}: ${message}`);
+        }
+    }
+
     groupItem(label, description, bundles) {
         const item = new vscode.TreeItem(label, vscode.TreeItemCollapsibleState.Collapsed);
         item.description = description;
@@ -696,7 +781,7 @@ class PluginsProvider {
             items.push(infoItem("Статус", state.join(" · "), state.join(" · ")));
             if (bundle.errorCode) items.push(infoItem("Ошибка", String(bundle.errorCode), String(bundle.errorCode)));
             if (bundle.readOnlyReason) items.push(infoItem("Только чтение", String(bundle.readOnlyReason), String(bundle.readOnlyReason)));
-            const manage = infoItem("Управление плагинами", "открыть DSH: Manage Runtime plugins", "Открывает штатную панель HarcoChen; боковое дерево только показывает состояние.");
+            const manage = infoItem("Управление плагинами", "открыть DSH: Manage Runtime plugins", "Открывает штатную панель HarcoChen; в боковом дереве можно включать/выключать бандл иконкой справа.");
             manage.iconPath = new vscode.ThemeIcon("gear");
             manage.command = { command: "dsh.managePlugins", title: "Manage Runtime plugins" };
             items.push(manage);
@@ -859,6 +944,18 @@ function activate(context) {
             void vscode.window.showErrorMessage(`DSH: не удалось открыть сессию: ${message}`);
         }
     }));
+    context.subscriptions.push(vscode.commands.registerCommand("stratum.dshSessions.openAttachments", async () => {
+        const folders = vscode.workspace.workspaceFolders || [];
+        const folder = folders.find((candidate) => candidate.uri.scheme === "file" && fs.existsSync(path.join(candidate.uri.fsPath, ATTACHMENTS_DIR)));
+        if (!folder) {
+            void vscode.window.showWarningMessage("DSH: папка .dsh-attachments ещё не создана — дождитесь синхронизации");
+            return;
+        }
+        const dir = path.join(folder.uri.fsPath, ATTACHMENTS_DIR);
+        const readme = path.join(dir, "README.md");
+        try { await vscode.commands.executeCommand("vscode.open", vscode.Uri.file(fs.existsSync(readme) ? readme : dir)); } catch {}
+        try { await vscode.commands.executeCommand("revealInExplorer", vscode.Uri.file(dir)); } catch {}
+    }));
 
     context.subscriptions.push(vscode.workspace.onDidChangeConfiguration((event) => {
         if (event.affectsConfiguration("dsh.serverUrl") || event.affectsConfiguration("dsh.serverToken")) {
@@ -869,6 +966,10 @@ function activate(context) {
         if (event.affectsConfiguration("stratum.dshSessions.showArchived")) {
             const next = vscode.workspace.getConfiguration("stratum.dshSessions").get("showArchived", false) === true;
             if (provider.showArchived !== next) provider.setShowArchived(next);
+        }
+        if (event.affectsConfiguration("stratum.dshSessions.showSubagents")) {
+            const next = vscode.workspace.getConfiguration("stratum.dshSessions").get("showSubagents", false) === true;
+            if (provider.showSubagents !== next) provider.setShowSubagents(next);
         }
     }));
 
@@ -889,6 +990,9 @@ function activate(context) {
             const message = error instanceof Error ? error.message : String(error);
             void vscode.window.showErrorMessage(`DSH: не удалось открыть управление плагинами: ${message}`);
         }
+    }));
+    context.subscriptions.push(vscode.commands.registerCommand("stratum.dshPlugins.toggleBundle", async (item) => {
+        await pluginsProvider.toggleBundle(item);
     }));
 
     const extensionsProvider = new ExtensionsProvider();
