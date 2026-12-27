@@ -2,7 +2,7 @@
 topic: журнал — ночной выпуск 2026-12-28 00:00 (ioainet на своём контуре; разбор плана четырьмя китами)
 branch: journal/2026-12-28-00
 worktree: .worktrees/journal-2026-12-28-00
-pr: —
+pr: "#1347"
 date: 2026-12-28
 last-touched: 2026-12-28
 status: влито
