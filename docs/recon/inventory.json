@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-26T22:16:10.835Z",
-  "commit": "ddabc0b0c0a6",
+  "generatedAt": "2026-12-27T09:08:52.020Z",
+  "commit": "29d63f6c8ec2",
   "totals": {
-    "files": 2951,
-    "bytes": 26721444,
+    "files": 2962,
+    "bytes": 26776383,
     "byType": {
-      "docs": 1416,
+      "docs": 1427,
       "other": 38,
       "config": 324,
       "code": 605,
@@ -16,9 +16,9 @@
       "shell": 112
     },
     "typeBytes": {
-      "docs": 10156987,
+      "docs": 10210509,
       "other": 228992,
-      "config": 947344,
+      "config": 948761,
       "code": 6892571,
       "tests": 2006671,
       "assets": 5820420,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "0fff0cd2b260ce3828fec00d87319a590ee11f425b48da0da37eff55976b8f67"
+    "hash": "4e25ac4a074f1c111e305697af30909a921f9f7833919cf6e63c8db5f97ad394"
   },
   "modules": [
     {
@@ -7479,6 +7479,12 @@
       "sha256": "eba8c8096ce4fe1eee0aa12025806c6b1b2121487ffccfadabc376dbdb2635f8"
     },
     {
+      "path": "docs/sessions/2026-12-27-journal-release-12.md",
+      "type": "docs",
+      "bytes": 3813,
+      "sha256": "b32fdec419ab1547e6ed733adc5ca2728d5c5ac3b3d609a32fb39322b51c17f9"
+    },
+    {
       "path": "docs/sessions/active.md",
       "type": "docs",
       "bytes": 2035,
@@ -12359,8 +12365,8 @@
     {
       "path": "journal/editorial-log.md",
       "type": "docs",
-      "bytes": 99370,
-      "sha256": "90fa23e81e7e47ee5ba451a522ed0acf9cfd0b38fdceef1d8a80801fab853882"
+      "bytes": 108291,
+      "sha256": "216474be7c8fd43a615b5fab79b79ff38a8e9de64abaa28790e30b9b189fc654"
     },
     {
       "path": "journal/entries/2026-11-29-stratum-start.md",
@@ -12759,6 +12765,36 @@
       "sha256": "e60a5cb8a11fffc8abac908a4aad1ec98e00b57c449dc88c246f67eeb8e5e876"
     },
     {
+      "path": "journal/entries/2026-12-26-notes-live.md",
+      "type": "docs",
+      "bytes": 3942,
+      "sha256": "1f2880a167167c07d8acd754d5d480288c1f866bec49d7494cba16fcc7a3bdad"
+    },
+    {
+      "path": "journal/entries/2026-12-26-plane-502-pin.md",
+      "type": "docs",
+      "bytes": 4606,
+      "sha256": "0b77a01ed55d391894b3e57cd569111dca451fd83cf86a94afc79d2339db338d"
+    },
+    {
+      "path": "journal/entries/2026-12-27-mcp-token-scope.md",
+      "type": "docs",
+      "bytes": 3520,
+      "sha256": "76eb63739594c1495a178d9f9e88f0af87d87d3cd562969fc985506e4921ec5f"
+    },
+    {
+      "path": "journal/entries/2026-12-27-socket-proxy.md",
+      "type": "docs",
+      "bytes": 4245,
+      "sha256": "ef4d590ccc9a5eca1f6120a85b418daebb010badf924bfc1b17786d882a7f146"
+    },
+    {
+      "path": "journal/entries/2026-12-27-weekly-digest.md",
+      "type": "docs",
+      "bytes": 8449,
+      "sha256": "b329d1a96cf0d2abe79b4d03478c621e5d5270c585f3f47c881a47310efefc84"
+    },
+    {
       "path": "journal/entries/en/2026-11-29-stratum-start.md",
       "type": "docs",
       "bytes": 1389,
@@ -13155,6 +13191,36 @@
       "sha256": "07ff2619deb7e8a323ecac416b275bae2071267319249447dce2990c4ffc9798"
     },
     {
+      "path": "journal/entries/en/2026-12-26-notes-live.md",
+      "type": "docs",
+      "bytes": 2501,
+      "sha256": "4fb4729bd53b5e429ff42db88ce382971a5dfd7ce5694347827cb9e015bee9b4"
+    },
+    {
+      "path": "journal/entries/en/2026-12-26-plane-502-pin.md",
+      "type": "docs",
+      "bytes": 3050,
+      "sha256": "29be97754e27d9d08015ae04dc47ccf1b42f4da2da2138fcf0a6f27c36d165ad"
+    },
+    {
+      "path": "journal/entries/en/2026-12-27-mcp-token-scope.md",
+      "type": "docs",
+      "bytes": 2237,
+      "sha256": "18526ac11a635176bd924537eaec769aaf24a91a454eba9ae42a36cc721cc0ed"
+    },
+    {
+      "path": "journal/entries/en/2026-12-27-socket-proxy.md",
+      "type": "docs",
+      "bytes": 2517,
+      "sha256": "31515dfee1f44cf7073a03853aee94de8a33316693c9c90d2e4a51609d4b381a"
+    },
+    {
+      "path": "journal/entries/en/2026-12-27-weekly-digest.md",
+      "type": "docs",
+      "bytes": 5721,
+      "sha256": "de95761d7b018974824cf81cdd935a65441bf4520b47568078e6231e61eb3a7c"
+    },
+    {
       "path": "journal/incidents.json",
       "type": "config",
       "bytes": 541,
@@ -13217,8 +13283,8 @@
     {
       "path": "journal/test-findings.json",
       "type": "config",
-      "bytes": 17429,
-      "sha256": "b084ad224fd1c1724efa7b9bc12a878a639ee4424505ec4b75936a296d591d18"
+      "bytes": 18846,
+      "sha256": "4d59f62c2b32cb03a867d0d1b6d53ba5bb8bb9c4061aca444c745fb24eb036e3"
     },
     {
       "path": "journal/test-plan.json",
@@ -13230,7 +13296,7 @@
       "path": "journal/test-status.json",
       "type": "config",
       "bytes": 12242,
-      "sha256": "63fb9b9e9965d29e8da6602e7d7f56e41e66cf973a3baf3a32d2dd95dd35064a"
+      "sha256": "d249b52415faec3c61e17e3201a9b2a891c32f1370a4b9a76b1ad563b639bfcc"
     },
     {
       "path": "journal/topics-backlog.md",
