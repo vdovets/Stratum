@@ -1,25 +1,25 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-27T19:45:29.923Z",
+  "generatedAt": "2026-12-27T20:01:08.543Z",
   "commit": "72f5de134686",
   "totals": {
-    "files": 2966,
-    "bytes": 26793912,
+    "files": 2967,
+    "bytes": 26800394,
     "byType": {
       "docs": 1428,
       "other": 38,
       "config": 324,
-      "code": 606,
+      "code": 607,
       "tests": 356,
       "assets": 98,
       "data": 2,
       "shell": 114
     },
     "typeBytes": {
-      "docs": 10202693,
+      "docs": 10204983,
       "other": 228992,
       "config": 950291,
-      "code": 6904879,
+      "code": 6909071,
       "tests": 2009084,
       "assets": 5820420,
       "data": 178200,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "3a9f8fc643f71e485fc6fcd61a0032fd72dc19f1504adbc128b436b1527f6b61"
+    "hash": "ddecbf402fd1c56d221ce7c4e06983e0bb3f730b96641fa7bbdf753b1f965276"
   },
   "modules": [
     {
@@ -2489,8 +2489,8 @@
     {
       "path": "docs/history/2026-12-27-ioainet-detach-vscode.md",
       "type": "docs",
-      "bytes": 8097,
-      "sha256": "8c704442a222a45cb204ba4124fa0f954ff64bfea60a7e97445c7556f7f25f1d"
+      "bytes": 9769,
+      "sha256": "4fded11bc651d54c4da7661aa3a9f606740a3d22c7fefd78891c9bad4e8bfafd"
     },
     {
       "path": "docs/history/2026-12-27-journal-topics-queue.md",
@@ -3366,7 +3366,7 @@
       "path": "docs/portal/build.py",
       "type": "code",
       "bytes": 120005,
-      "sha256": "b0e70adaf308916be319c72d5963b9489304896ff6935b420cd7ef24dea6aec5"
+      "sha256": "2b69a1bdcfa5a37875d4ff7a88c51da68e2dc5c11cf0ebd3ff1b49e8fac7540b"
     },
     {
       "path": "docs/portal/catalog_page.py",
@@ -3383,8 +3383,8 @@
     {
       "path": "docs/portal/CHANGELOG.md",
       "type": "docs",
-      "bytes": 64151,
-      "sha256": "b721744900cf5a5f1c1e7dbb0c40b35519624f3e4dd8c0b9902834adb13c3947"
+      "bytes": 64575,
+      "sha256": "9e3d5d5bb21e4bc7c65fec399577b0aece7b989ce2490c1a48d88613be8eda18"
     },
     {
       "path": "docs/portal/checks_page.py",
@@ -3755,8 +3755,8 @@
     {
       "path": "docs/portal/vscode.md",
       "type": "docs",
-      "bytes": 22095,
-      "sha256": "ca07e976955a07b97f08c8178b2740618dc7a80b73cac5a667edbe016cae346e"
+      "bytes": 22538,
+      "sha256": "f9bc2096eb53482a6ed2a18037e1c9df47885a4794c6098fac231f86b30610b2"
     },
     {
       "path": "docs/preflight.md",
@@ -7511,14 +7511,14 @@
     {
       "path": "docs/sessions/2026-12-27-vscode-dsh-final.md",
       "type": "docs",
-      "bytes": 3194,
-      "sha256": "22c5f5dca8e2ca0b21953bb3e443ddf61a5b9a4aca94cc77f223d5f71f5474a9"
+      "bytes": 3183,
+      "sha256": "4a778d8372d96498a6d534360b0c6239a25fe7bf7fe0388a22082647f6994d24"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2469,
-      "sha256": "c3276f4133c3dfda4843dec53247d9380c45d61330b74c58a255baf9b727a1be"
+      "bytes": 2231,
+      "sha256": "aea2337a013fd65a44d18400a03993eb395817682565711c9c2f42b56942082f"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -10297,6 +10297,12 @@
       "type": "shell",
       "bytes": 6591,
       "sha256": "8987be932def41b918590d9f42805c42d11dfc5061a2f9d9903d620fe0920769"
+    },
+    {
+      "path": "infra/ioainet-migration/restore-sessions.py",
+      "type": "code",
+      "bytes": 4138,
+      "sha256": "192da276bfac355ab4d90ade844ef8d9e9beed6e5b640b8edf04ca5c554a7fa0"
     },
     {
       "path": "infra/ioainet-volume/install-remount-hook.sh",
@@ -17537,8 +17543,8 @@
     {
       "path": "scripts/portal-sync.mjs",
       "type": "code",
-      "bytes": 18273,
-      "sha256": "e738f3172d6c7d4b6d08dbfa4a38607e9ff86b976a82165860d1d327baf74fcf"
+      "bytes": 18327,
+      "sha256": "f30c78d4eddb58dd75408b8fc4c34493fe6a7816e23c98ae9583f5116fb2d063"
     },
     {
       "path": "scripts/portal-sync.test.mjs",
