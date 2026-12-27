@@ -443,7 +443,43 @@
       "got": "ru/2026-12-26-api-v1-slices 404 undefinedxundefined undefined; en/2026-12-26-api-v1-slices 404 undefinedxundefined undefined",
       "found": "2026-12-25T21:01:40Z",
       "fixed": "2026-12-25T21:04:57Z"
+    },
+    {
+      "id": "J-03",
+      "title": "Все записи RU и EN",
+      "status": "fixed",
+      "expected": "200 для всех; нет пустых",
+      "got": "/posts/2026-12-27-weekly-digest.html 404; /en/posts/2026-12-27-weekly-digest.html 404",
+      "found": "2026-12-27T09:01:34Z",
+      "fixed": "2026-12-27T09:04:58Z"
+    },
+    {
+      "id": "J-19",
+      "title": "EN-лента",
+      "status": "fixed",
+      "expected": "число постов совпадает с entries/en, заголовки непустые",
+      "got": "70 постов, заголовков 70",
+      "found": "2026-12-27T09:01:34Z",
+      "fixed": "2026-12-27T09:04:58Z"
+    },
+    {
+      "id": "J-59",
+      "title": "OG-обложки файлами",
+      "status": "fixed",
+      "expected": "200, image/png, 1200×630",
+      "got": "ru/2026-12-27-weekly-digest 404 undefinedxundefined undefined; en/2026-12-27-weekly-digest 404 undefinedxundefined undefined",
+      "found": "2026-12-27T09:01:34Z",
+      "fixed": "2026-12-27T09:04:58Z"
+    },
+    {
+      "id": "J-58",
+      "title": "Дайджест: пара и ссылки",
+      "status": "fixed",
+      "expected": "200 у обоих, один h1, все ссылки живые",
+      "got": "2026-12-27-weekly-digest: ru 404, en 404, пара true, h1 0",
+      "found": "2026-12-27T09:01:34Z",
+      "fixed": "2026-12-27T09:04:58Z"
     }
   ],
-  "updated": "2026-12-25T21:04:57Z"
+  "updated": "2026-12-27T09:04:58Z"
 }
