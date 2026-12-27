@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-27T19:15:59.319Z",
+  "generatedAt": "2026-12-27T19:18:09.774Z",
   "commit": "72f5de134686",
   "totals": {
     "files": 2964,
-    "bytes": 26775831,
+    "bytes": 26778192,
     "byType": {
       "docs": 1429,
       "other": 38,
@@ -16,7 +16,7 @@
       "shell": 112
     },
     "typeBytes": {
-      "docs": 10208529,
+      "docs": 10210890,
       "other": 228992,
       "config": 949217,
       "code": 6892571,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "8a64307ad0dee5c626693553afed92eae03e1a643bb2bbff8b56422f35252709"
+    "hash": "9e9b18feafb6ec03e03b68fbbeb36bac22a28f1cf6bd4b275d46556aa8e484e9"
   },
   "modules": [
     {
@@ -2495,8 +2495,8 @@
     {
       "path": "docs/history/2026-12-27-tunnels-all-combiner.md",
       "type": "docs",
-      "bytes": 2890,
-      "sha256": "478a4eb6cbfc64b02f900b0876f28c0c65e31a2fd2e119ab2dc62038e300253d"
+      "bytes": 3320,
+      "sha256": "cd6ab980950fc373f7bbed1ff14e9bb0939b0c2089f4336a91018a625cdfc2ae"
     },
     {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
@@ -3029,8 +3029,8 @@
     {
       "path": "docs/knowledge-map.md",
       "type": "docs",
-      "bytes": 197587,
-      "sha256": "3e6068842baa6b782f9c51516ccf9ccb61e195e544247f1aad4b7db4dd515e6d"
+      "bytes": 197650,
+      "sha256": "79ef176aa8e9068028de26d451893a76b7c796c3af826883a7a97fbaa635b381"
     },
     {
       "path": "docs/kuma-antivirus.md",
@@ -3065,8 +3065,8 @@
     {
       "path": "docs/laptop-bridge.md",
       "type": "docs",
-      "bytes": 13863,
-      "sha256": "706a6129be623bd350391524032be22544b29e8d02336ce68ff48f906a3b8f09"
+      "bytes": 14226,
+      "sha256": "642b2137b664c398796771a488e5db1e3c7a628f45caa3fb4b505d04d789925d"
     },
     {
       "path": "docs/laptop-sensor-lazy.md",
@@ -4241,8 +4241,8 @@
     {
       "path": "docs/reports/2026-12-27-4-kita-audit.md",
       "type": "docs",
-      "bytes": 12101,
-      "sha256": "344dc789f05ba760f754b51b7bc94db1f25f5514bb1c05139abe0dd6f4c8d71a"
+      "bytes": 12962,
+      "sha256": "b89e68c271da6b845d64b5d17bd758b32d17a971a21057b481c1470d9d749a32"
     },
     {
       "path": "docs/reports/github-loop/2026-12-09.md",
@@ -7517,8 +7517,8 @@
     {
       "path": "docs/sessions/2026-12-27-tunnels-combiner.md",
       "type": "docs",
-      "bytes": 4782,
-      "sha256": "c95f9506899a94873db5144c1ab1aa6393cbad06a3be5ec40d8a3c0511fb097b"
+      "bytes": 5401,
+      "sha256": "749f7547fae18c8df60fba1865c253db34689929dcbf3dd7e1674c197f6dcccc"
     },
     {
       "path": "docs/sessions/active.md",
@@ -8615,8 +8615,8 @@
     {
       "path": "infra/dsh-laptop/README.md",
       "type": "docs",
-      "bytes": 11828,
-      "sha256": "15003bf24ebde45015045f61ccf6de50b0c1292f20864358df662a1c72db7585"
+      "bytes": 11853,
+      "sha256": "86526c3cd346acb82ee4864b5fc3e7b15c5d90d6a204e2e0b5ebc8456070cb71"
     },
     {
       "path": "infra/dsh-laptop/setup.sh",

@@ -147,7 +147,7 @@ ioainet (`ioainet-tunnel.bat`: 9443/8081/8443/13389/SOCKS 1080), ioainet Perplex
 stratum RDP `127.0.0.1:13390` и stratum SOCKS `127.0.0.1:1081`. Задача `dsh-laptop-bridge` при
 входе запускает `tunnels-all.bat`; дублирующая задача `ioainet-pplx-bridge` отключена 27.12
 (бэкап XML `ioainet-pplx-bridge.backup.xml`). Перезагрузка после этой правки ещё не
-проверялась; ручные петли до 27.12 уходят при выходе.
+проверялась; ручные петли до 27.12 уходят при выходе/перезагрузке.
 
 Проверка после входа: `http://127.0.0.1:8790/health` → 200 и 6/6; `node infra/laptop-bridge/probe.mjs` → ok.
 Секреты переносятся с сервера без печати значения: `tags-token` → `/root/dsh/secrets/tags-token`,

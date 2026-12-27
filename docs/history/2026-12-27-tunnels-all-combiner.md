@@ -34,6 +34,7 @@
 ## Откат
 
 - Вернуть `tunnels-all.bat` из `tunnels-all.bat.bak-20261227-2158` (и `tunnels-all.ps1` удалить).
+- До возврата VBS и включения `ioainet-pplx-bridge` восстановить задачу `dsh-laptop-bridge` из `dsh-laptop-bridge.backup.xml` (старое действие на `tunnel-offlinenet.bat`), иначе после входа старый комбайн и `tunnels-all.bat` будут дублировать контуры; проверить, что в системе один комбайн.
 - Включить задачу `ioainet-pplx-bridge` (`Enable-ScheduledTask`) или импортировать
   `ioainet-pplx-bridge.backup.xml`.
 - Вернуть `dsh-laptop-autostart.vbs` из `.bak-20261227`.
