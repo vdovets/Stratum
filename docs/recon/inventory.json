@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-27T19:21:10.506Z",
+  "generatedAt": "2026-12-27T19:26:50.841Z",
   "commit": "72f5de134686",
   "totals": {
     "files": 2964,
-    "bytes": 26778865,
+    "bytes": 26778871,
     "byType": {
       "docs": 1429,
       "other": 38,
@@ -16,7 +16,7 @@
       "shell": 112
     },
     "typeBytes": {
-      "docs": 10211563,
+      "docs": 10211569,
       "other": 228992,
       "config": 949217,
       "code": 6892571,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "0419d4ac621deeeec281d320edee2da21f7bbc1ac240bfb3932358daf32494e2"
+    "hash": "1f31cf8ae6b8c754a44c7d18587def44d2c43bbfa7bcf8e51c13da7706739b1f"
   },
   "modules": [
     {
@@ -7517,14 +7517,14 @@
     {
       "path": "docs/sessions/2026-12-27-tunnels-combiner.md",
       "type": "docs",
-      "bytes": 5679,
-      "sha256": "b07f6b09b1f32479fddeca9bdc010829c1e5d299e6dd73d5664495fa5cbad7ab"
+      "bytes": 5683,
+      "sha256": "d3ffad186429f59e6539a7a13771cf39a319424eff0f1ab1677b4220695d3774"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2409,
-      "sha256": "d39a3e3f64a42f50723c7601821db0c861e15ac7c8d08efacf19ff63e870ebcf"
+      "bytes": 2411,
+      "sha256": "9602653893ae66d88ecd2e7ea7e3df5e2bfe1d3a515c437cb01f43a2529aff0c"
     },
     {
       "path": "docs/share-sheet-ios.md",
