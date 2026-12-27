@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-27T23:39:16.667Z",
+  "generatedAt": "2026-12-27T23:40:52.808Z",
   "commit": "4a0bb07487bd",
   "totals": {
     "files": 2982,
-    "bytes": 26916237,
+    "bytes": 26916522,
     "byType": {
       "docs": 1437,
       "other": 38,
@@ -16,9 +16,9 @@
       "shell": 114
     },
     "typeBytes": {
-      "docs": 10258685,
+      "docs": 10259010,
       "other": 228992,
-      "config": 951980,
+      "config": 951940,
       "code": 6957958,
       "tests": 2017713,
       "assets": 5820589,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "5571109e6195e44c97e96d47b7aa0f133fd7f1804a6f350ecd764a63395f8aef"
+    "hash": "0c0882a55b985def9e54f29dc34d1727bb997db2bb7c5fa8b1b857e823a6f158"
   },
   "modules": [
     {
@@ -3419,8 +3419,8 @@
     {
       "path": "docs/portal/claims.json",
       "type": "config",
-      "bytes": 1225,
-      "sha256": "00d971f88c91fe7f1251a1ac187c22e3d162821577769230326578291f7a4dfe"
+      "bytes": 1185,
+      "sha256": "507ded17e5e7818b10eca9442e4edbf6468bd90a4d63b98488b922d324060ade"
     },
     {
       "path": "docs/portal/code_page.py",
@@ -14537,8 +14537,8 @@
     {
       "path": "projects/tgbridge/CHANGELOG.md",
       "type": "docs",
-      "bytes": 75919,
-      "sha256": "bb7454759a90c4cbad7fdc2e65fe4f780e735e101e16b8022566fc775b05f7f6"
+      "bytes": 76244,
+      "sha256": "2eb170600a429f6c20f91fe17a8071c5b4d5de8f3d37379af085cd150eabb938"
     },
     {
       "path": "projects/tgbridge/CONTEXT.md",
@@ -14580,7 +14580,7 @@
       "path": "projects/tgbridge/package.json",
       "type": "config",
       "bytes": 831,
-      "sha256": "396aaf22a6e1c48df178fb37d440563ef3c729141fb48458ef39f2f0d74d1324"
+      "sha256": "b712c88b36d792b8d6626f1d28d96fadd304d4a105b547f84ff5c33f53a5e5a5"
     },
     {
       "path": "projects/tgbridge/README.md",

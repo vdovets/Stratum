@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-25T18:30:42.095Z",
+  "generatedAt": "2026-12-27T23:40:52.071Z",
   "base": "origin/main",
-  "branch": "feat/recon-status-classification-132",
+  "branch": "fix/sessions-repair-1350",
   "versions": [
     {
       "project": "tgbridge",
-      "base": "1.33.7",
+      "base": "1.33.8",
       "next": "1.34.0",
       "near": []
     }
@@ -18,13 +18,8 @@
     "near": [
       {
         "max": 239,
-        "owner": "ветка `chore/recon-report-2026-12-24`",
-        "ref": "chore/recon-report-2026-12-24"
-      },
-      {
-        "max": 239,
-        "owner": "ветка `docs/crypto-thoughts-1`",
-        "ref": "docs/crypto-thoughts-1"
+        "owner": "ветка `docs/debt-sweep-2026-12-27`",
+        "ref": "docs/debt-sweep-2026-12-27"
       },
       {
         "max": 239,
@@ -33,18 +28,23 @@
       },
       {
         "max": 239,
+        "owner": "ветка `docs/dispatcher-debts-26`",
+        "ref": "docs/dispatcher-debts-26"
+      },
+      {
+        "max": 239,
+        "owner": "ветка `docs/dispatcher-debts2-26`",
+        "ref": "docs/dispatcher-debts2-26"
+      },
+      {
+        "max": 239,
         "owner": "ветка `docs/dsh-phase0-93`",
         "ref": "docs/dsh-phase0-93"
       },
       {
         "max": 239,
-        "owner": "ветка `docs/journal-slot-2026-12-20-00`",
-        "ref": "docs/journal-slot-2026-12-20-00"
-      },
-      {
-        "max": 239,
-        "owner": "ветка `docs/session-folders-012-close-87`",
-        "ref": "docs/session-folders-012-close-87"
+        "owner": "ветка `docs/plan-subagent-tab-774`",
+        "ref": "docs/plan-subagent-tab-774"
       }
     ]
   }
