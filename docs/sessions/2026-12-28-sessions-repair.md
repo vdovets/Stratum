@@ -2,7 +2,7 @@
 topic: Сессии и рабочие пространства DSH — починка создания, реестра, папок и companion
 branch: fix/sessions-repair-1350
 worktree: .worktrees/sessions-repair
-pr: —
+pr: '#1350'
 status: handoff
 state: active
 last-touched: 2026-12-28
