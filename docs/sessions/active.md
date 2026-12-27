@@ -23,5 +23,6 @@
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
 | Глобальный план — вкладка субагентских сессий | `docs/plan-subagent-tab-774` | `.worktrees/plan-subagent-tab-774` | — | в работе | 2026-12-27 |
+| Журнал — очередь тем 99–101 (stratum.today, минимальный VPS, ioainet и таск-менеджер с ИИ) | `docs/journal-topics-99-101` | `.worktrees/journal-topics-27-12` | нет | в работе | 2026-12-27 |
 | Диспетчерская — закрыть 26 незакрытых сессий и долги | `docs/dispatcher-debts2-26` | `.worktrees/dispatcher-debts2-26` | — | в работе | 2026-12-26 |
 <!-- sessions:end -->
