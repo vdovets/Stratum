@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-26T14:58:41.611Z",
+  "updated": "2026-12-27T20:07:22.170Z",
   "legend": {
     "tests": {
       "pass": "наши тесты зелёные",
@@ -107,15 +107,16 @@
       "tests": "pass",
       "testsAt": "2026-12-14T20:55:30.479Z",
       "testsSummary": "pass 27, fail 0",
-      "review": "pending",
-      "reviewNote": "",
+      "review": "pass",
+      "reviewNote": "docs-only: autostart facts verified on laptop (tasks, ports, sha256; power-cycle check pending)",
       "evidence": "",
       "polygon": "pending",
       "polygonAt": "",
       "polygonNote": "",
       "testsStreak": 14,
-      "reviewStreak": 0,
-      "polygonStreak": 0
+      "reviewStreak": 1,
+      "polygonStreak": 0,
+      "reviewAt": "2026-12-27T20:07:22.169Z"
     },
     {
       "id": "dsh-plane-mcp",
