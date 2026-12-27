@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-27T10:20:01.505Z",
-  "commit": "29d63f6c8ec2",
+  "generatedAt": "2026-12-27T14:45:54.162Z",
+  "commit": "bd69cbe3d3b9",
   "totals": {
-    "files": 2952,
-    "bytes": 26723595,
+    "files": 2953,
+    "bytes": 26729663,
     "byType": {
-      "docs": 1417,
+      "docs": 1418,
       "other": 38,
       "config": 324,
       "code": 605,
@@ -16,13 +16,13 @@
       "shell": 112
     },
     "typeBytes": {
-      "docs": 10159138,
+      "docs": 10162919,
       "other": 228992,
-      "config": 947344,
+      "config": 949107,
       "code": 6892571,
       "tests": 2006671,
       "assets": 5820420,
-      "data": 177676,
+      "data": 178200,
       "shell": 490783
     },
     "modules": 42,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "1770c92edbf12f113d37c20287f8e19002c60e24af33a555aaa442ba749a1515"
+    "hash": "a1733179d0a5cb8536e216abb71f4a8d515e21a3c94dd4406ef5d492f860c519"
   },
   "modules": [
     {
@@ -3761,14 +3761,14 @@
     {
       "path": "docs/program/log.jsonl",
       "type": "data",
-      "bytes": 19365,
-      "sha256": "ce64e969bebb28f0d032c91bd14b0799b037ebaf3bfe9014dbcffe5334dbe2e9"
+      "bytes": 19889,
+      "sha256": "85efc6a271ed4e157666ab4f597fb1fe1fb93fdeb603bff5559eff4e9d03763f"
     },
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 106770,
-      "sha256": "4b17d9ee9c68a705f1ab412f7a05c6989331748cca172e8865543fbca24e73e9"
+      "bytes": 108533,
+      "sha256": "014b9e35d9e8e93361e51f8c9ed16c79e2698c3216d48524b1afdd4228eadaef"
     },
     {
       "path": "docs/program/README.md",
@@ -7485,10 +7485,16 @@
       "sha256": "6ae81d7666a1c96139af8b0454178dd3e4d2788a162d37e2db0a57424af56425"
     },
     {
+      "path": "docs/sessions/2026-12-27-plan-subagent-tab.md",
+      "type": "docs",
+      "bytes": 3585,
+      "sha256": "285de6f2397f7b6a0c1722fe8da08bd91f6554f3d096471a20b97ecccaac68cb"
+    },
+    {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2035,
-      "sha256": "2eddd0432a2f3bb70f3411f027e1731b2ca5be6e29e9e18125484b550621713c"
+      "bytes": 2231,
+      "sha256": "aea2337a013fd65a44d18400a03993eb395817682565711c9c2f42b56942082f"
     },
     {
       "path": "docs/share-sheet-ios.md",
