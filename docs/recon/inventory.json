@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-27T23:26:30.354Z",
+  "generatedAt": "2026-12-27T23:39:16.667Z",
   "commit": "4a0bb07487bd",
   "totals": {
     "files": 2982,
-    "bytes": 26916233,
+    "bytes": 26916237,
     "byType": {
       "docs": 1437,
       "other": 38,
@@ -16,7 +16,7 @@
       "shell": 114
     },
     "typeBytes": {
-      "docs": 10258681,
+      "docs": 10258685,
       "other": 228992,
       "config": 951980,
       "code": 6957958,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "285c19f2b718a85eb0b89e6f558a707006c6e5bcc18aa5345231659c6938349b"
+    "hash": "5571109e6195e44c97e96d47b7aa0f133fd7f1804a6f350ecd764a63395f8aef"
   },
   "modules": [
     {
@@ -7559,8 +7559,8 @@
     {
       "path": "docs/sessions/2026-12-28-sessions-repair.md",
       "type": "docs",
-      "bytes": 3919,
-      "sha256": "2a1dac0ec18ec29aa225780feb461a232500c95dbd15d772a73ea012fde75c34"
+      "bytes": 3923,
+      "sha256": "fdf45454417c27dfc012952fa5cfcbd3c5fcb0d4a48bb8b8538aad30b24ca5d0"
     },
     {
       "path": "docs/sessions/2026-12-28-sessions-ungrouped-cleanup.md",
