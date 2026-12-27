@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-27T17:57:52.281Z",
+  "generatedAt": "2026-12-27T18:17:56.213Z",
   "commit": "7c2efe880f65",
   "totals": {
     "files": 2961,
-    "bytes": 26751397,
+    "bytes": 26751157,
     "byType": {
       "docs": 1426,
       "other": 38,
@@ -16,7 +16,7 @@
       "shell": 112
     },
     "typeBytes": {
-      "docs": 10184653,
+      "docs": 10184413,
       "other": 228992,
       "config": 949107,
       "code": 6892571,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "2c60254983b6c763ee5598cd8c58e5158b9e3681286bcb7dbeb56bd6770e4831"
+    "hash": "575ffe117f1ece8f58f4f93156dd0dd2ea099ab37611c945de8f654e03c51c63"
   },
   "modules": [
     {
@@ -7493,8 +7493,8 @@
     {
       "path": "docs/sessions/2026-12-27-journal-topics-99-101.md",
       "type": "docs",
-      "bytes": 2864,
-      "sha256": "7efa73c5d20f2ff05ac01ebe8df7dc87c6425f545d66a5eb28baa8eaed1e4db8"
+      "bytes": 2873,
+      "sha256": "fd8f9b84c6b116367fdb1baab1964b8e5f834868181dcef655724da86e5e7b04"
     },
     {
       "path": "docs/sessions/2026-12-27-plan-subagent-tab.md",
@@ -7505,8 +7505,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2480,
-      "sha256": "32175c4a97ff7d8c2886aa992371559e4d3387e28d91b2c32911651508a56d65"
+      "bytes": 2231,
+      "sha256": "aea2337a013fd65a44d18400a03993eb395817682565711c9c2f42b56942082f"
     },
     {
       "path": "docs/share-sheet-ios.md",
