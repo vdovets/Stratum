@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-27T14:45:54.162Z",
-  "commit": "bd69cbe3d3b9",
+  "generatedAt": "2026-12-27T18:17:56.213Z",
+  "commit": "7c2efe880f65",
   "totals": {
-    "files": 2953,
-    "bytes": 26729663,
+    "files": 2961,
+    "bytes": 26751157,
     "byType": {
-      "docs": 1418,
+      "docs": 1426,
       "other": 38,
       "config": 324,
       "code": 605,
@@ -16,7 +16,7 @@
       "shell": 112
     },
     "typeBytes": {
-      "docs": 10162919,
+      "docs": 10184413,
       "other": 228992,
       "config": 949107,
       "code": 6892571,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "a1733179d0a5cb8536e216abb71f4a8d515e21a3c94dd4406ef5d492f860c519"
+    "hash": "575ffe117f1ece8f58f4f93156dd0dd2ea099ab37611c945de8f654e03c51c63"
   },
   "modules": [
     {
@@ -2485,6 +2485,12 @@
       "type": "docs",
       "bytes": 2329,
       "sha256": "c923213b96cc9363db4c7abe0080434bf6a6b13a9d326a43f37ecce0257d17cc"
+    },
+    {
+      "path": "docs/history/2026-12-27-journal-topics-queue.md",
+      "type": "docs",
+      "bytes": 2107,
+      "sha256": "32883f5869209f5a27f87b893c28b80a55bc16ac550f858b7debb12dc6ac80a6"
     },
     {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
@@ -7485,6 +7491,12 @@
       "sha256": "6ae81d7666a1c96139af8b0454178dd3e4d2788a162d37e2db0a57424af56425"
     },
     {
+      "path": "docs/sessions/2026-12-27-journal-topics-99-101.md",
+      "type": "docs",
+      "bytes": 2873,
+      "sha256": "fd8f9b84c6b116367fdb1baab1964b8e5f834868181dcef655724da86e5e7b04"
+    },
+    {
       "path": "docs/sessions/2026-12-27-plan-subagent-tab.md",
       "type": "docs",
       "bytes": 3585,
@@ -12297,6 +12309,30 @@
       "sha256": "a82924569c16b8a18ceefeee93cb10d94ff0ff7ad0a10b1025696e759ec6fd33"
     },
     {
+      "path": "journal/drafts/100-minimal-vps.en.md",
+      "type": "docs",
+      "bytes": 1963,
+      "sha256": "cdb1e64278bd52aa793ab0d39fb6fd4ec3f88b5cbb8477ec1d6a20c28b55c26e"
+    },
+    {
+      "path": "journal/drafts/100-minimal-vps.md",
+      "type": "docs",
+      "bytes": 3242,
+      "sha256": "5ed50f80d1482a8df38fd1d535180bc75983196d90a2de1fe83cbb1818b62d7a"
+    },
+    {
+      "path": "journal/drafts/101-ioainet-task-manager.en.md",
+      "type": "docs",
+      "bytes": 2039,
+      "sha256": "f14e3f722e422eb74a4e442f4f38ce5f5b2039a9c718d2857759d6dc476317f0"
+    },
+    {
+      "path": "journal/drafts/101-ioainet-task-manager.md",
+      "type": "docs",
+      "bytes": 3221,
+      "sha256": "e6f20a14d32b8b070d4c16dbada10b914247895b0a74711e85292091709e5aea"
+    },
+    {
       "path": "journal/drafts/91-kingdom-of-scripts-2.en.md",
       "type": "docs",
       "bytes": 2063,
@@ -12367,6 +12403,18 @@
       "type": "docs",
       "bytes": 4778,
       "sha256": "5f059d167b8418f420ad7cbe1e66f11fbd673303a08fe867e57b4ba5c7e48792"
+    },
+    {
+      "path": "journal/drafts/99-stratum-today.en.md",
+      "type": "docs",
+      "bytes": 1670,
+      "sha256": "d0fff6e3615cc8ef4790a45761e2bc4657c1cc6f632751318a79d0bfc3feee5a"
+    },
+    {
+      "path": "journal/drafts/99-stratum-today.md",
+      "type": "docs",
+      "bytes": 2587,
+      "sha256": "65c3aa9efba90c0c238703488f36d1e3e50a8589240a09df5f6f0a5e02154654"
     },
     {
       "path": "journal/editorial-log.md",
@@ -13247,8 +13295,8 @@
     {
       "path": "journal/topics-backlog.md",
       "type": "docs",
-      "bytes": 9981,
-      "sha256": "f63f89d3390468eb48805c6bb5dcff7fe28a85e0ddda7fd99b7babc65adf42db"
+      "bytes": 11773,
+      "sha256": "d7a937da9b11a352a46fa757ea797fe7754adffe7088cefa200a5ff55e3134c7"
     },
     {
       "path": "projects/.gitkeep",
