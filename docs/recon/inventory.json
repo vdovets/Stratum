@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-27T19:15:00.955Z",
+  "generatedAt": "2026-12-27T19:15:59.319Z",
   "commit": "72f5de134686",
   "totals": {
     "files": 2964,
-    "bytes": 26775056,
+    "bytes": 26775831,
     "byType": {
       "docs": 1429,
       "other": 38,
@@ -16,13 +16,13 @@
       "shell": 112
     },
     "typeBytes": {
-      "docs": 10208312,
+      "docs": 10208529,
       "other": 228992,
-      "config": 949107,
+      "config": 949217,
       "code": 6892571,
       "tests": 2006671,
       "assets": 5820420,
-      "data": 178200,
+      "data": 178648,
       "shell": 490783
     },
     "modules": 42,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "2c1241696f05211b2f471abd5dd51f371af9f8b445675502c47a083723bcf457"
+    "hash": "8a64307ad0dee5c626693553afed92eae03e1a643bb2bbff8b56422f35252709"
   },
   "modules": [
     {
@@ -3773,14 +3773,14 @@
     {
       "path": "docs/program/log.jsonl",
       "type": "data",
-      "bytes": 19889,
-      "sha256": "85efc6a271ed4e157666ab4f597fb1fe1fb93fdeb603bff5559eff4e9d03763f"
+      "bytes": 20337,
+      "sha256": "f81fe90de2df43ea2304608396133b426e656b0f58fc6081604bcfc84484ac47"
     },
     {
       "path": "docs/program/plan.json",
       "type": "config",
-      "bytes": 108533,
-      "sha256": "014b9e35d9e8e93361e51f8c9ed16c79e2698c3216d48524b1afdd4228eadaef"
+      "bytes": 108643,
+      "sha256": "fc37a8c1dbb2c789fa2a47b2a6d38a36f4c0bc62f08627688a1b52b6fa4e5b45"
     },
     {
       "path": "docs/program/README.md",
@@ -4241,8 +4241,8 @@
     {
       "path": "docs/reports/2026-12-27-4-kita-audit.md",
       "type": "docs",
-      "bytes": 11963,
-      "sha256": "bcf0d5579487883bf366a82cded0dcf75f16c1be2ebdd2e6a93b4ce4f4e3b918"
+      "bytes": 12101,
+      "sha256": "344dc789f05ba760f754b51b7bc94db1f25f5514bb1c05139abe0dd6f4c8d71a"
     },
     {
       "path": "docs/reports/github-loop/2026-12-09.md",
@@ -7517,8 +7517,8 @@
     {
       "path": "docs/sessions/2026-12-27-tunnels-combiner.md",
       "type": "docs",
-      "bytes": 4703,
-      "sha256": "446c7c03971933a7b51017d4bf8f2c91dd3997cedcddfbdbeb27684a49d13359"
+      "bytes": 4782,
+      "sha256": "c95f9506899a94873db5144c1ab1aa6393cbad06a3be5ec40d8a3c0511fb097b"
     },
     {
       "path": "docs/sessions/active.md",
