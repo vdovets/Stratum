@@ -7,7 +7,7 @@
 ## Где видно и как проверить
 - Хост: `systemctl cat portal-pulse.service` → ExecStart с `context-audit.mjs && portal-pulse.mjs`; `systemctl list-timers portal-pulse.timer` → следующий запуск 09:45.
 - Вручную (контейнер dsh): `node scripts/context-audit.mjs` → `/api/stratum-spiral-home/audit` `ok:true`.
-- После мержа PR #1345 и рестарта DSH: `node scripts/verify-stratum-live.mjs` (Spiral 0.23.0, nav 20; Диспетчерская 0.2.8, вкладок 4); в интерфейсе — Spiral UI без «Портала»/«Журнала», «Пресеты»; Диспетчерская → «Очередь и сессии» → переключатель.
+- После мержа PR #1345 и рестарта DSH: `node scripts/verify-stratum-live.mjs` (Spiral 0.23.0, nav 20; версия Диспетчерской 0.2.8); число вкладок Диспетчерской (4) скрипт не проверяет — проверить глазами: «Долги», «Очередь и сессии» (переключатель «Очередь»/«Сессии»), «Осмотр», «Очистка».
 
 ## Откат
 - Юнит: `sudo cp /etc/systemd/system/portal-pulse.service.bak-20261227-2245 /etc/systemd/system/portal-pulse.service && sudo systemctl daemon-reload`.

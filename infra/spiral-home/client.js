@@ -79,44 +79,6 @@ window.__ModuleLoader__.load({
       { id: 'deploy', title: 'Внедрение', why: 'Переносим проверенное в боевой контур скриптом, с откатом и записью в доки.', gain: 'Приём становится частью системы и переходит на боевую вкладку.' },
     ]
     const actions = { startSession: null, listPresets: null, startSessionPrompt: null, openSession: null }
-    const SECTIONS = [
-      {
-        id: 'program',
-        path: '/program.html',
-        title: 'Программа',
-        text: 'Этапы E0–E5, контуры K1–K7, решения владельца и долги.',
-      },
-      {
-        id: 'coordination',
-        path: '/coordination.html',
-        title: 'Координация',
-        text: 'Заявки на пути, заметки сессий, preflight и гейты.',
-      },
-      {
-        id: 'spiral',
-        path: '/spiral.html',
-        title: 'Спираль',
-        text: 'Шина событий, модули, норма и находки стражей.',
-      },
-      {
-        id: 'journal',
-        path: '/journal.html',
-        title: 'Журнал',
-        text: 'Ночной выпуск, история и следы работы.',
-      },
-      {
-        id: 'tools',
-        path: '/tools.html',
-        title: 'Инструменты',
-        text: 'Что агент может позвать, зачем и сколько это стоит.',
-      },
-      {
-        id: 'sessions',
-        path: '/sessions.html',
-        title: 'Сессии',
-        text: 'Активные сессии, правила и карта живых заявок.',
-      },
-    ]
 
     const S = {
       page: {
@@ -1154,7 +1116,7 @@ window.__ModuleLoader__.load({
     function TweaksTab({ presets, roster, message, onStart, lang, onLangChange, strings }) {
       const live = roster ? new Map(roster.map((row) => [row.id, row])) : null
       return h('section', { style: S.section, 'data-spiral-tweaks': true },
-        h('h2', { style: S.h2 }, 'Твики'),
+        h('h2', { style: S.h2 }, 'Пресеты'),
         h(LanguageSection, { lang, onLangChange, strings }),
         h(ModelsHealthSection),
         h(GenuiTierSection),
@@ -1506,23 +1468,6 @@ window.__ModuleLoader__.load({
       )
     }
 
-    function HistoryTab({ history }) {
-      const data = history || { ops: [], files: [] }
-      return h('section', { style: S.section, 'data-spiral-history': true },
-        h('h2', { style: S.h2 }, 'Журнал изменений'),
-        h('p', { style: S.meta }, 'Выкладки и откаты — из реального var/ops-journal.log; карточки изменений — из docs/history. Только чтение.'),
-        h('h3', { style: S.h3 }, 'Выкладки и откаты'),
-        (data.ops || []).length ? h('ul', { style: S.list }, data.ops.map((row, i) => h('li', { key: `${row.at}-${i}`, style: S.row },
-          h('div', { style: S.rowTop }, h('code', { style: S.code }, row.status || '—'), h('span', { style: S.badge }, row.rollback ? 'откат/сбой' : 'операция')),
-          h('div', { style: S.meta }, `${row.name || '—'} · ${formatTime(row.at)}`),
-        ))) : h('p', { style: S.empty }, 'Записей о выкладках пока нет.'),
-        h('h3', { style: S.h3 }, 'Карточки изменений'),
-        (data.files || []).length ? h('ul', { style: S.list }, data.files.map((row) => h('li', { key: row.name, style: S.row },
-          h('div', { style: S.rowTop }, h('b', { style: S.itemTitle }, row.title), h('span', { style: S.badge }, row.date)),
-          h('div', { style: S.meta }, row.name),
-        ))) : h('p', { style: S.empty }, 'Карточек docs/history пока нет.'),
-      )
-    }
 
     function UpdatesTab() {
       const [data, setData] = useState(null)
@@ -2395,7 +2340,7 @@ window.__ModuleLoader__.load({
               )
               : h('p', { style: S.empty }, 'План не найден на хосте.'),
           ),
-          h('p', { style: S.meta }, 'Заявки, заметки, события, разделы портала, саморазвитие, блок-схема, скрипты, экономия, проверки и переход — теперь отдельные вкладки выше.'),
+          h('p', { style: S.meta }, 'Заявки, заметки, события, саморазвитие, блок-схема, скрипты, экономия, проверки и переход — теперь отдельные вкладки выше.'),
         )
         : tab === 'claims' ? h('section', { style: S.section, 'data-spiral-claims': true },
           h('h2', { style: S.h2 }, 'Заявки'),

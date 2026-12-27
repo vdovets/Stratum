@@ -41,6 +41,7 @@ window.__ModuleLoader__.load({
 			"panel.tab.history": "养老院",
 			"panel.tab.health": "体检",
 			"panel.tab.cleanup": "清理",
+			"panel.tab.sessions": "会话",
 			"panel.tab.manage": "管理",
 			"panel.close": "关闭",
 			"panel.settings": "设置",
@@ -146,6 +147,7 @@ window.__ModuleLoader__.load({
 				"panel.tab.history": "Retirement Home",
 				"panel.tab.health": "Checkup",
 				"panel.tab.cleanup": "Cleanup",
+				"panel.tab.sessions": "Sessions",
 				"panel.tab.manage": "Queue and sessions",
 				"panel.close": "Close",
 				"panel.settings": "Settings",
@@ -802,7 +804,8 @@ window.__ModuleLoader__.load({
 				"card.columns.value": "{n} столбцов",
 				"card.saveFailed": "Не сохранено: хост отклонил изменение (откат выполнен)."
 			,
-				"panel.tab.cleanup": "Очистка"
+				"panel.tab.cleanup": "Очистка",
+				"panel.tab.sessions": "Сессии"
 			},
 			es: {
 				"card.title": "Gestor de sesiones",
@@ -5318,7 +5321,6 @@ window.__ModuleLoader__.load({
 		*/
 		/** 页签 id（导出供测试断言）。 */
 		const TAB_HEALTH = "dms-tab-health";
-		const TAB_DISPATCH = "dms-tab-dispatch";
 		const TAB_DEBTS = "dms-tab-debts";
 		const TAB_MANAGE = "dms-tab-manage";
 		const TAB_CLEANUP = "dms-tab-cleanup";
@@ -5687,11 +5689,11 @@ window.__ModuleLoader__.load({
 				flex: "1 1 auto",
 				minHeight: 0
 			} }, [
-				(0, react.createElement)("div", { key: "sub", className: "dms_tabRow dms_subtab", role: "tablist", "aria-label": "Очередь и сессии", style: { padding: "8px 12px 0" } }, [
-					(0, react.createElement)("button", { key: "sub-queue", type: "button", className: `dms_tab${mode === "dispatch" ? " dms_tabActive" : ""}`, "aria-selected": mode === "dispatch", "data-dispatcher-subtab": "queue", onClick: () => { setMode("dispatch"); } }, "Очередь"),
-					(0, react.createElement)("button", { key: "sub-sessions", type: "button", className: `dms_tab${mode === "manage" ? " dms_tabActive" : ""}`, "aria-selected": mode === "manage", "data-dispatcher-subtab": "sessions", onClick: () => { setMode("manage"); } }, "Сессии")
+				(0, react.createElement)("div", { key: "sub", className: "dms_tabRow", role: "tablist", "aria-label": translate(t, "panel.tab.manage"), style: { padding: "8px 12px 0" } }, [
+					(0, react.createElement)("button", { key: "sub-queue", type: "button", role: "tab", className: `dms_tab${mode === "dispatch" ? " dms_tabActive" : ""}`, "aria-selected": mode === "dispatch", "data-dispatcher-subtab": "queue", onClick: () => { setMode("dispatch"); } }, translate(t, "panel.tab.dispatch")),
+					(0, react.createElement)("button", { key: "sub-sessions", type: "button", role: "tab", className: `dms_tab${mode === "manage" ? " dms_tabActive" : ""}`, "aria-selected": mode === "manage", "data-dispatcher-subtab": "sessions", onClick: () => { setMode("manage"); } }, translate(t, "panel.tab.sessions"))
 				]),
-				mode === "dispatch" ? (0, react.createElement)(DispatcherQueue, { openSession, deferOpen: variant === "page" }) : (0, react.createElement)("div", { style: {
+				mode === "dispatch" ? (0, react.createElement)(DispatcherQueue, { openSession, deferOpen: variant === "page" }) : (0, react.createElement)("div", { key: "view", style: {
 					display: "flex",
 					flexDirection: "column",
 					flex: "1 1 auto",

@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Spiral UI",
-    "description": "Project home in DSH: overview, claims, notes, events, rules, skills, tasks, portal, finance, memory, checks, tweaks and language shell.",
+    "description": "Project home in DSH: overview, claims, notes, events, rules, skills, tasks, finance, memory, checks and language shell.",
     "detail": "docs/portal/plugins.md"
   },
   "ui": {
