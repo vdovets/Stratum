@@ -46,10 +46,22 @@ export function parseArgs(argv = []) {
   return out
 }
 
-export async function createNextSession({ api, sessionId, prompt, title = '', delay = DEFAULT_DELAY, scheduleArchive }) {
+export async function ensureWorkspace(api, path = '/workspace') {
+  if (!api || typeof api.call !== 'function') throw new Error('нет API DSH (api.call) для workspace/create')
+  const res = await api.call('workspace/create', { request: { path } })
+  const ws = res && (res.workspace || res)
+  const workspaceId = ws && ws.workspaceId
+  if (typeof workspaceId !== 'string' || workspaceId === '') throw new Error('workspace/create не вернул workspaceId')
+  return workspaceId
+}
+
+export async function createNextSession({ api, sessionId, prompt, title = '', delay = DEFAULT_DELAY, scheduleArchive, workspacePath = '/workspace' }) {
   if (!SESSION.test(String(sessionId || ''))) throw new Error('неверный id сессии')
   if (!api || typeof api.createSession !== 'function') throw new Error('нет API сессий')
-  const created = await api.createSession({ cwd: '/workspace' })
+  // Сессия должна сразу принадлежать рабочему пространству /workspace: session/create с
+  // cwd членства не создаёт (остаётся «Разгруппировано»), привязка — только через workspaceId.
+  const workspaceId = await ensureWorkspace(api, workspacePath)
+  const created = await api.createSession({ workspaceId })
   const raw = created && (created.sessionId || created)
   const newSessionId = typeof raw === 'string' ? raw : ''
   if (!SESSION.test(newSessionId) || newSessionId === sessionId) throw new Error('session/create не вернул новую сессию')

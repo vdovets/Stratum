@@ -644,12 +644,17 @@ async function main() {
         try {
           const folder = folderState.folders.find((f) => f && f.id === action.folderId);
           const cwd = (folder && wsPaths.get(folder.workspaceId)) || '/workspace';
+          // Сессия задачи сразу принадлежит рабочему пространству папки: session/create с cwd
+          // членства не создаёт и оставляет сессию в «Разгруппировано»; привязка — через workspaceId.
+          const wsId = folder && wsPaths.has(folder.workspaceId)
+            ? folder.workspaceId
+            : snap.workspaces.find((w) => w.path === cwd)?.workspaceId;
           const existing = mainSessions.find((item) => !snap.archived.has(item.id) && item.title === action.name && item.cwd === cwd);
           let sessionId;
           if (existing) {
             sessionId = existing.id;
           } else {
-            const created = await api.call('session/create', { request: { cwd } });
+            const created = await api.call('session/create', { request: wsId ? { workspaceId: wsId } : { cwd } });
             sessionId = created && (created.sessionId || created);
             if (!sessionId) throw new Error('session/create не вернул sessionId');
             await renameSession(api, { sessionId, title: action.name });

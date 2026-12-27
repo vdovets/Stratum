@@ -6,7 +6,7 @@
 видны с обеих сторон сразу.
 
 > Проверено 2026-12-27: ioainet отвязан от stratum (live-mount снят, ioainet-юниты удалены); в DSH registry остались `workspace`, `Crypto project` (на паузе) и визуальный `ioainet_io (архив · ioainet.io)` (14 архивных сессий, каталог пуст и не смонтирован, только в DSH).
-> Companion 0.1.11: все обычные активные/архивные сессии (включая вне registry), ioainet-архив скрыт в VS Code; вложения зеркалируются в `.dsh-attachments`, бандлы переключаются из дерева. GitLens/Kilo/Continue установлены (pinned).
+> Companion 0.1.12: все обычные активные/архивные сессии; сессии вне реестра — в группе «Разгруппировано» (не по cwd), ioainet-архив скрыт в VS Code; вложения зеркалируются в `.dsh-attachments`, бандлы переключаются из дерева. GitLens/Kilo/Continue установлены (pinned).
 
 ## Быстрый старт
 
@@ -28,7 +28,7 @@
 |---|---|---|
 | code-server | 4.146.0 (VS Code 1.146.0) | браузерная VS Code; общий `/workspace` |
 | HarcoChen `dsh-vsc-integration` | 0.12.0, pinned | DSH-чат в сайдбаре: рассуждения, tool-вызовы, картинки, сессии, плагины |
-| `stratum.dsh-sessions` | 0.1.11 | три дерева: сессии (active/archive), плагины DSH, расширения VS Code; зеркало вложений, переключение бандлов |
+| `stratum.dsh-sessions` | 0.1.12 | три дерева: сессии (active/archive), плагины DSH, расширения VS Code; зеркало вложений, переключение бандлов |
 | Token-sync | таймер 60 с | пишет свежий launch-токен DSH в `User/settings.json` (mode 600) |
 | Todo Tree | 0.0.215 | TODO/FIXME; путь к ripgrep исправлен, ошибка ушла |
 | Встроенный Simple Browser | — | открыть URL внутри VS Code (для DSH web не подходит, см. ограничения) |
@@ -110,7 +110,7 @@ Companion тогда зависел от команды архива HarcoChen �
 | Расширение | Зачем | Как пользоваться |
 |---|---|---|
 | DSH (`harcochen.dsh-vsc-integration` 0.12.0) | DSH-чат в VS Code | панель DSH; сессии — в DSH Sessions |
-| DSH Sessions Tree (`stratum.dsh-sessions` 0.1.11) | дерево сессий/плагинов/расширений, вложения | галочка архива; клик по сессии; «Вложения DSH»; кнопка питания у бандла |
+| DSH Sessions Tree (`stratum.dsh-sessions` 0.1.12) | дерево сессий/плагинов/расширений, вложения | галочка архива; клик по сессии; «Вложения DSH»; кнопка питания у бандла |
 | GitHub Pull Requests | PR и issues GitHub | панель GitHub после входа |
 | Git Graph | граф веток и коммитов | Command Palette → Git Graph |
 | Error Lens | ошибки прямо в строках | открыть файл с проблемой |

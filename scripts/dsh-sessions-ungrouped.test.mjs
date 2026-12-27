@@ -70,6 +70,10 @@ test('--min-age-hours: опечатка — ошибка, а не 0', () => {
   assert.throws(() => parseArgs(['--status', '--min-age-hours', '24h']), /min-age-hours/)
   assert.throws(() => parseArgs(['--status', '--min-age-hours', '-1']), /min-age-hours/)
   assert.equal(parseArgs(['--status']).minAgeHours, 24)
+  const guarded = parseArgs(['--delete', '--apply', '--allow-running', '--allow-recent'])
+  assert.equal(guarded.allowRunning, true)
+  assert.equal(guarded.allowRecent, true)
+  assert.equal(parseArgs(['--delete']).allowRunning, false)
 })
 
 test('бэкап удаления: tar, projcache, storage и manifest проверены', () => {

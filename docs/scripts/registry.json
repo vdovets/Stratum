@@ -1168,6 +1168,27 @@
       "switchIds": []
     },
     {
+      "path": "scripts/dsh-sessions-repair-orchestrator.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Одноразовый оркестратор ремонта реестра DSH из временного контейнера:",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dsh-sessions-repair-prompt.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "После ремонта и рестарта DSH дослать в текущую сессию промт «прочитай handoff и",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dsh-sessions-repair.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Одноразовый ремонт реестра DSH: привязать сессии-«итог» и blank к /workspace,",
+      "switchIds": []
+    },
+    {
       "path": "scripts/dsh-sessions-ungrouped.mjs",
       "kind": "node",
       "group": "скрипт",

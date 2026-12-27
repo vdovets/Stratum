@@ -2,7 +2,7 @@
   "name": "dsh-sessions",
   "displayName": "DSH Sessions Tree",
   "description": "Persistent tree of DSH sessions (active/archive), DSH plugins and VS Code extensions with click-to-open.",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "publisher": "stratum",
   "license": "MIT",
   "engines": {
