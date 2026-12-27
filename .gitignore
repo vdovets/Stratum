@@ -110,3 +110,5 @@ infra/school/html/
 
 # случайный state без --state (лог-сторож)
 /state.json
+
+.dsh-attachments/

@@ -5,8 +5,8 @@
 расширения и вложения в одном окне. Файлы `/workspace` общие с DSH, поэтому правки
 видны с обеих сторон сразу.
 
-> Проверено 2026-12-22 20:52 МСК: после Reload 401 ушёл; выявлена отдельная transient-ошибка `invalid JSON` после ответа — `refreshDynamicPlugins` повторно звал `runtime.start()`; патч `dynamic-start` применяется после Reload.
-> Companion 0.1.8 и все патчи на месте; финальная UI-проверка — после Reload Window.
+> Проверено 2026-12-27: ioainet отвязан от stratum (live-mount снят, ioainet-юниты удалены); в DSH registry остались `workspace`, `Crypto project` (на паузе) и визуальный `ioainet_io (архив · ioainet.io)` (пустой, 0 сессий, только в DSH).
+> Companion 0.1.11: все обычные активные/архивные сессии (включая вне registry), ioainet-архив скрыт в VS Code; вложения зеркалируются в `.dsh-attachments`, бандлы переключаются из дерева. GitLens/Kilo/Continue установлены (pinned).
 
 ## Быстрый старт
 
@@ -28,7 +28,7 @@
 |---|---|---|
 | code-server | 4.146.0 (VS Code 1.146.0) | браузерная VS Code; общий `/workspace` |
 | HarcoChen `dsh-vsc-integration` | 0.12.0, pinned | DSH-чат в сайдбаре: рассуждения, tool-вызовы, картинки, сессии, плагины |
-| `stratum.dsh-sessions` | 0.1.8 | три дерева: сессии (active/archive), плагины DSH, расширения VS Code |
+| `stratum.dsh-sessions` | 0.1.11 | три дерева: сессии (active/archive), плагины DSH, расширения VS Code; зеркало вложений, переключение бандлов |
 | Token-sync | таймер 60 с | пишет свежий launch-токен DSH в `User/settings.json` (mode 600) |
 | Todo Tree | 0.0.215 | TODO/FIXME; путь к ripgrep исправлен, ошибка ушла |
 | Встроенный Simple Browser | — | открыть URL внутри VS Code (для DSH web не подходит, см. ограничения) |
@@ -61,15 +61,17 @@
 
 | Галочка | Показывается |
 |---|---|
-| снята | только активные сессии из workspace registry (`sessionIds` минус архив; blank/subagent скрыты) |
-| стоит | только архивные (`archivedSessionIds`; blank/subagent скрыты) |
+| снята | все обычные активные сессии (включая вне registry; blank/subagent и ioainet-архив скрыты) |
+| стоит | все обычные архивные сессии (включая вне registry; blank/subagent и ioainet-архив скрыты) |
 
-Сессии вне workspace registry не тянутся: на 22.12.2026 `session/list` — 1198,
-registry — 218 (199 workspace + 7 crypto + 12 ioainet), archived — 227 (в списке 215,
-без blank — 210), активных после исключения blank — **17** (11 + 3 + 3), вне registry —
-965 скрыты. Если DSH web показывает 6 строк, это его локальная группировка/папки
-(«Регламентные…», «Отложенные…»), а не число активных в реестре; дерево идёт по
-реестру и не тащит старый хвост.
+На 27.12.2026 после отвязки ioainet и параллельной уборки: `session/list` — `1193`,
+clean — `232`, blank — `5`, subagent — `956`; обычных активных в дереве — **29**,
+архивных — **200**; registry — `229` (workspace 219 + crypto 10 + ioainet placeholder 0).
+Три оставшиеся ioainet-сессии переведены в архив и скрыты в VS Code; 11 старых удалены
+параллельной уборкой. В DSH `ioainet_io (архив · ioainet.io)` — визуальное напоминание
+без доступа к данным (каталог пуст). Опция `stratum.dshSessions.showSubagents` (по
+умолчанию `false`) добавляет отдельную ветку «Субагентные сессии» только в архивном
+режиме; активные субагенты не тянутся.
 
 В строке видно `показаны только активные/архивные · активных N · архивных M`.
 Кнопка `$(archive)` в заголовке, `DSH Sessions: Only Archived` и клик по подписи
@@ -92,21 +94,22 @@ Companion тогда зависел от команды архива HarcoChen �
 - у плагина раскрываются описание, пакет, версия, статус
   (включён/выключен, установлен/встроен, optional/removable, ошибка/read-only);
 - пример на 22.12.2026: 51 бандл, 247 записей загрузчика, 9 пресетов агента;
-- сам вид read-only; кнопка `$(gear)` и пункт «Управление плагинами» открывают
-  штатную панель HarcoChen (`DSH: Manage Runtime Plugins`).
+- у бандла есть кнопка `$(power)`: включает/выключает через
+  `pluginManager/setBundleEnabled`; read-only и ошибочные бандлы не переключаются,
+  после изменения дерево обновляется; кнопка `$(gear)` и пункт «Управление плагинами»
+  по-прежнему открывают штатную панель HarcoChen (`DSH: Manage Runtime Plugins`).
 
 ## Расширения VS Code
 
 Вид **Расширения VS Code** показывает все пользовательские (не встроенные) расширения.
 У каждого раскрываются «Что делает», «Зачем», «Как пользоваться», версия и действия
 «Открыть карточку» / «Настройки». В конце списка — ссылка на эту страницу портала.
-Все 14 расширений закреплены (`pinned`), `extensions.autoUpdate` не задан, поэтому
-автообновление их не меняет.
+Все 17 пользовательских расширений установлены закреплёнными версиями (`pinned`); `extensions.autoUpdate` не задан.
 
 | Расширение | Зачем | Как пользоваться |
 |---|---|---|
 | DSH (`harcochen.dsh-vsc-integration` 0.12.0) | DSH-чат в VS Code | панель DSH; сессии — в DSH Sessions |
-| DSH Sessions Tree (`stratum.dsh-sessions` 0.1.8) | дерево сессий/плагинов/расширений | галочка архива; клик по сессии |
+| DSH Sessions Tree (`stratum.dsh-sessions` 0.1.11) | дерево сессий/плагинов/расширений, вложения | галочка архива; клик по сессии; «Вложения DSH»; кнопка питания у бандла |
 | GitHub Pull Requests | PR и issues GitHub | панель GitHub после входа |
 | Git Graph | граф веток и коммитов | Command Palette → Git Graph |
 | Error Lens | ошибки прямо в строках | открыть файл с проблемой |
@@ -120,9 +123,10 @@ Companion тогда зависел от команды архива HarcoChen �
 | Markdown Preview Mermaid | Mermaid в Markdown | preview с блоком `mermaid` |
 | Markdown Preview Enhanced | улучшенный Markdown preview | MPE: Open Preview |
 
-GitLens, Kilo Code и Continue сознательно не ставились: первые требуют отдельного
-решения по лицензии/аккаунту, вторые — внешнего ключа и аудита. GitHub Repositories
-(`GitHub.remotehub`) в Open VSX нет; PR-расширение установлено.
+Дополнительно установлены (27.12.2026, pinned): **GitLens** `eamodio.gitlens@2026.12.240408`,
+**Kilo Code** `kilocode.kilo-code@7.11.3`, **Continue** `continue.continue@2.1.0`.
+Ключи/провайдеры в их настройках не задавались; секреты в git не хранятся. GitHub
+Repositories (`GitHub.remotehub`) в Open VSX нет; PR-расширение установлено.
 
 ## Картинки, вложения и файлы
 
@@ -143,13 +147,23 @@ GitLens, Kilo Code и Continue сознательно не ставились: �
 **Файлы.** `/workspace` — общий rw-том для DSH и code-server, правки идут в обе
 стороны. В code-server намеренно скрыты `secrets/`, `backups/`, `.cache/`, `.tmp/`,
 `var/`, `tmp/`, `inbox/backups/`, `ops/` (read-only пустые заглушки). `/root/ioainet_io`
-живёт только в слое DSH и в `/workspace` не виден.
+на stratum отвязан 27.12.2026: live-mount снят, ioainet-юниты удалены; в DSH остался
+визуальный placeholder `ioainet_io (архив · ioainet.io)` с пустым каталогом и 0
+сессиями; в VS Code он скрыт. В registry — `/workspace`, `/workspace/projects/crypto`
+(Crypto на паузе) и этот placeholder. Три оставшиеся ioainet-сессии — в архиве; 11 старых
+удалены параллельной уборкой.
 
-**Вложения DSH** лежат в `/root/.dsh/attachments` внутри контейнера DSH. В `/workspace`
-они автоматически не копируются и в code-server не монтируются: это отдельное
-приватное хранилище. В чате они читаются через RPC; файловой синхронизации
-«вложения как файлы» нет. Если она нужна — отдельный экспорт/read-only выдача с
-явным согласием, потому что это откроет скриншоты в браузерной VS Code.
+**Вложения DSH** лежат в `/root/.dsh/attachments` внутри DSH и теперь автоматически
+зеркалируются в `/workspace/.dsh-attachments` (виден в DSH и code-server). Таймер
+`dsh-attachments-sync.timer` на хосте обновляет зеркало каждые 30 с:
+
+- `files/<xx>/<hash>/<имя>` — 72 загруженных файла с исходными именами;
+- `media/<xx>/<hash>.<ext>` — 1010 объектов, расширение по magic (png/jpg/webp/pdf/zip/txt/json/bin…);
+- `README.md` и `index.json` — описание и счётчики; права 644/755.
+
+В дереве DSH Sessions есть пункт **«Вложения DSH (файлы)»** и команда
+`stratum.dshSessions.openAttachments`; папка добавлена в `.gitignore`. Это копии:
+исходный стор DSH не меняется. Откат — `infra/dsh-attachments/install.sh --rollback`.
 
 ## Настройки
 
@@ -213,27 +227,33 @@ Jev-петлю и быстрый inline-completion. DeepSeek-ключ и тар�
 
 Контекст и история: `infra/vscode-dsh-sessions/README.md`,
 `infra/code/docker-compose.yml`, `scripts/vscode-dsh-token-sync.mjs`,
-`docs/history/2026-12-22-vscode-link-workspace.md`.
+`docs/history/2026-12-22-vscode-link-workspace.md`, `docs/history/2026-12-27-ioainet-detach-vscode.md`, `infra/dsh-attachments/`.
 
 ## Ограничения и честные границы
 
 - Панель HarcoChen — не копия DSH web; 1:1 рендер требует порта/встраивания, а не
   настройки. DSH web внутри VS Code через iframe не работает из-за `SameSite=Strict`.
-- Вложения DSH доступны в чате, но не как файлы в Explorer и не синхронизируются
-  автоматически в `/workspace`.
-- `/root/ioainet_io` не общий; `secrets/`, `backups/` и т.п. в code-server скрыты
-  намеренно.
-- Включение/выключение плагинов и установка расширений — только через штатные
-  панели; боковые деревья показывают состояние, но не меняют его.
+- Вложения DSH теперь зеркалируются в `.dsh-attachments` (копии, не ссылки);
+  это открывает скриншоты/файлы в браузерной VS Code. `secrets/`, `backups/` и т.п.
+  в code-server по-прежнему скрыты намеренно.
+- `/root/ioainet_io` на stratum отвязан, live-bind снят; в DSH остался визуальный
+  placeholder `ioainet_io (архив · ioainet.io)` с пустым каталогом. В Portainer stack
+  `dsh` (id 4) всё ещё есть bind на пустой `/srv/ioainet_volume` — убрать при следующем
+  безопасном рестарте DSH. 3 старые ioainet-сессии — в архиве (в VS Code скрыты); 11
+  удалены параллельной уборкой.
+- Бандлы DSH включаются/выключаются из дерева; установка/удаление бандлов — через
+  штатную панель. Расширения VS Code ставятся через code-server/Open VSX; ключи
+  GitLens/Kilo/Continue в настройках не заданы.
 - Дерево сессий зависит от `workspace/follow` по WebSocket и модуля `ws` из
   HarcoChen 0.12.0; при сбое baseline показывает предупреждение/прошлый снимок, а не
-  все 1178 сессий. Сессии вне workspace registry скрыты (пункта «Разгруппировано»
-  нет). Текущий залипший 401 HarcoChen лечится одним Reload Window; следующие смены
-  токена обрабатывает патч `patch-harcochen-token-refresh.mjs`.
+  все сессии. Показываются все обычные активные/архивные сессии; blank/subagent и
+  ioainet-архив скрыты. Субагенты — только опциональной веткой в архиве. Текущий
+  залипший 401 HarcoChen лечится одним Reload Window; следующие смены токена
+  обрабатывает патч `patch-harcochen-token-refresh.mjs`.
 - В логах HarcoChen остаётся отдельный долг: `schedule/list`/`schedule/catalog`
   возвращают `invalid value` — DSH 0.2.2 отдаёт новый формат расписаний
   (`{items, shown, total, limit, offset}`, `kind:"rrule"`), а HarcoChen 0.12.0 ждёт
   старый массив видов `after/at/every/daily/weekly`. На чат это не влияет; фикс —
   отдельным патчем/портом.
-- UI-проверка фильтра/картинок/деревьев после Reload Window — за владельцем; если
+- UI-проверка фильтра/картинок/деревьев/кнопки питания после Reload Window — за владельцем; если
   что-то не так, смотреть Output **DeepSeek Harness** и `DSH Sessions: Refresh`.

@@ -2,7 +2,7 @@
   "name": "dsh-sessions",
   "displayName": "DSH Sessions Tree",
   "description": "Persistent tree of DSH sessions (active/archive), DSH plugins and VS Code extensions with click-to-open.",
-  "version": "0.1.8",
+  "version": "0.1.11",
   "publisher": "stratum",
   "license": "MIT",
   "engines": {
@@ -80,6 +80,16 @@
         "command": "stratum.vscode.openPortal",
         "title": "VS Code: Раздел на портале",
         "icon": "$(globe)"
+      },
+      {
+        "command": "stratum.dshSessions.openAttachments",
+        "title": "DSH: Открыть папку вложений",
+        "icon": "$(paperclip)"
+      },
+      {
+        "command": "stratum.dshPlugins.toggleBundle",
+        "title": "DSH Плагины: Включить/выключить",
+        "icon": "$(power)"
       }
     ],
     "menus": {
@@ -113,6 +123,11 @@
           "command": "stratum.vscodeExtensions.refresh",
           "when": "view == stratum.vscodeExtensions",
           "group": "navigation"
+        },
+        {
+          "command": "stratum.dshSessions.openAttachments",
+          "when": "view == stratum.dshSessions",
+          "group": "navigation"
         }
       ],
       "commandPalette": [
@@ -131,6 +146,17 @@
         {
           "command": "stratum.vscodeExtensions.settings",
           "when": "false"
+        },
+        {
+          "command": "stratum.dshPlugins.toggleBundle",
+          "when": "false"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "stratum.dshPlugins.toggleBundle",
+          "when": "view == stratum.dshPlugins && viewItem == dshBundle",
+          "group": "inline"
         }
       ]
     },
@@ -141,6 +167,11 @@
           "type": "boolean",
           "default": false,
           "description": "Показывать только архивные сессии. Снятая галочка — только активные; смешанного списка нет."
+        },
+        "stratum.dshSessions.showSubagents": {
+          "type": "boolean",
+          "default": false,
+          "description": "Показывать субагентные сессии отдельной веткой только в архивном режиме (активные субагенты не тянутся)."
         }
       }
     }
