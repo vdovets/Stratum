@@ -2,7 +2,7 @@
 topic: журнал — дневной выпуск 2026-12-27 12:00 (воскресный дайджест)
 branch: journal/2026-12-27-12
 worktree: .worktrees/journal-2026-12-27-12
-pr: #
+pr: #1340
 date: 2026-12-27
 last-touched: 2026-12-27
 status: влито
