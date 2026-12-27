@@ -49,3 +49,16 @@ test('защищены привязанный к workspace корень и не�
   assert.deepEqual(targets.map(t => t.root), ['old'])
   assert.equal(protectedRows.find(r => r.root === 'recent').reason, 'recent')
 })
+
+test('свежий субагент защищает старый корень от уборки', () => {
+  const now = 20_000_000
+  const items = [
+    item('oldroot', { updatedAt: 100 }),
+    item('fresh-sub', { parentSessionId: 'oldroot', origin: 'subagent', updatedAt: now - 10 * 60 * 1000 }),
+  ]
+  const { targets, protectedRows } = selectUngrouped({
+    items, workspaces: [], archived: new Set(), folderAssignments: {}, current: '', minAgeHours: 1, now,
+  })
+  assert.deepEqual(targets, [])
+  assert.equal(protectedRows.find(r => r.root === 'oldroot').reason, 'recent')
+})

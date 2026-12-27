@@ -18,10 +18,10 @@ guards: pending
 2. Скрипт+тест+доки в ветке — сделано.
 3. Портал: строка в `docs/admin-scripts.md` и `docs/portal/tools.md` — сделано.
 ## Сделано
-- `scripts/dsh-sessions-ungrouped.mjs`, тест (4/4), `docs/history/2026-12-27-sessions-ungrouped-cleanup.md`, каталоги.
+- `scripts/dsh-sessions-ungrouped.mjs`, тест (5/5), `docs/history/2026-12-27-sessions-ungrouped-cleanup.md`, каталоги.
 ## Проверки
 - `node scripts/dsh-sessions-ungrouped.mjs --status` — visible 1, targets 0.
-- `node scripts/dsh-sessions-ungrouped.test.mjs` — 4/4.
+- `node scripts/dsh-sessions-ungrouped.test.mjs` — 5/5.
 ## Открыто
 - Дубли бэкапов (`192804Z`, `210900Z`) и 3 сессии «Регламентные» — ждут «да» владельца.
 - долгов заведено: 0 / в очередь: 0

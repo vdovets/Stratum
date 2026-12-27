@@ -4,8 +4,8 @@
  * @role Уборка сессий раздела «Разгруппировано» DSH (сессии вне реестра
  *       рабочих пространств): статус, архив через RPC, удаление с диска и из
  *       производных хранилищ с бэкапом и откатом.
- * @usage node scripts/dsh-sessions-ungrouped.mjs --status|--archive|--delete [--apply] [--json]
- *        [--min-age-hours 24] [--dsh-home <dir>] [--session <id>] [--rollback <backup-dir>] [--verbose]
+ * @usage node scripts/dsh-sessions-ungrouped.mjs --status|--archive|--delete [--apply]
+ *        [--min-age-hours 24] [--dsh-home <dir>] [--session <id>] [--root <dir>] [--rollback <backup-dir>] [--verbose]
  * @exports selectUngrouped, findSessionDirs
  * @invariants Не трогает текущую сессию, работающие сессии и их потомков,
  *       сессии в папках session-folders и привязанные к workspace; без --apply
@@ -74,10 +74,10 @@ export function selectUngrouped({ items, workspaces, archived, folderAssignments
       const s = byId.get(id)
       if (id === current) { reason = 'current'; break }
       if (s && s.running) { reason = 'running'; break }
+      if (s && Number(s.updatedAt) > recentCutoff) { reason = 'recent'; break }
       if (attached.has(id)) { reason = 'attached'; break }
       if (folderAssigned.has(id)) { reason = 'folder'; break }
     }
-    if (!reason && Number(r.updatedAt) > recentCutoff) reason = 'recent'
     const entry = {
       root: r.sessionId,
       title: (r.projections && r.projections.values && r.projections.values.title) || '',
@@ -125,7 +125,7 @@ function dirBytes(dir) {
 
 function parseArgs(argv) {
   const opts = {
-    mode: 'status', apply: false, json: false, verbose: false,
+    mode: 'status', apply: false, verbose: false,
     dshHome: process.env.DSH_HOME || join(homedir(), '.dsh'),
     session: process.env.DSH_SESSION_ID || '',
     rollback: null, root: REPO, minAgeHours: 24,
@@ -142,7 +142,6 @@ function parseArgs(argv) {
     else if (a === '--archive') opts.mode = 'archive'
     else if (a === '--delete') opts.mode = 'delete'
     else if (a === '--apply') opts.apply = true
-    else if (a === '--json') opts.json = true
     else if (a === '--verbose') opts.verbose = true
     else if (a === '--dsh-home') opts.dshHome = resolve(next())
     else if (a === '--session') opts.session = next()
@@ -162,9 +161,12 @@ async function loadState({ api, dshHome, current, minAgeHours = 0 }) {
   const foldersFile = join(dshHome, 'storages', 'session-folders.json')
   let folderAssignments = {}
   if (existsSync(foldersFile)) {
-    try {
-      folderAssignments = JSON.parse(readFileSync(foldersFile, 'utf8')).assignments || {}
-    } catch { folderAssignments = {} }
+    let parsed
+    try { parsed = JSON.parse(readFileSync(foldersFile, 'utf8')) } catch (e) {
+      throw new Error(`session-folders.json не читается: ${String(e && e.message || e).slice(0, 160)}`)
+    }
+    if (!parsed || typeof parsed.assignments !== 'object' || parsed.assignments === null) throw new Error('session-folders.json: нет объекта assignments')
+    folderAssignments = parsed.assignments
   }
   const selection = selectUngrouped({
     items, workspaces: snap.workspaces, archived: snap.archived,
@@ -204,7 +206,7 @@ async function doArchive(opts) {
   }
   const backupDir = opts.backupDir || join(opts.root, 'inbox', 'backups', `${stampNow()}-dsh-sessions-ungrouped-archive`)
   backupSmall({ backupDir, dshHome: opts.dshHome })
-  writeFileSync(join(backupDir, 'manifest.json'), JSON.stringify({ version: 1, at: new Date().toISOString(), mode: 'archive', current: opts.session, ids, archivedAtStart: ids.filter(id => snap.archived.has(id)), folderAssignments: Object.fromEntries(Object.entries(folderAssignments).filter(([id]) => ids.includes(id))) }, null, 2))
+  writeFileSync(join(backupDir, 'manifest.json'), JSON.stringify({ version: 1, at: new Date().toISOString(), mode: 'archive', current: opts.session, ids, archivedIds: [], archivedByRun: ids, folderAssignments: Object.fromEntries(Object.entries(folderAssignments).filter(([id]) => ids.includes(id))) }, null, 2))
   let ok = 0
   const fails = []
   const newly = []
@@ -331,14 +333,18 @@ async function restoreFromBackup({ api, dshHome, backupDir, manifest }) {
       rearchived.push(id)
     } catch { /* best effort */ }
   }
+  const unarchived = []
   for (const id of manifest.archivedByRun || []) {
     if ((manifest.archivedIds || []).includes(id)) continue
-    try { await api.call('workspace/unarchiveSession', { request: { sessionId: id } }) } catch { /* best effort */ }
+    try {
+      await api.call('workspace/unarchiveSession', { request: { sessionId: id } })
+      unarchived.push(id)
+    } catch { /* best effort */ }
   }
   const after = await api.call('session/list', { _request: {} })
   const present = new Set((after.items || []).map(s => s.sessionId))
   const lost = (manifest.ids || []).filter(id => !present.has(id))
-  return { restored: (manifest.ids || []).length - lost.length, missing: lost.length, rearchived: rearchived.length }
+  return { restored: (manifest.ids || []).length - lost.length, missing: lost.length, rearchived: rearchived.length, unarchived: unarchived.length }
 }
 
 async function doDelete(opts) {
@@ -430,7 +436,7 @@ async function doRollback(opts) {
   if (!existsSync(manifestFile)) throw new Error(`нет manifest.json в ${backupDir}`)
   const manifest = JSON.parse(readFileSync(manifestFile, 'utf8'))
   if (!opts.apply) {
-    console.log(JSON.stringify({ mode: 'rollback', dryRun: true, backupDir, ids: (manifest.ids || []).length, archivedIds: (manifest.archivedIds || []).length }, null, 2))
+    console.log(JSON.stringify({ mode: 'rollback', dryRun: true, backupDir, ids: (manifest.ids || []).length, archivedIds: (manifest.archivedIds || []).length, archivedByRun: (manifest.archivedByRun || []).length }, null, 2))
     return 0
   }
   const { api } = await dshClient()
@@ -442,7 +448,7 @@ async function doRollback(opts) {
 async function main() {
   const opts = parseArgs(process.argv.slice(2))
   if (opts.help) {
-    console.log('usage: node scripts/dsh-sessions-ungrouped.mjs --status|--archive|--delete [--apply] [--json] [--min-age-hours 24] [--dsh-home <dir>] [--session <id>] [--rollback <backup>] [--verbose]')
+    console.log('usage: node scripts/dsh-sessions-ungrouped.mjs --status|--archive|--delete [--apply] [--min-age-hours 24] [--dsh-home <dir>] [--session <id>] [--root <dir>] [--rollback <backup>] [--verbose]')
     return 0
   }
   if (opts.mode === 'rollback') return doRollback(opts)
