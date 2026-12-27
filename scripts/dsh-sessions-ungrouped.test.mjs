@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { selectUngrouped } from './dsh-sessions-ungrouped.mjs'
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { selectUngrouped, parseArgs, buildBackup, restoreFromBackup } from './dsh-sessions-ungrouped.mjs'
 
 const item = (id, extra = {}) => ({ sessionId: id, updatedAt: 1000, running: false, origin: 'user', ...extra })
 
@@ -61,4 +64,53 @@ test('свежий субагент защищает старый корень �
   })
   assert.deepEqual(targets, [])
   assert.equal(protectedRows.find(r => r.root === 'oldroot').reason, 'recent')
+})
+
+test('--min-age-hours: опечатка — ошибка, а не 0', () => {
+  assert.throws(() => parseArgs(['--status', '--min-age-hours', '24h']), /min-age-hours/)
+  assert.throws(() => parseArgs(['--status', '--min-age-hours', '-1']), /min-age-hours/)
+  assert.equal(parseArgs(['--status']).minAgeHours, 24)
+})
+
+test('бэкап удаления: tar, projcache, storage и manifest проверены', () => {
+  const root = mkdtempSync(join(tmpdir(), 'ungrouped-backup-'))
+  try {
+    const dshHome = join(root, 'dsh')
+    mkdirSync(join(dshHome, 'sessions', 'bucket1', 's1'), { recursive: true })
+    writeFileSync(join(dshHome, 'sessions', 'bucket1', 's1', 'meta.json'), '{}')
+    mkdirSync(join(dshHome, 'storages', 'session_projcache', 'sessions'), { recursive: true })
+    writeFileSync(join(dshHome, 'storages', 'session_projcache', 'sessions', 's1.json'), '{}')
+    writeFileSync(join(dshHome, 'storages', 'workspace.json'), '{}')
+    const selection = { targets: [{ root: 's1', family: ['s1'], title: '', updatedAt: 1, cwd: '', archived: false }], protectedRows: [] }
+    const { backupDir, manifest } = buildBackup({ opts: { dshHome, root, session: 'cur' }, selection, snap: { archived: new Set() }, folderAssignments: {} })
+    assert.equal(manifest.ids.length, 1)
+    assert.ok(existsSync(join(backupDir, 'sessions.tar.gz')))
+    assert.ok(existsSync(join(backupDir, 'projcache', 's1.json')))
+    assert.ok(existsSync(join(backupDir, 'storage', 'workspace.json')))
+    assert.equal(JSON.parse(readFileSync(join(backupDir, 'manifest.json'), 'utf8')).buckets.s1, 'bucket1')
+  } finally { rmSync(root, { recursive: true, force: true }) }
+})
+
+test('откат архивного прогона снимает метки archivedByRun и считает ошибки', async () => {
+  const calls = []
+  const api = {
+    call: async (method, payload = {}) => {
+      calls.push(method)
+      const id = payload.request && payload.request.sessionId
+      if (method === 'session/list') return { items: [{ sessionId: 'a' }, { sessionId: 'bad' }] }
+      if (method === 'workspace/unarchiveSession' && id === 'bad') throw new Error('nope')
+      return {}
+    },
+  }
+  const root = mkdtempSync(join(tmpdir(), 'ungrouped-rollback-'))
+  try {
+    const backupDir = join(root, 'b')
+    mkdirSync(backupDir)
+    const manifest = { ids: ['a', 'bad'], archivedIds: [], archivedByRun: ['a', 'bad'], sessionsTar: 'sessions.tar.gz' }
+    const r = await restoreFromBackup({ api, dshHome: join(root, 'dsh'), backupDir, manifest })
+    assert.equal(r.unarchived, 1)
+    assert.equal(r.unarchiveFailed, 1)
+    assert.equal(r.missing, 0)
+    assert.ok(calls.includes('workspace/unarchiveSession'))
+  } finally { rmSync(root, { recursive: true, force: true }) }
 })

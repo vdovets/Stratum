@@ -1,12 +1,10 @@
 #!/usr/bin/env node
 /**
  * @file scripts/dsh-sessions-ungrouped.mjs
- * @role Уборка сессий раздела «Разгруппировано» DSH (сессии вне реестра
- *       рабочих пространств): статус, архив через RPC, удаление с диска и из
- *       производных хранилищ с бэкапом и откатом.
+ * @role Уборка сессий раздела «Разгруппировано» DSH (вне реестра workspace): статус, архив, удаление с бэкапом и откатом.
  * @usage node scripts/dsh-sessions-ungrouped.mjs --status|--archive|--delete [--apply]
  *        [--min-age-hours 24] [--dsh-home <dir>] [--session <id>] [--root <dir>] [--rollback <backup-dir>] [--verbose]
- * @exports selectUngrouped, findSessionDirs
+ * @exports selectUngrouped, findSessionDirs, parseArgs, buildBackup, restoreFromBackup
  * @invariants Не трогает текущую сессию, работающие сессии и их потомков,
  *       сессии в папках session-folders и привязанные к workspace; без --apply
  *       ничего не меняет; перед изменением — бэкап и его проверка; при сбое
@@ -123,7 +121,7 @@ function dirBytes(dir) {
   return total
 }
 
-function parseArgs(argv) {
+export function parseArgs(argv) {
   const opts = {
     mode: 'status', apply: false, verbose: false,
     dshHome: process.env.DSH_HOME || join(homedir(), '.dsh'),
@@ -145,7 +143,12 @@ function parseArgs(argv) {
     else if (a === '--verbose') opts.verbose = true
     else if (a === '--dsh-home') opts.dshHome = resolve(next())
     else if (a === '--session') opts.session = next()
-    else if (a === '--min-age-hours') opts.minAgeHours = Math.max(0, Number(next()) || 0)
+    else if (a === '--min-age-hours') {
+      const raw = next()
+      const n = Number(raw)
+      if (!Number.isFinite(n) || n < 0) throw new Error(`неверное значение --min-age-hours: ${raw}`)
+      opts.minAgeHours = n
+    }
     else if (a === '--rollback') { opts.mode = 'rollback'; opts.rollback = resolve(next()) }
     else if (a === '--root') opts.root = resolve(next())
     else if (a === '--help' || a === '-h') opts.help = true
@@ -191,7 +194,12 @@ function backupSmall({ backupDir, dshHome }) {
   mkdirSync(join(backupDir, 'storage'), { recursive: true })
   for (const name of ['workspace.json', 'session-folders.json']) {
     const src = join(dshHome, 'storages', name)
-    if (existsSync(src)) cpSync(src, join(backupDir, 'storage', name))
+    if (!existsSync(src)) continue
+    const dest = join(backupDir, 'storage', name)
+    cpSync(src, dest)
+    if (!existsSync(dest) || statSync(dest).size !== statSync(src).size) {
+      throw new Error(`бэкап storage/${name} неполный`)
+    }
   }
 }
 
@@ -225,16 +233,19 @@ async function doArchive(opts) {
   console.log(JSON.stringify(result, null, 2))
   // откат при частичном сбое: вернуть только что заархивированные
   if (fails.length) {
+    const undoFails = []
     for (const id of newly) {
-      try { await api.call('workspace/unarchiveSession', { request: { sessionId: id } }) } catch { /* best effort */ }
+      try { await api.call('workspace/unarchiveSession', { request: { sessionId: id } }) } catch { undoFails.push(id) }
     }
-    console.error('archive: сбой — новые архивные метки откатаны')
+    console.error(undoFails.length
+      ? `archive: сбой; откат неполный: ${undoFails.length} из ${newly.length} не разархивировано`
+      : `archive: сбой — новые архивные метки откатаны (${newly.length})`)
     return 1
   }
   return 0
 }
 
-function buildBackup({ opts, selection, snap, folderAssignments }) {
+export function buildBackup({ opts, selection, snap, folderAssignments }) {
   const dshHome = opts.dshHome
   const sessionsDir = join(dshHome, 'sessions')
   const projDir = join(dshHome, 'storages', 'session_projcache', 'sessions')
@@ -299,7 +310,7 @@ function buildBackup({ opts, selection, snap, folderAssignments }) {
   return { backupDir, manifest }
 }
 
-async function restoreFromBackup({ api, dshHome, backupDir, manifest }) {
+export async function restoreFromBackup({ api, dshHome, backupDir, manifest }) {
   const sessionsDir = join(dshHome, 'sessions')
   mkdirSync(sessionsDir, { recursive: true })
   const tarPath = join(backupDir, manifest.sessionsTar || 'sessions.tar.gz')
@@ -327,24 +338,26 @@ async function restoreFromBackup({ api, dshHome, backupDir, manifest }) {
     cpSync(projBackup, projDir, { recursive: true })
   }
   const rearchived = []
+  const rearchiveFailed = []
   for (const id of manifest.archivedIds || []) {
     try {
       await api.call('workspace/archiveSession', { request: { sessionId: id, stopActivity: false } })
       rearchived.push(id)
-    } catch { /* best effort */ }
+    } catch { rearchiveFailed.push(id) }
   }
   const unarchived = []
+  const unarchiveFailed = []
   for (const id of manifest.archivedByRun || []) {
     if ((manifest.archivedIds || []).includes(id)) continue
     try {
       await api.call('workspace/unarchiveSession', { request: { sessionId: id } })
       unarchived.push(id)
-    } catch { /* best effort */ }
+    } catch { unarchiveFailed.push(id) }
   }
   const after = await api.call('session/list', { _request: {} })
   const present = new Set((after.items || []).map(s => s.sessionId))
   const lost = (manifest.ids || []).filter(id => !present.has(id))
-  return { restored: (manifest.ids || []).length - lost.length, missing: lost.length, rearchived: rearchived.length, unarchived: unarchived.length }
+  return { restored: (manifest.ids || []).length - lost.length, missing: lost.length, rearchived: rearchived.length, rearchiveFailed: rearchiveFailed.length, unarchived: unarchived.length, unarchiveFailed: unarchiveFailed.length }
 }
 
 async function doDelete(opts) {
@@ -368,6 +381,10 @@ async function doDelete(opts) {
   }
   const { backupDir, manifest } = buildBackup({ opts, selection, snap, folderAssignments })
   console.log(`backup: ${backupDir} (${ids.length} сессий, ${(manifest.bytes / 1048576).toFixed(1)} MB)`)
+  const fresh = await loadState({ api, dshHome: opts.dshHome, current: opts.session, minAgeHours: opts.minAgeHours })
+  const stillTargets = new Set(fresh.selection.targets.flatMap(t => t.family))
+  const blocked = ids.filter(id => !stillTargets.has(id))
+  if (blocked.length) throw new Error(`защита: ${blocked.length} сессий стали защищёнными во время бэкапа (${blocked.slice(0, 3).join(', ')})`)
   const projDir = join(opts.dshHome, 'storages', 'session_projcache', 'sessions')
   let step = 'unarchive'
   try {
@@ -442,7 +459,7 @@ async function doRollback(opts) {
   const { api } = await dshClient()
   const r = await restoreFromBackup({ api, dshHome: manifest.dshHome || opts.dshHome, backupDir, manifest })
   console.log(JSON.stringify({ mode: 'rollback', applied: true, backupDir, ...r }, null, 2))
-  return r.missing ? 1 : 0
+  return (r.missing || r.rearchiveFailed || r.unarchiveFailed) ? 1 : 0
 }
 
 async function main() {

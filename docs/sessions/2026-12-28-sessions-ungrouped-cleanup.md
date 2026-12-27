@@ -14,19 +14,19 @@ guards: pending
 ## Цель и контракт
 Цель: закоммитить скрипт уборки PR-ом. Контракт: PR влит, прод не трогаем; бэкапы и папку «Регламентные» — только по «да».
 ## План
-1. `--status` после рестарта DSH — сделано: visible 1, archivedRoots 4, targets 0.
+1. `--status` — сделано: visible 1 (текущая), targets 0; 4 архивных корня ждут рестарта DSH.
 2. Скрипт+тест+доки в ветке — сделано.
 3. Портал: строка в `docs/admin-scripts.md` и `docs/portal/tools.md` — сделано.
 ## Сделано
-- `scripts/dsh-sessions-ungrouped.mjs`, тест (5/5), `docs/history/2026-12-27-sessions-ungrouped-cleanup.md`, каталоги.
+- `scripts/dsh-sessions-ungrouped.mjs`, тест (8/8), `docs/history/2026-12-27-sessions-ungrouped-cleanup.md`, каталоги.
 ## Проверки
 - `node scripts/dsh-sessions-ungrouped.mjs --status` — visible 1, targets 0.
-- `node scripts/dsh-sessions-ungrouped.test.mjs` — 5/5.
+- `node scripts/dsh-sessions-ungrouped.test.mjs` — 8/8.
 ## Открыто
 - Дубли бэкапов (`192804Z`, `210900Z`) и 3 сессии «Регламентные» — ждут «да» владельца.
 - долгов заведено: 0 / в очередь: 0
 ## Сомнения
-- 4 архивных id держатся в `session/list` до рестарта DSH.
+- Рестарт DSH не проводился: 4 архивных id ещё держатся в `session/list`.
 - приёмка: 0 вопросов, после кода (уборка по факту).
 ## Публикация
 нет
