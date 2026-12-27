@@ -7,7 +7,7 @@ status: handoff
 state: active
 last-touched: 2026-12-28
 date: 2026-12-28
-guards: pending
+guards: логик 3, навигатор 5, методист 3
 приёмка: 0 вопросов — уборка по решению владельца
 ---
 # Сессия 2026-12-28 — уборка «Разгруппировано» (PR)
@@ -30,6 +30,7 @@ guards: pending
 - приёмка: 0 вопросов — уборка по решению владельца, вопросов приёмки нет.
 ## Публикация
 нет
+PR не создан; ветка закоммичена; после PR — ссылка на merge.
 ## Дифф
 - `scripts/dsh-sessions-ungrouped.mjs`, `scripts/dsh-sessions-ungrouped.test.mjs`, `docs/admin-scripts.md`, `docs/portal/tools.md`, `docs/scripts/registry.json`, `docs/history/2026-12-27-sessions-ungrouped-cleanup.md`, `docs/sessions/2026-12-28-sessions-ungrouped-cleanup.md`.
 ## Долги
