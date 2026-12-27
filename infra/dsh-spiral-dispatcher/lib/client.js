@@ -146,7 +146,7 @@ window.__ModuleLoader__.load({
 				"panel.tab.history": "Retirement Home",
 				"panel.tab.health": "Checkup",
 				"panel.tab.cleanup": "Cleanup",
-				"panel.tab.manage": "Sessions",
+				"panel.tab.manage": "Queue and sessions",
 				"panel.close": "Close",
 				"panel.settings": "Settings",
 				"panel.settings.hint": "Settings → Plugins → dsh-manage-session",
@@ -722,7 +722,7 @@ window.__ModuleLoader__.load({
 				"family.title": "Настройки плагинов Screwdriver",
 				"panel.title": "Диспетчерская",
 				"panel.tab.dispatch": "Очередь",
-				"panel.tab.manage": "Сессии",
+				"panel.tab.manage": "Очередь и сессии",
 				"panel.tab.history": "Пансионат",
 				"panel.tab.health": "Осмотр",
 				"panel.close": "Закрыть",
@@ -5611,7 +5611,8 @@ window.__ModuleLoader__.load({
 		}
 		/** 会话管理对话框 / 整页。 */
 		function StewardPanel({ t, healthCheck, historyFiles = true, openSession, onClose, variant = "dialog", services, columns }) {
-			const [tab, setTab] = (0, react.useState)("dispatch");
+			const [tab, setTab] = (0, react.useState)("manage");
+			const [mode, setMode] = (0, react.useState)("dispatch");
 			const [settingsHint, setSettingsHint] = (0, react.useState)(false);
 			(0, react.useEffect)(() => {
 				if (!settingsHint) return void 0;
@@ -5640,16 +5641,6 @@ window.__ModuleLoader__.load({
 				};
 			}, [onClose]);
 			const tabs = [];
-			tabs.push((0, react.createElement)("button", {
-				key: TAB_DISPATCH,
-				id: TAB_DISPATCH,
-				type: "button",
-				className: `dms_tab${tab === "dispatch" ? " dms_tabActive" : ""}`,
-				"aria-selected": tab === "dispatch",
-				onClick: () => {
-					setTab("dispatch");
-				}
-			}, "Очередь"));
 			tabs.push((0, react.createElement)("button", {
 				key: TAB_DEBTS,
 				id: TAB_DEBTS,
@@ -5690,23 +5681,31 @@ window.__ModuleLoader__.load({
 					setTab("cleanup");
 				}
 			}, translate(t, "panel.tab.cleanup")));
-			const body = tab === "dispatch" ? (0, react.createElement)(DispatcherQueue, {
-				openSession,
-				deferOpen: variant === "page"
-			}) : tab === "debts" ? (0, react.createElement)(DispatcherDebts, {}) : tab === "manage" ? (0, react.createElement)("div", { style: {
+			const body = tab === "debts" ? (0, react.createElement)(DispatcherDebts, {}) : tab === "manage" ? (0, react.createElement)("div", { style: {
 				display: "flex",
 				flexDirection: "column",
 				flex: "1 1 auto",
 				minHeight: 0
-			} }, (0, react.createElement)(ManageConsole, {
-				open: openSession ?? (() => ({
-					ok: false,
-					error: ""
-				})),
-				deferOpen: variant === "page",
-				services,
-				columns
-			})) : tab === "health" ? (0, react.createElement)(HealthPanel, {
+			} }, [
+				(0, react.createElement)("div", { key: "sub", className: "dms_tabRow dms_subtab", role: "tablist", "aria-label": "Очередь и сессии", style: { padding: "8px 12px 0" } }, [
+					(0, react.createElement)("button", { key: "sub-queue", type: "button", className: `dms_tab${mode === "dispatch" ? " dms_tabActive" : ""}`, "aria-selected": mode === "dispatch", "data-dispatcher-subtab": "queue", onClick: () => { setMode("dispatch"); } }, "Очередь"),
+					(0, react.createElement)("button", { key: "sub-sessions", type: "button", className: `dms_tab${mode === "manage" ? " dms_tabActive" : ""}`, "aria-selected": mode === "manage", "data-dispatcher-subtab": "sessions", onClick: () => { setMode("manage"); } }, "Сессии")
+				]),
+				mode === "dispatch" ? (0, react.createElement)(DispatcherQueue, { openSession, deferOpen: variant === "page" }) : (0, react.createElement)("div", { style: {
+					display: "flex",
+					flexDirection: "column",
+					flex: "1 1 auto",
+					minHeight: 0
+				} }, (0, react.createElement)(ManageConsole, {
+					open: openSession ?? (() => ({
+						ok: false,
+						error: ""
+					})),
+					deferOpen: variant === "page",
+					services,
+					columns
+				}))
+			]) : tab === "health" ? (0, react.createElement)(HealthPanel, {
 				t,
 				onClose
 			}) : (0, react.createElement)(CleanupPanel, {});

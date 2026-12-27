@@ -97,7 +97,7 @@ export async function verifyLive({ root = process.cwd(), base = (process.env.DSH
   const st = await get('/api/stratum-spiral-home/state')
   if (st.status !== 200 || st.json?.version !== spiral.version || st.json?.ok !== true) throw new Error('state: ' + st.status + ' ' + JSON.stringify(st.json && { version: st.json.version, ok: st.json.ok }))
   const en = await get('/api/stratum-spiral-home/i18n?lang=en')
-  if (en.status !== 200 || en.json?.lang !== 'en' || en.json?.exact !== true || en.json?.strings?.labels?.subtitle !== 'Mathematics Inside' || Object.keys(en.json?.strings?.nav || {}).length !== 22) throw new Error('i18n en bad: ' + JSON.stringify({ status: en.status, lang: en.json?.lang, exact: en.json?.exact, nav: Object.keys(en.json?.strings?.nav || {}).length }))
+  if (en.status !== 200 || en.json?.lang !== 'en' || en.json?.exact !== true || en.json?.strings?.labels?.subtitle !== 'Mathematics Inside' || Object.keys(en.json?.strings?.nav || {}).length !== 20) throw new Error('i18n en bad: ' + JSON.stringify({ status: en.status, lang: en.json?.lang, exact: en.json?.exact, nav: Object.keys(en.json?.strings?.nav || {}).length }))
   const dp = await get('/api/stratum-spiral-home/dispatcher')
   if (dp.status !== 200 || dp.json?.ok !== true || !dp.json?.quotas || !Array.isArray(dp.json?.works)) throw new Error('dispatcher route bad: ' + dp.status)
   if (!dp.json?.ledger || dp.json.ledger.present !== true || typeof dp.json.ledger.open !== 'number' || !Array.isArray(dp.json.ledger.items) || dp.json.ledger.open !== dp.json.ledger.items.length) throw new Error('dispatcher ledger bad: ' + JSON.stringify({ present: dp.json?.ledger?.present, open: dp.json?.ledger?.open, items: dp.json?.ledger?.items?.length }))

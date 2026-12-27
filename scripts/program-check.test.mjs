@@ -21,7 +21,7 @@ function fixture({ item = {}, log = '', stages = null } = {}) {
     stages: stages || [{
       id: 'E0',
       title: 'Шина',
-      status: 'doing',
+      status: 'done',
       gate: 'тест',
       summary: 's',
       why: 'w',
@@ -81,4 +81,15 @@ test('битый log — ошибка, неизвестный пункт — о�
   })
   const unknown = checkPlan(plan2, { root: root2, logPath: logPath2 })
   assert.ok(unknown.errors.some((error) => error.includes('неизвестный пункт')))
+})
+
+test('этап todo/doing при всех пунктах done/waived — ошибка', () => {
+  const { root, plan, logPath } = fixture()
+  plan.stages[0].status = 'doing'
+  const result = checkPlan(plan, { root, logPath })
+  assert.ok(result.errors.some((error) => error.includes('все пункты done/waived')))
+
+  plan.stages[0].items[0].status = 'waived'
+  plan.stages[0].status = 'done'
+  assert.deepEqual(checkPlan(plan, { root, logPath }).errors, [])
 })

@@ -42,7 +42,6 @@ window.__ModuleLoader__.load({
       { id: 'rules', title: 'Правила' },
       { id: 'skills', title: 'Скилы' },
       { id: 'tasks', title: 'Задачи' },
-      { id: 'portal', title: 'Портал' },
       { id: 'selfdev', title: 'Саморазвитие' },
       { id: 'scheme', title: 'Блок-схема' },
       { id: 'scripts', title: 'Скрипты' },
@@ -53,9 +52,8 @@ window.__ModuleLoader__.load({
       { id: 'economy', title: 'Экономия' },
       { id: 'checks', title: 'Проверки' },
       { id: 'updates', title: 'Обновления' },
-      { id: 'history', title: 'Журнал изменений' },
       { id: 'handoff', title: 'Переход' },
-      { id: 'tweaks', title: 'Твики' },
+      { id: 'tweaks', title: 'Пресеты' },
       { id: 'editorial', title: 'Редакция' },
     ]
     const TAB_IDS = new Set(TABS.map((item) => item.id))
@@ -2446,19 +2444,6 @@ window.__ModuleLoader__.load({
             )))
             : h('p', { style: S.empty }, 'Событий нет.'),
         )
-        : tab === 'portal' ? h('section', { style: S.section, 'data-spiral-portal': true },
-          h('h2', { style: S.h2 }, 'Разделы портала'),
-          h('p', { style: S.meta }, 'Ссылки на живые разделы core.offlinenet.io.'),
-          h('div', { style: S.grid },
-            SECTIONS.map((section) => h('a', {
-              key: section.id, href: PORTAL + section.path, target: '_blank', rel: 'noreferrer', style: S.card,
-            },
-              h('span', { style: S.cardTitle }, section.title),
-              h('span', { style: S.cardText }, section.text),
-              h('span', { style: S.cardLink }, 'Открыть →'),
-            )),
-          ),
-        )
         : tab === 'selfdev' ? h(SelfdevTab, { initial: snapshot && snapshot.selfdev })
         : tab === 'scheme' ? h(SchemeTab)
         : tab === 'scripts' ? h(ScriptsTab, { scripts: snapshot && snapshot.scripts })
@@ -2471,7 +2456,6 @@ window.__ModuleLoader__.load({
         : tab === 'checks' ? h(ChecksTab)
         : tab === 'handoff' ? h(HandoffTab)
         : tab === 'updates' ? h(UpdatesTab)
-        : tab === 'history' ? h(HistoryTab, { history: snapshot && snapshot.history })
         : h(TweaksTab, { presets, roster, message: presetMessage, onStart: startPreset, lang, onLangChange: (next) => loadLanguage(next, true), strings: i18nStrings }),
         h('footer', { style: S.foot },
           'Spiral UI v' + ((snapshot && snapshot.version) || '—') + ' · снимок /state (+ history); экономия /api/stratum-token-tweaks и /api/stratum-spiral-home/economy; проверки /api/stratum-spiral-home/gate, /noai, /diet и /guards; переход /api/stratum-session-handoff; саморазвитие, блок-схема и обновления — /api/stratum-spiral-home/selfdev, /scheme, /updates.'),

@@ -34,13 +34,25 @@ function git(args) {
   }
 }
 
+/** Карточка: файл с закрытой шапкой --- и полями topic/date (handoff без шапки — не карточка). */
+export function isCardText(text) {
+  const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(String(text || ''))
+  if (!match) return false
+  return /^topic:/m.test(match[1]) && /^date:/m.test(match[1])
+}
+
 /** Карточка: явный путь или самая свежая карточка в docs/sessions. */
 export function pickCard(explicit = '') {
   if (explicit) return explicit
   const dir = join(ROOT, 'docs', 'sessions')
   const names = readdirSync(dir).filter((n) => n.endsWith('.md') && n !== 'active.md' && n !== '_template.md')
   const stats = names.map((n) => ({ n, t: requireMtime(join(dir, n)) })).sort((a, b) => b.t - a.t)
-  return stats.length ? join('docs', 'sessions', stats[0].n) : ''
+  for (const item of stats) {
+    try {
+      if (isCardText(readFileSync(join(dir, item.n), 'utf8'))) return join('docs', 'sessions', item.n)
+    } catch { /* нечитаемый файл пропускаем */ }
+  }
+  return ''
 }
 
 function requireMtime(path) {

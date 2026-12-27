@@ -97,7 +97,7 @@
       "title": "Пульс портала",
       "kind": "host",
       "schedule": "ежедневно 09:45",
-      "command": "node scripts/portal-pulse.mjs",
+      "command": "node scripts/context-audit.mjs && node scripts/portal-pulse.mjs",
       "note": "systemd-таймер (infra/reglament): прод 200/401, сборка портала = PAGES, links-check, возраст deep-прогона ≤8 дн.; state.json + PR; проблема — [CORE-ALERT] + долг",
       "unit": "portal-pulse.timer"
     },
