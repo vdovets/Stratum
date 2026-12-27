@@ -35,3 +35,11 @@
 - Актуальные счётчики после уборки: `session/list` 1193, clean 232, blank 5, subagent 956; обычных активных в дереве 29, архивных 200; registry 229 (workspace 219 + crypto 10 + ioainet placeholder 0).
 - Blank — пустые/черновые сессии (`blank: true`), без содержательного пользовательского хода; 5 штук (часть в архиве); они не показываются.
 - Portainer stack `dsh` (id 4) всё ещё содержит bind `/srv/ioainet_volume:/root/ioainet_io`; живой bind снят, но при рестарте DSH он возвращается пустым. Убрать строку при следующем безопасном обновлении stack; рестарт из активной сессии не делался.
+
+
+## Дополнение 27.12.2026 22:59 MSK — возврат 14 ioainet-сессий
+
+- По просьбе владельца восстановлены 11 ioainet-сессий из бэкапа параллельной уборки `inbox/backups/20261227T193111Z-dsh-sessions-ungrouped` (вместе с 3 остававшимися — 14); каталог `/root/.dsh/sessions/--root-ioainet_io--` снова содержит 14 сессий. Скрипт: `infra/ioainet-migration/restore-sessions.py` (бэкап текущих 3 и workspace.json: `/opt/stacks/dsh/home/backups/20261227T195904Z-ioainet-sessions-restore`).
+- `workspace.json` placeholder `c6ebd651-ff7d-42fc-b031-c9558df7456f`: `sessionIds` = 14 (новые первыми), все 14 добавлены в `archivedSessionIds` (284). Запись читается файлом; работающий DSH держит старую in-memory привязку 0 до рестарта. Живой `session/list` уже видит 14 сессий: total 1206, clean 243, blank 5, subagent 958; обычные active 29 / archive 200, ioainet 14 скрыты в VS Code.
+- После рестарта DSH 14 сессий будут под `ioainet_io (архив · ioainet.io)`; VS Code их по-прежнему скрывает. Данные не смонтированы, каталог пуст.
+- PR #1346: CI-падения `versions` (active.md превышал лимит 2) и `plugins` (новые infra-каталоги не были в карте portal-sync) исправлены; карточка переведена в handoff, active.md пересобран; портал v1.48.6.

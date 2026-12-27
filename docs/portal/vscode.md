@@ -5,7 +5,7 @@
 расширения и вложения в одном окне. Файлы `/workspace` общие с DSH, поэтому правки
 видны с обеих сторон сразу.
 
-> Проверено 2026-12-27: ioainet отвязан от stratum (live-mount снят, ioainet-юниты удалены); в DSH registry остались `workspace`, `Crypto project` (на паузе) и визуальный `ioainet_io (архив · ioainet.io)` (пустой, 0 сессий, только в DSH).
+> Проверено 2026-12-27: ioainet отвязан от stratum (live-mount снят, ioainet-юниты удалены); в DSH registry остались `workspace`, `Crypto project` (на паузе) и визуальный `ioainet_io (архив · ioainet.io)` (14 архивных сессий, каталог пуст и не смонтирован, только в DSH).
 > Companion 0.1.11: все обычные активные/архивные сессии (включая вне registry), ioainet-архив скрыт в VS Code; вложения зеркалируются в `.dsh-attachments`, бандлы переключаются из дерева. GitLens/Kilo/Continue установлены (pinned).
 
 ## Быстрый старт
@@ -64,12 +64,13 @@
 | снята | все обычные активные сессии (включая вне registry; blank/subagent и ioainet-архив скрыты) |
 | стоит | все обычные архивные сессии (включая вне registry; blank/subagent и ioainet-архив скрыты) |
 
-На 27.12.2026 после отвязки ioainet и параллельной уборки: `session/list` — `1193`,
-clean — `232`, blank — `5`, subagent — `956`; обычных активных в дереве — **29**,
-архивных — **200**; registry — `229` (workspace 219 + crypto 10 + ioainet placeholder 0).
-Три оставшиеся ioainet-сессии переведены в архив и скрыты в VS Code; 11 старых удалены
-параллельной уборкой. В DSH `ioainet_io (архив · ioainet.io)` — визуальное напоминание
-без доступа к данным (каталог пуст). Опция `stratum.dshSessions.showSubagents` (по
+На 27.12.2026 после отвязки ioainet и восстановления её сессий: `session/list` — `1206`,
+clean — `243`, blank — `5`, subagent — `958`; обычных активных в дереве — **29**,
+архивных — **200**; registry — `243` (workspace 219 + crypto 10 + ioainet 14).
+14 ioainet-сессий восстановлены из бэкапа уборки (11 удалённых + 3 остававшихся) и
+привязаны к архиву; в VS Code они скрыты. В DSH `ioainet_io (архив · ioainet.io)` —
+визуальное напоминание без доступа к данным (каталог пуст); для показа 14 сессий под
+плашкой нужен один рестарт DSH (registry уже обновлён). Опция `stratum.dshSessions.showSubagents` (по
 умолчанию `false`) добавляет отдельную ветку «Субагентные сессии» только в архивном
 режиме; активные субагенты не тянутся.
 
@@ -148,10 +149,10 @@ Repositories (`GitHub.remotehub`) в Open VSX нет; PR-расширение у
 стороны. В code-server намеренно скрыты `secrets/`, `backups/`, `.cache/`, `.tmp/`,
 `var/`, `tmp/`, `inbox/backups/`, `ops/` (read-only пустые заглушки). `/root/ioainet_io`
 на stratum отвязан 27.12.2026: live-mount снят, ioainet-юниты удалены; в DSH остался
-визуальный placeholder `ioainet_io (архив · ioainet.io)` с пустым каталогом и 0
-сессиями; в VS Code он скрыт. В registry — `/workspace`, `/workspace/projects/crypto`
-(Crypto на паузе) и этот placeholder. Три оставшиеся ioainet-сессии — в архиве; 11 старых
-удалены параллельной уборкой.
+визуальный placeholder `ioainet_io (архив · ioainet.io)` с пустым каталогом и 14
+архивными сессиями; в VS Code он скрыт. В registry — `/workspace`, `/workspace/projects/crypto`
+(Crypto на паузе) и этот placeholder. 14 ioainet-сессий восстановлены из бэкапа уборки
+(11 удалённых + 3 остававшихся) и привязаны к архиву; после рестарта DSH видны под плашкой.
 
 **Вложения DSH** лежат в `/root/.dsh/attachments` внутри DSH и теперь автоматически
 зеркалируются в `/workspace/.dsh-attachments` (виден в DSH и code-server). Таймер
@@ -237,10 +238,10 @@ Jev-петлю и быстрый inline-completion. DeepSeek-ключ и тар�
   это открывает скриншоты/файлы в браузерной VS Code. `secrets/`, `backups/` и т.п.
   в code-server по-прежнему скрыты намеренно.
 - `/root/ioainet_io` на stratum отвязан, live-bind снят; в DSH остался визуальный
-  placeholder `ioainet_io (архив · ioainet.io)` с пустым каталогом. В Portainer stack
-  `dsh` (id 4) всё ещё есть bind на пустой `/srv/ioainet_volume` — убрать при следующем
-  безопасном рестарте DSH. 3 старые ioainet-сессии — в архиве (в VS Code скрыты); 11
-  удалены параллельной уборкой.
+  placeholder `ioainet_io (архив · ioainet.io)` с пустым каталогом и 14 архивными сессиями.
+  В Portainer stack `dsh` (id 4) всё ещё есть bind на пустой `/srv/ioainet_volume` — убрать
+  при следующем безопасном рестарте DSH. 14 ioainet-сессий восстановлены из бэкапа уборки
+  и привязаны к архиву; в VS Code скрыты; после рестарта DSH видны под плашкой.
 - Бандлы DSH включаются/выключаются из дерева; установка/удаление бандлов — через
   штатную панель. Расширения VS Code ставятся через code-server/Open VSX; ключи
   GitLens/Kilo/Continue в настройках не заданы.

@@ -2,8 +2,8 @@
 topic: VS Code-DSH: визуальный архив ioainet, все обычные сессии, вложения и плагины
 branch: feat/vscode-dsh-final-1346
 worktree: .worktrees/vscode-dsh-final-1346
-status: ждёт ревью
-state: active
+status: handoff
+state: waiting
 date: 2026-12-27
 last-touched: 2026-12-27
 guards: логик 1, навигатор 1, методист 1

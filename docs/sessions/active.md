@@ -24,5 +24,4 @@
 |---|---|---|---|---|---|
 | Глобальный план — вкладка субагентских сессий | `docs/plan-subagent-tab-774` | `.worktrees/plan-subagent-tab-774` | — | в работе | 2026-12-27 |
 | Диспетчерская — закрыть 26 незакрытых сессий и долги | `docs/dispatcher-debts2-26` | `.worktrees/dispatcher-debts2-26` | — | в работе | 2026-12-26 |
-| VS Code-DSH: визуальный архив ioainet, все обычные сессии, вложения и плагины | `feat/vscode-dsh-final-1346` | `.worktrees/vscode-dsh-final-1346` | — | ждёт ревью | 2026-12-27 |
 <!-- sessions:end -->
