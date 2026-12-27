@@ -130,14 +130,24 @@ bash -n infra/dsh-laptop/setup.sh              # синтаксис устано
 Страница портала сервера, которая это описывает — [docs/portal/plugins.md](../../docs/portal/plugins.md),
 «Полигон на ноутбуке»; книга — [docs/local-dsh-laptop.md](../../docs/local-dsh-laptop.md).
 
-## Автозапуск и живой мост (14.12)
+## Автозапуск и живой мост (14.12; обновлено 27.12)
 
 После перезагрузки ноутбук поднимает полигон сам: в автозагрузке Windows лежит
-`dsh-laptop-autostart.vbs` (WSL keep-alive, обратный туннель 8410/8411, `pwm serve-mcp`),
+`dsh-laptop-autostart.vbs` — с 27.12 только WSL keep-alive; обратный туннель 8410/8411
+и `pwm serve-mcp` из него убраны (ведёт задача `dsh-laptop-bridge` → `tunnels-all.bat`),
 Ollama стартует своим треем (переменная пользователя `OLLAMA_HOST=0.0.0.0:11434`,
 правило брандмауэра только для 172.16.0.0/12). Внутри WSL службами systemd включены
 `dsh-laptop-web`, `dsh-laptop-portal`, `dsh-laptop-tags-tunnel`
 (`127.0.0.1:8098 → 172.20.0.9:8098`, сеть docker `proxy_net`).
+
+27.12.2026: `C:\Users\vdove\Desktop\ioainet_io\tunnels-all.bat` — единая петля-комбайн
+(цикл 15 с, лог `tunnels-all.log`) держит: offlinenet (`172.20.0.1:8410/8411` + `pwm` :8000),
+ioainet (`ioainet-tunnel.bat`: 9443/8081/8443/13389/SOCKS 1080), ioainet Perplexity
+(`tunnel-ioainet.bat` → `pplx-bridge.ps1`, обратный `172.21.0.1:8410` к серверу ioainet),
+stratum RDP `127.0.0.1:13390` и stratum SOCKS `127.0.0.1:1081`. Задача `dsh-laptop-bridge` при
+входе запускает `tunnels-all.bat`; дублирующая задача `ioainet-pplx-bridge` отключена 27.12
+(бэкап XML `ioainet-pplx-bridge.backup.xml`). Перезагрузка после этой правки ещё не
+проверялась; ручные петли до 27.12 уходят при выходе.
 
 Проверка после входа: `http://127.0.0.1:8790/health` → 200 и 6/6; `node infra/laptop-bridge/probe.mjs` → ok.
 Секреты переносятся с сервера без печати значения: `tags-token` → `/root/dsh/secrets/tags-token`,

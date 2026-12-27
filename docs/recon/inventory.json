@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-27T18:30:23.793Z",
-  "commit": "ca0b5f56471d",
+  "generatedAt": "2026-12-27T19:11:06.895Z",
+  "commit": "72f5de134686",
   "totals": {
-    "files": 2961,
-    "bytes": 26751217,
+    "files": 2963,
+    "bytes": 26761942,
     "byType": {
-      "docs": 1426,
+      "docs": 1428,
       "other": 38,
       "config": 324,
       "code": 605,
@@ -16,7 +16,7 @@
       "shell": 112
     },
     "typeBytes": {
-      "docs": 10184473,
+      "docs": 10195198,
       "other": 228992,
       "config": 949107,
       "code": 6892571,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "3534e7e1b062fa5e12dd1f683a4b3fa9360f9c83d83563b681c2526b875e69e0"
+    "hash": "ef3b52247ac8edda056e67967760cddced1daaa10d893949b5bd2372ffed69d7"
   },
   "modules": [
     {
@@ -2493,6 +2493,12 @@
       "sha256": "32883f5869209f5a27f87b893c28b80a55bc16ac550f858b7debb12dc6ac80a6"
     },
     {
+      "path": "docs/history/2026-12-27-tunnels-all-combiner.md",
+      "type": "docs",
+      "bytes": 2890,
+      "sha256": "478a4eb6cbfc64b02f900b0876f28c0c65e31a2fd2e119ab2dc62038e300253d"
+    },
+    {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
       "type": "docs",
       "bytes": 5356,
@@ -3059,8 +3065,8 @@
     {
       "path": "docs/laptop-bridge.md",
       "type": "docs",
-      "bytes": 12467,
-      "sha256": "31127528460e7e12f6f99532eed861a14974d7d330c29e9047141bf4824f107f"
+      "bytes": 13863,
+      "sha256": "706a6129be623bd350391524032be22544b29e8d02336ce68ff48f906a3b8f09"
     },
     {
       "path": "docs/laptop-sensor-lazy.md",
@@ -3539,8 +3545,8 @@
     {
       "path": "docs/portal/mcp.md",
       "type": "docs",
-      "bytes": 28685,
-      "sha256": "673978f37ee81c275b90bbfd0783952e77b78ed6cb509f0bd22a26b94e8ee0aa"
+      "bytes": 29351,
+      "sha256": "42d18f3c50f84f9d6f0f48f214c3fd545d6a1ff08700f441f004c54c16d01dd0"
     },
     {
       "path": "docs/portal/md.py",
@@ -3599,8 +3605,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 159044,
-      "sha256": "cf70d8dc1d326631379cd8e66424611ffa794ebccfe244c62f12b5b0be863d41"
+      "bytes": 159366,
+      "sha256": "979194f7df696708c321d51a6ede7e0564ddea35bae1e3b72d697bc6cfc06e89"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -7503,10 +7509,16 @@
       "sha256": "285de6f2397f7b6a0c1722fe8da08bd91f6554f3d096471a20b97ecccaac68cb"
     },
     {
+      "path": "docs/sessions/2026-12-27-tunnels-combiner.md",
+      "type": "docs",
+      "bytes": 4267,
+      "sha256": "12482c67793c6ca7c8ac1b0c82bd8517fe9460a68bd9cd9997d078087703a683"
+    },
+    {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2231,
-      "sha256": "aea2337a013fd65a44d18400a03993eb395817682565711c9c2f42b56942082f"
+      "bytes": 2409,
+      "sha256": "d39a3e3f64a42f50723c7601821db0c861e15ac7c8d08efacf19ff63e870ebcf"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -8597,8 +8609,8 @@
     {
       "path": "infra/dsh-laptop/README.md",
       "type": "docs",
-      "bytes": 10822,
-      "sha256": "16362b10fbd0a2c524d6d3b3b0e45eb49f5b7299bc06933dd13ffa043666c530"
+      "bytes": 11828,
+      "sha256": "15003bf24ebde45015045f61ccf6de50b0c1292f20864358df662a1c72db7585"
     },
     {
       "path": "infra/dsh-laptop/setup.sh",

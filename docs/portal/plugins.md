@@ -178,7 +178,7 @@ plugin_manager remove_bundle @stratum/approval-telegram
 - **Принят 14.12:** живой прогон T490 — 6/6 (браузер Playwright: портал, вход в DSH по DeepSeek-ключу, 🏷 с мостом отдаёт данные, карточка protected read + запись в аудит, preflight).
 - Запись тегов с ноутбука включена: `tags-token`, systemd-туннель `8098 → tgbridge`, `allowWrite: true`.
 - `plane-mcp` включён (PAT из `plane.env`, `uvx`), «покажи проект» отвечает проектами Plane.
-- Автозапуск после перезагрузки: systemd-службы DSH/портала/туннеля тегов в WSL + `dsh-laptop-autostart.vbs` в Windows; проверено перезагрузкой.
+- Автозапуск после перезагрузки: systemd-службы DSH/портала/туннеля тегов в WSL + `dsh-laptop-autostart.vbs` (с 27.12 только WSL keep-alive) + задача `dsh-laptop-bridge` → `tunnels-all.bat` (offlinenet, ioainet, ioainet-Perplexity, stratum RDP/SOCKS 1081); дублирующая задача `ioainet-pplx-bridge` отключена 27.12. Перезагрузка после 27.12 ещё не проверялась.
 - Портал `127.0.0.1:8790` — вне контура (loopback), в кросс-тесте не регистрируется.
 - Дверь управления: `control-bridge.bat` ставит OpenSSH-ключ и блок `Match Group administrators` из коробки.
 - Семь пакетов: `@stratum/control`, `@stratum/tags`, `@stratum/push`, `@stratum/pwa-brand`,
@@ -308,7 +308,7 @@ WAL пишется до эффекта: `intent → started → outcome`; оши
 
 - Правило владельца: деплой, выкладка, установка/обновление плагинов, рестарт/откат, бэкап, синхронизация и проверки — только скриптами/командами (0 токенов ИИ); ИИ выбирает и читает итог. Список — `docs/admin-scripts.md`.
 - Мост ноутбука одним файлом: самодостаточный `infra/laptop-bridge/laptop/bridge.bat` (сам запрашивает администратора; PowerShell встроен) — без аргументов поднимает `pwm serve-mcp` и ssh-туннель вместе, туннель переподключается сам; режимы `-Status`, `-InstallTask`, `-Stop`, `-RemoveTask`, `-Sensor`, `-Tunnel`.
-- Автозапуск: `bridge.bat -InstallTask` ставит задачу `dsh-laptop-bridge` при входе пользователя (AtLogOn, Highest, AllowStartIfOnBatteries); установка на ноутбуке не проверена — `bridge.bat -Status` показывает pwm, MCP :8000, ключ, sshd и задачу.
+- Автозапуск (27.12): задача `dsh-laptop-bridge` при входе пользователя (AtLogOn, Highest) запускает единый комбайн `C:\Users\vdove\Desktop\ioainet_io\tunnels-all.bat`; `bridge.bat -InstallTask` остаётся отдельной настройкой только моста. Состав комбайна — `infra/dsh-laptop/README.md`.
 - Ранее `-InstallTask` был только у `bridge.ps1` (исходник в репозитории; для работы bat не нужен) без настроек батареи и без подтверждения установки на ноутбуке.
 - Фикс 1.42.10: `@stratum/token-tweaks` 0.2.2 отдаёт в state версию 0.2.2 (таймаут 60 с), `scripts/dsh-install-plugins.sh` ставит с новым штампом без ручного mkdir бэкапа.
 

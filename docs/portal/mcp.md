@@ -124,7 +124,7 @@ Enter. Для `-InstallTask` и установки sshd — правой кно�
 `client_loop: send disconnect: Connection reset` — связь оборвалась, запусти `-All` заново.
 Выключить: `Ctrl+C` в окне сенсора и в окне туннеля. Убрать автозапуск:
 `Unregister-ScheduledTask -TaskName dsh-laptop-bridge`.
-
+> 27.12.2026: на ноутбуке владельца автозапуск ведёт одна задача `dsh-laptop-bridge` → `C:\Users\vdove\Desktop\ioainet_io\tunnels-all.bat`: она держит оба моста (offlinenet `8410/8411` + ioainet Perplexity `172.21.0.1:8410`), ioainet-тоннель (9443/8081/8443/13389/1080), stratum RDP `13390` и SOCKS `1081`. Отдельная задача `ioainet-pplx-bridge` отключена 27.12; `dsh-laptop-autostart.vbs` оставлен только с WSL keep-alive. Команды `bridge.bat` ниже по-прежнему рабочие для отдельного запуска сенсора.
 ### Поставить сенсор с нуля (один раз)
 
 ```powershell

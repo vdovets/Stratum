@@ -146,3 +146,10 @@ plugin_manager install_bundle /workspace/infra/dsh-laptop-mcp
 - Скрипт `infra/laptop-bridge/laptop/install-test-tools.ps1 -Apply` ставит тихо: Node.js LTS v26.15.0 (npm 11.21.3), Python 3.15.3 + pip 26.3, Tesseract 5.4.0 и `playwright-core` 1.66.0 в `%USERPROFILE%\dsh\polygon` (без скачивания браузера); журнал — `%USERPROFILE%\dsh\install-test-tools.log`.
 - Сеть: репозиторий ноутбука обновлён до main; временный ручной SOCKS убран. Задача `dsh-laptop-bridge` (Running) держит в одном ssh `-D 127.0.0.1:1080` и `-L 127.0.0.1:13389`; проверка — `bridge.bat -Status` и `curl --socks5-hostname 127.0.0.1:1080 -I https://web.telegram.org/` → 200. VPN тестовому Chrome не нужен.
 - tgbridge-test синхронизируется с origin/main только скриптом `bash scripts/tgbridge-test-sync.sh --apply`; `--no-app` для L4 не используется.
+
+## Комбайн `tunnels-all.bat` и автозапуск 27.12.2026
+
+- `C:\Users\vdove\Desktop\ioainet_io\tunnels-all.bat` — единая петля (15 с, лог `tunnels-all.log`): offlinenet (`172.20.0.1:8410/8411`, `pwm` :8000), ioainet (`ioainet-tunnel.bat`: 9443/8081/8443/13389/SOCKS 1080), ioainet Perplexity (`tunnel-ioainet.bat` → `pplx-bridge.ps1`: `172.21.0.1:8410`), stratum RDP `127.0.0.1:13390`, stratum SOCKS `127.0.0.1:1081`.
+- Задача `dsh-laptop-bridge` (AtLogOn, Highest) запускает `tunnels-all.bat`; дублирующая задача `ioainet-pplx-bridge` отключена 27.12 (бэкап `ioainet-pplx-bridge.backup.xml`). `dsh-laptop-autostart.vbs` оставлен только с WSL keep-alive (бэкап `.bak-20261227`).
+- Проверка до перезагрузки 27.12 21:44: порты 8000/1080/1081/13389/13390 слушают, `172.20.0.1:8410` отвечает (Perplexity MCP 2.14.7), SOCKS 1081 → Frankfurt DE; чек-лист — `inbox/tunnels-all/verify-tunnels.ps1`.
+- Не удалять: `C:\Users\vdove\ioainet\tunnel-offlinenet.bat`, `tunnel-ioainet.bat`, `pplx-bridge.ps1`, репозиторный `bridge.bat`, `Desktop\ioainet_io\ioainet-tunnel.bat`, ключи. Дубли `Desktop\ioainet_io\bridge.bat` и `tunnel-offlinenet.bat` удалены; рабочие копии и README — `inbox/tunnels-all/`.
