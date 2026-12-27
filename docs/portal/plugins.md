@@ -733,3 +733,9 @@ E6.22: консольные проверки четырёх обёрток пе�
 
 - В каталоге `/api/stratum/v1/plugins` — 9 плагинов, 17 путей OpenAPI, 7 proxy-манифестов. Из семи плагинов, добавленных [PR #1304](https://github.com/vdovets/Stratum/pull/1304), в live остались `token-tweaks` и `vision-guard` (`GET /state` → 200); срезы `agent-diet`, `ai-proxy`, `no-ai-window`, `one-gate`, `spiral-guards` сняты: их upstream-маршруты в live-профиле не активны (404).
 - Проверка 25.12 после мержа [PR #1305](https://github.com/vdovets/Stratum/pull/1305) (merge `2909b785`): `node scripts/verify-stratum-live.mjs` — `verify ok` (`apiPlugins 9, apiPaths 17, apiProxies 7`); `token-tweaks/state` и `vision-guard/state` → 200; тесты `node --test scripts/api-manifest-versions.test.mjs infra/spiral-home/test/api-v1.test.mjs scripts/verify-stratum-live.test.mjs` — 9/9 (ровно 9 манифестов, 17 путей, 7 proxy, proxy-пути из `manifest.routes`).
+
+## VS Code-DSH: управление бандлами из дерева (27.12.2026)
+
+- Companion `stratum.dsh-sessions` 0.1.11 в дереве **DSH Плагины** включает/выключает бандл кнопкой `$(power)` через `pluginManager/setBundleEnabled`; read-only и ошибочные бандлы не переключаются, дерево обновляется после изменения.
+- Вложения DSH автоматически зеркалируются в `.dsh-attachments` (systemd-таймер, 72 named files / 1010 media); VS Code получает файловый доступ, исходный стор DSH не меняется.
+- Установлены pinned-расширения GitLens, Kilo Code, Continue; ключи/провайдеры в их настройках не заданы. В DSH оставлен визуальный архив `ioainet_io (архив · ioainet.io)`, в VS Code он скрыт.
