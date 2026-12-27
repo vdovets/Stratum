@@ -161,7 +161,7 @@
       "id": "timer:portal-pulse",
       "kind": "таймер",
       "title": "portal-pulse",
-      "entry": "scripts/portal-pulse.mjs",
+      "entry": "scripts/context-audit.mjs",
       "task": "portal-pulse"
     },
     {
@@ -707,9 +707,11 @@
     {
       "path": "scripts/context-audit.mjs",
       "kind": "node",
-      "group": "скрипт",
+      "group": "таймер",
       "desc": "",
-      "switchIds": []
+      "switchIds": [
+        "timer:portal-pulse"
+      ]
     },
     {
       "path": "scripts/context-budget.mjs",
@@ -2698,11 +2700,9 @@
     {
       "path": "scripts/portal-pulse.mjs",
       "kind": "node",
-      "group": "таймер",
+      "group": "скрипт",
       "desc": "portal-pulse — ежедневный пульс портала без ИИ: жив ли прод, собирается ли портал,",
-      "switchIds": [
-        "timer:portal-pulse"
-      ]
+      "switchIds": []
     },
     {
       "path": "scripts/portal-pulse.test.mjs",
