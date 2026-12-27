@@ -7,7 +7,7 @@ status: в работе
 state: active
 last-touched: 2026-12-27
 date: 2026-12-27
-guards: pending
+guards: логик 2, навигатор 3, методист 2
 приёмка: 0 вопросов — план обновлён; продуктовая правка E6.24 отдельно
 долгов заведено: 0 / в очередь: 0
 ---
@@ -19,19 +19,20 @@ guards: pending
 2. Проверить `node scripts/program.mjs check`, карточку и PR.
 3. После мержа убрать ветку/дерево; продуктовую реализацию вести отдельно.
 Итог сессии: ИИ/математика — факты и проверки скриптами; ИИ — только формулировки плана.
-Портал: продуктовых правок нет; обновлён только план.
+Портал: продуктовых правок нет; после мержа E6.24 появится на портале после пересборки/выкладки (python3 docs/portal/build.py, затем scripts/deploy-tgbridge.sh --portal-only после «да»); до этого пункт в браузере не виден.
 ## Сделано
-- В E6 (Spiral UI) добавлен пункт E6.24: Глобальный план — вкладка субагентских сессий и администрирование; статус todo.
+- В E6 (Spiral UI) добавлен пункт E6.24: Глобальный план — вкладка субагентских сессий и администрирование; статус todo; переход записан в docs/program/log.jsonl через program.mjs set.
 ## Проверки
-- `node scripts/program.mjs check` — чисто; `check-session-card` и `sessions-index --check` — после правки.
+- `node scripts/program.mjs check` — чисто; `inventory --check` — актуален; `check-session-card` и `sessions-index --check` — после правки; `guard-facts` — ок.
 ## Сомнения
-- Сама реализация вкладки не входит в этот PR; нужен отдельный продуктовый виток после плана.
+- Сама реализация вкладки не входит в этот PR; нужен отдельный продуктовый виток после плана. inventory.json/report и active.md общие с соседними ветками — после ребейза inventory пересобран, следить при мерже.
 ## Публикация
 нет
+PR не создан; ветка закоммичена; после PR/мержа — sha и выкладка портала.
 ## Дифф
-- docs/program/plan.json; эта карточка; индекс сессий.
+- docs/program/plan.json; docs/program/log.jsonl; docs/recon/inventory.json; docs/recon/inventory-report.md; docs/sessions/2026-12-27-plan-subagent-tab.md; docs/sessions/active.md.
 ## Долги
 - нет; 774 остаётся открытым до реализации.
-проверено: 2026-12-27, program-check, check-session-card, sessions-index.
+проверено: 2026-12-27, program-check, inventory-check, check-session-card, sessions-index, guard-facts.
 Простыми словами: вкладка субагентских сессий внесена в глобальный план как E6.24; сама реализация будет отдельно.
 Без ИИ: правка JSON и проверки — скриптами; ИИ — только формулировки и сводка.
