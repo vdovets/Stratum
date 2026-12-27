@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-27T20:07:54.885Z",
-  "commit": "9f0917c95a58",
+  "generatedAt": "2026-12-27T21:25:17.449Z",
+  "commit": "db329b98f02f",
   "totals": {
-    "files": 2972,
-    "bytes": 26839695,
+    "files": 2987,
+    "bytes": 26924602,
     "byType": {
-      "docs": 1432,
+      "docs": 1447,
       "other": 38,
       "config": 324,
       "code": 608,
@@ -16,9 +16,9 @@
       "shell": 114
     },
     "typeBytes": {
-      "docs": 10240583,
+      "docs": 10323340,
       "other": 228992,
-      "config": 950589,
+      "config": 952739,
       "code": 6908239,
       "tests": 2010383,
       "assets": 5820589,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "6f4eceb385f5e5901da3207e188975ae1fd994f49575df63e23307dcb3d153b3"
+    "hash": "f096d4165514934f7d1c023f304603529f83b58509d165d413a46ac0c36d1770"
   },
   "modules": [
     {
@@ -857,8 +857,8 @@
     {
       "path": "docs/backlog.md",
       "type": "docs",
-      "bytes": 293461,
-      "sha256": "7a538749c3c5e7838b554f9382f6201898c1f844b253ea386a544c5b9eb3cbd0"
+      "bytes": 295038,
+      "sha256": "d5bdd10de2b0d56b86f4b86409956c9d22f6ea293e3a9e48ae2696bd402da785"
     },
     {
       "path": "docs/backup-checks.md",
@@ -7539,6 +7539,12 @@
       "sha256": "4a778d8372d96498a6d534360b0c6239a25fe7bf7fe0388a22082647f6994d24"
     },
     {
+      "path": "docs/sessions/2026-12-28-journal-release-00.md",
+      "type": "docs",
+      "bytes": 4858,
+      "sha256": "99f6e788f9b7627ddf8c7732cb4ce2acd23dd3bdd1903eb6af7ad36488681674"
+    },
+    {
       "path": "docs/sessions/active.md",
       "type": "docs",
       "bytes": 2215,
@@ -12479,8 +12485,8 @@
     {
       "path": "journal/editorial-log.md",
       "type": "docs",
-      "bytes": 99677,
-      "sha256": "e09749786e6141338e5646fc5b36afcb938f3aec155397ba3915fb56e94de617"
+      "bytes": 115181,
+      "sha256": "0b8e680c431760fdbc1d8731ad5340a50e85fe1b68c8fc09d33bf357d3f655b5"
     },
     {
       "path": "journal/entries/2026-11-29-stratum-start.md",
@@ -12879,6 +12885,48 @@
       "sha256": "e60a5cb8a11fffc8abac908a4aad1ec98e00b57c449dc88c246f67eeb8e5e876"
     },
     {
+      "path": "journal/entries/2026-12-26-notes-live.md",
+      "type": "docs",
+      "bytes": 3942,
+      "sha256": "1f2880a167167c07d8acd754d5d480288c1f866bec49d7494cba16fcc7a3bdad"
+    },
+    {
+      "path": "journal/entries/2026-12-26-plane-502-pin.md",
+      "type": "docs",
+      "bytes": 4606,
+      "sha256": "0b77a01ed55d391894b3e57cd569111dca451fd83cf86a94afc79d2339db338d"
+    },
+    {
+      "path": "journal/entries/2026-12-27-mcp-token-scope.md",
+      "type": "docs",
+      "bytes": 3520,
+      "sha256": "76eb63739594c1495a178d9f9e88f0af87d87d3cd562969fc985506e4921ec5f"
+    },
+    {
+      "path": "journal/entries/2026-12-27-socket-proxy.md",
+      "type": "docs",
+      "bytes": 4245,
+      "sha256": "ef4d590ccc9a5eca1f6120a85b418daebb010badf924bfc1b17786d882a7f146"
+    },
+    {
+      "path": "journal/entries/2026-12-27-weekly-digest.md",
+      "type": "docs",
+      "bytes": 8449,
+      "sha256": "b329d1a96cf0d2abe79b4d03478c621e5d5270c585f3f47c881a47310efefc84"
+    },
+    {
+      "path": "journal/entries/2026-12-28-four-kit-audit.md",
+      "type": "docs",
+      "bytes": 6325,
+      "sha256": "e34a66a6ec1ea960db2f252dc90f75099a65c35604c683a73699b5b20d672e46"
+    },
+    {
+      "path": "journal/entries/2026-12-28-ioainet-own-contour.md",
+      "type": "docs",
+      "bytes": 6202,
+      "sha256": "4d6b139ed495a1b1c93d7efca73c7563e402ca7ac4f958a81f281b50452d86e0"
+    },
+    {
       "path": "journal/entries/en/2026-11-29-stratum-start.md",
       "type": "docs",
       "bytes": 1389,
@@ -13275,6 +13323,48 @@
       "sha256": "07ff2619deb7e8a323ecac416b275bae2071267319249447dce2990c4ffc9798"
     },
     {
+      "path": "journal/entries/en/2026-12-26-notes-live.md",
+      "type": "docs",
+      "bytes": 2501,
+      "sha256": "4fb4729bd53b5e429ff42db88ce382971a5dfd7ce5694347827cb9e015bee9b4"
+    },
+    {
+      "path": "journal/entries/en/2026-12-26-plane-502-pin.md",
+      "type": "docs",
+      "bytes": 3050,
+      "sha256": "29be97754e27d9d08015ae04dc47ccf1b42f4da2da2138fcf0a6f27c36d165ad"
+    },
+    {
+      "path": "journal/entries/en/2026-12-27-mcp-token-scope.md",
+      "type": "docs",
+      "bytes": 2237,
+      "sha256": "18526ac11a635176bd924537eaec769aaf24a91a454eba9ae42a36cc721cc0ed"
+    },
+    {
+      "path": "journal/entries/en/2026-12-27-socket-proxy.md",
+      "type": "docs",
+      "bytes": 2517,
+      "sha256": "31515dfee1f44cf7073a03853aee94de8a33316693c9c90d2e4a51609d4b381a"
+    },
+    {
+      "path": "journal/entries/en/2026-12-27-weekly-digest.md",
+      "type": "docs",
+      "bytes": 5721,
+      "sha256": "de95761d7b018974824cf81cdd935a65441bf4520b47568078e6231e61eb3a7c"
+    },
+    {
+      "path": "journal/entries/en/2026-12-28-four-kit-audit.md",
+      "type": "docs",
+      "bytes": 3791,
+      "sha256": "43193f861922e1da753b7618def8fc5bc69703fd945a7157d93ee3e245d29a31"
+    },
+    {
+      "path": "journal/entries/en/2026-12-28-ioainet-own-contour.md",
+      "type": "docs",
+      "bytes": 3712,
+      "sha256": "5198249831e5f828af7468d720697c3ce53f24ab6005daa71fc84a5fb2fbbae4"
+    },
+    {
       "path": "journal/incidents.json",
       "type": "config",
       "bytes": 541,
@@ -13337,8 +13427,8 @@
     {
       "path": "journal/test-findings.json",
       "type": "config",
-      "bytes": 17429,
-      "sha256": "b084ad224fd1c1724efa7b9bc12a878a639ee4424505ec4b75936a296d591d18"
+      "bytes": 19579,
+      "sha256": "2a9acee9fb88543a4be4aeedd62bd86ee8195727493efd70af77b07fb9a940b8"
     },
     {
       "path": "journal/test-plan.json",
@@ -13350,7 +13440,7 @@
       "path": "journal/test-status.json",
       "type": "config",
       "bytes": 12242,
-      "sha256": "63fb9b9e9965d29e8da6602e7d7f56e41e66cf973a3baf3a32d2dd95dd35064a"
+      "sha256": "76168f6c198c5f13d0746d179b359193ae4e5185bc62d08fdaec3beb15e65512"
     },
     {
       "path": "journal/topics-backlog.md",
