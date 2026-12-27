@@ -1,26 +1,26 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-27T22:15:44.327Z",
-  "commit": "db329b98f02f",
+  "generatedAt": "2026-12-27T22:30:34.384Z",
+  "commit": "a6a2314b457f",
   "totals": {
-    "files": 2973,
-    "bytes": 26841848,
+    "files": 2977,
+    "bytes": 26879965,
     "byType": {
-      "docs": 1433,
+      "docs": 1435,
       "other": 38,
       "config": 324,
-      "code": 608,
-      "tests": 356,
+      "code": 609,
+      "tests": 357,
       "assets": 98,
       "data": 2,
       "shell": 114
     },
     "typeBytes": {
-      "docs": 10242736,
+      "docs": 10250277,
       "other": 228992,
-      "config": 950589,
-      "code": 6908239,
-      "tests": 2010383,
+      "config": 951108,
+      "code": 6932472,
+      "tests": 2016207,
       "assets": 5820589,
       "data": 180967,
       "shell": 499353
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "5d3d6796b9fc64d5af25d057f28f8d1e07d0027e8a1b0ced0b51506b8f8e86ed"
+    "hash": "482c9e10d3a5deceef742988131d87df7eb0fb15035b491aeb53ea36b7583792"
   },
   "modules": [
     {
@@ -743,8 +743,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 38721,
-      "sha256": "96342d778a77597ca7d76fc2c5e615f16b7538f695a6846edbbd4f999ac02fa8"
+      "bytes": 39695,
+      "sha256": "b73ee9892a2e569736ecfa9cae7dd65a10a6b7281e9fdf84393f52b4a583fa17"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -2505,6 +2505,12 @@
       "sha256": "48586a44564e46b9225bcd23369253f5d545780284786e86f5af43640e53b5b9"
     },
     {
+      "path": "docs/history/2026-12-27-sessions-ungrouped-cleanup.md",
+      "type": "docs",
+      "bytes": 3051,
+      "sha256": "d9d3cbf642b20d191a852f9ebcb7c2f7b461b0239240eb91a77c22cbea825fb7"
+    },
+    {
       "path": "docs/history/2026-12-27-tunnels-all-combiner.md",
       "type": "docs",
       "bytes": 3320,
@@ -3755,8 +3761,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 51045,
-      "sha256": "46025e855617a0014522bcefa3aba6ae7cc43d4d7112bdca74bd3b24d1006c88"
+      "bytes": 52019,
+      "sha256": "7a3e918a65ddf500000335d94e09e9b64f50e180131304abc68ad3939d102efc"
     },
     {
       "path": "docs/portal/vscode_page.py",
@@ -4397,8 +4403,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 125791,
-      "sha256": "507c38901a839c579ed1d8b89ef48cc0d32e618c6dfacc408348e83c1848d159"
+      "bytes": 126310,
+      "sha256": "55169076f853b35531a5f220a7242fe89e45fffa16f4b2fd48e78b4c21a5939a"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -7543,6 +7549,12 @@
       "type": "docs",
       "bytes": 3183,
       "sha256": "4a778d8372d96498a6d534360b0c6239a25fe7bf7fe0388a22082647f6994d24"
+    },
+    {
+      "path": "docs/sessions/2026-12-28-sessions-ungrouped-cleanup.md",
+      "type": "docs",
+      "bytes": 2542,
+      "sha256": "b9e3740dfd5f9951fdf3f947071ebecb46fc9ffe0e5b8f9ce8c2157cf9c7b6cb"
     },
     {
       "path": "docs/sessions/active.md",
@@ -16267,6 +16279,18 @@
       "type": "code",
       "bytes": 6784,
       "sha256": "026a68c82ae1326618b7547d68012d8746b3853b6c008ecf489d444eb389b0dd"
+    },
+    {
+      "path": "scripts/dsh-sessions-ungrouped.mjs",
+      "type": "code",
+      "bytes": 24233,
+      "sha256": "28e13a72be5730b4172c7adbba160b32e2300b0563091d37aebd771abd59501b"
+    },
+    {
+      "path": "scripts/dsh-sessions-ungrouped.test.mjs",
+      "type": "tests",
+      "bytes": 5824,
+      "sha256": "5a90eb8e10f5ca145490484fb4684adbfa60542b1a4ca748ef9bb03f1ae224db"
     },
     {
       "path": "scripts/dsh-spike-canary.mjs",

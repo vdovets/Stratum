@@ -1168,6 +1168,20 @@
       "switchIds": []
     },
     {
+      "path": "scripts/dsh-sessions-ungrouped.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Уборка сессий раздела «Разгруппировано» DSH (вне реестра workspace): статус, архив, удаление с бэкапом и откатом.",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/dsh-sessions-ungrouped.test.mjs",
+      "kind": "node",
+      "group": "тест",
+      "desc": "тест",
+      "switchIds": []
+    },
+    {
       "path": "scripts/dsh-spike-canary.mjs",
       "kind": "node",
       "group": "скрипт",
