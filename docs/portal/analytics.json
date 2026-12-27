@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T08:01:24Z",
+  "generatedAt": "2026-12-27T08:05:43Z",
   "spiral": {
     "weeks": [
       {
@@ -73,11 +73,6 @@
   "traffic": {
     "days": [
       {
-        "date": "2026-12-19",
-        "visits": 10,
-        "views": 30
-      },
-      {
         "date": "2026-12-20",
         "visits": 9,
         "views": 159
@@ -104,50 +99,55 @@
       },
       {
         "date": "2026-12-25",
-        "visits": 7,
-        "views": 170
+        "visits": 13,
+        "views": 207
+      },
+      {
+        "date": "2026-12-26",
+        "visits": 9,
+        "views": 14
       }
     ],
     "top": [
-      {
-        "path": "/code.html",
-        "views": 133
-      },
       {
         "path": "/",
         "views": 124
       },
       {
-        "path": "/guide.html",
-        "views": 82
-      },
-      {
-        "path": "/agent.html",
-        "views": 78
-      },
-      {
         "path": "/analytics.html",
-        "views": 71
+        "views": 76
       },
       {
-        "path": "/second-opinion.html",
-        "views": 69
-      },
-      {
-        "path": "/mobile.html",
-        "views": 69
-      },
-      {
-        "path": "/control.html",
-        "views": 69
-      },
-      {
-        "path": "/tools.html",
-        "views": 66
+        "path": "/guide.html",
+        "views": 76
       },
       {
         "path": "/index.html",
-        "views": 66
+        "views": 65
+      },
+      {
+        "path": "/tools.html",
+        "views": 65
+      },
+      {
+        "path": "/sitemap.html",
+        "views": 64
+      },
+      {
+        "path": "/dsh.html",
+        "views": 64
+      },
+      {
+        "path": "/agent.html",
+        "views": 64
+      },
+      {
+        "path": "/second-opinion.html",
+        "views": 64
+      },
+      {
+        "path": "/mcp.html",
+        "views": 64
       }
     ]
   },
@@ -164,7 +164,7 @@
       {
         "name": "analytics-refresh.timer",
         "status": "fail",
-        "lastRun": "2026-12-24T08:09:55Z"
+        "lastRun": "2026-12-26T08:02:48Z"
       },
       {
         "name": "audit-snapshot.timer",
@@ -174,12 +174,12 @@
       {
         "name": "audit.timer",
         "status": "ok",
-        "lastRun": "2026-12-24T08:02:32Z"
+        "lastRun": "2026-12-26T08:03:13Z"
       },
       {
         "name": "btc-db-dump.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T02:10:00Z"
+        "lastRun": "2026-12-27T02:10:01Z"
       },
       {
         "name": "circle.timer",
@@ -189,12 +189,12 @@
       {
         "name": "counters-guard.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T07:40:52Z"
+        "lastRun": "2026-12-27T07:44:32Z"
       },
       {
         "name": "cross-test.timer",
         "status": "ok",
-        "lastRun": "2026-12-20T07:06:48Z"
+        "lastRun": "2026-12-27T07:11:17Z"
       },
       {
         "name": "debt-sweep.timer",
@@ -204,12 +204,12 @@
       {
         "name": "dmarc.timer",
         "status": "ok",
-        "lastRun": "2026-12-16T08:41:36Z"
+        "lastRun": "2026-12-26T07:00:01Z"
       },
       {
         "name": "finance-prices.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T04:13:42Z"
+        "lastRun": "2026-12-27T04:12:10Z"
       },
       {
         "name": "first-runs-remind.timer",
@@ -224,72 +224,72 @@
       {
         "name": "github-cycle.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T07:35:15Z"
+        "lastRun": "2026-12-27T07:31:47Z"
       },
       {
         "name": "host-pulse.timer",
         "status": "fail",
-        "lastRun": "2026-12-25T06:32:03Z"
+        "lastRun": "2026-12-27T06:30:04Z"
       },
       {
         "name": "journal-polygon.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T00:08:47Z"
+        "lastRun": "2026-12-27T00:03:35Z"
       },
       {
         "name": "journal-slot-check.timer",
         "status": "ok",
-        "lastRun": "2026-12-24T22:18:51Z"
+        "lastRun": "2026-12-26T22:15:58Z"
       },
       {
         "name": "log-watch.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T07:25:46Z"
+        "lastRun": "2026-12-27T07:26:32Z"
       },
       {
         "name": "memory-freshness.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T07:34:23Z"
+        "lastRun": "2026-12-27T07:37:27Z"
       },
       {
         "name": "memory-search.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T03:28:42Z"
+        "lastRun": "2026-12-27T03:35:00Z"
       },
       {
         "name": "plane-am.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T07:00:48Z"
+        "lastRun": "2026-12-27T07:03:32Z"
       },
       {
         "name": "plane-db-dump.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T02:00:03Z"
+        "lastRun": "2026-12-27T02:00:03Z"
       },
       {
         "name": "plane-minio-mirror.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T02:05:12Z"
+        "lastRun": "2026-12-27T02:05:03Z"
       },
       {
         "name": "plane-pm.timer",
         "status": "ok",
-        "lastRun": "2026-12-24T19:00:54Z"
+        "lastRun": "2026-12-26T19:01:41Z"
       },
       {
         "name": "plane-reconcile.timer",
         "status": "ok",
-        "lastRun": "2026-12-24T08:14:09Z"
+        "lastRun": "2026-12-26T08:10:13Z"
       },
       {
         "name": "portal-pulse.timer",
         "status": "ok",
-        "lastRun": "2026-12-24T08:48:17Z"
+        "lastRun": "2026-12-26T08:47:19Z"
       },
       {
         "name": "pr-behind.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T07:16:40Z"
+        "lastRun": "2026-12-27T07:15:32Z"
       },
       {
         "name": "savings-weekly.timer",
@@ -299,17 +299,17 @@
       {
         "name": "session-watchdog.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T07:50:31Z"
+        "lastRun": "2026-12-27T08:00:19Z"
       },
       {
         "name": "stratum-backup.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T02:30:07Z"
+        "lastRun": "2026-12-27T02:30:00Z"
       },
       {
         "name": "stratum-dispatcher-digest.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T02:00:03Z"
+        "lastRun": "2026-12-27T02:00:03Z"
       },
       {
         "name": "stratum-host-patches.timer",
@@ -340,12 +340,12 @@
       {
         "month": "2026-12",
         "dirs": {
-          "docs": 175797,
-          "infra": 99705,
-          "scripts": 71417,
+          "docs": 179360,
+          "journal": 21789,
+          "scripts": 72008,
+          "infra": 100520,
+          "projects": 44303,
           "test": 51,
-          "projects": 44228,
-          "journal": 21486,
           "(корень)": 1488,
           ".github": 855,
           ".agents": 1087,
@@ -356,23 +356,18 @@
     ]
   },
   "recon": {
-    "ok": 702,
+    "ok": 715,
     "mismatch": 1,
     "missing": 12,
     "unknown": 19,
-    "total": 734
+    "total": 747
   },
   "prs": {
     "days": [
       {
-        "date": "2026-12-14",
-        "opened": 36,
-        "merged": 35
-      },
-      {
         "date": "2026-12-15",
-        "opened": 36,
-        "merged": 35
+        "opened": 31,
+        "merged": 30
       },
       {
         "date": "2026-12-16",
@@ -421,36 +416,47 @@
       },
       {
         "date": "2026-12-25",
-        "opened": 9,
-        "merged": 9
+        "opened": 34,
+        "merged": 33
+      },
+      {
+        "date": "2026-12-26",
+        "opened": 16,
+        "merged": 13
       }
     ],
     "medianHours": 0,
-    "sample": 488
+    "sample": 485
   },
   "ci": {
     "workflows": [
       {
         "name": "plugins",
         "total": 124,
-        "failed": 49,
-        "rate": 40
+        "failed": 26,
+        "rate": 21
       },
       {
-        "name": "tgbridge",
+        "name": "portal",
         "total": 124,
         "failed": 2,
         "rate": 2
       },
       {
-        "name": "portal",
-        "total": 124,
-        "failed": 3,
-        "rate": 2
+        "name": "recon",
+        "total": 125,
+        "failed": 0,
+        "rate": 0
       },
       {
-        "name": "recon",
-        "total": 124,
+        "name": "tgbridge",
+        "total": 125,
+        "failed": 0,
+        "rate": 0
+      },
+      {
+        "name": "dsh-canary",
+        "total": 2,
         "failed": 0,
         "rate": 0
       }
