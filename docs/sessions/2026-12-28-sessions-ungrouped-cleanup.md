@@ -2,7 +2,7 @@
 topic: Уборка «Разгруппировано» в DSH — PR
 branch: fix/sessions-ungrouped-cleanup
 worktree: .worktrees/sessions-ungrouped
-pr: —
+pr: '#1348'
 status: handoff
 state: active
 last-touched: 2026-12-28
@@ -30,7 +30,7 @@ guards: логик 3, навигатор 5, методист 3
 - приёмка: 0 вопросов — уборка по решению владельца, вопросов приёмки нет.
 ## Публикация
 нет
-PR не создан; ветка закоммичена; после PR — ссылка на merge.
+PR #1348: https://github.com/vdovets/Stratum/pull/1348; после мержа — sha merge.
 ## Дифф
 - `scripts/dsh-sessions-ungrouped.mjs`, `scripts/dsh-sessions-ungrouped.test.mjs`, `docs/admin-scripts.md`, `docs/portal/tools.md`, `docs/scripts/registry.json`, `docs/history/2026-12-27-sessions-ungrouped-cleanup.md`, `docs/sessions/2026-12-28-sessions-ungrouped-cleanup.md`.
 ## Долги
