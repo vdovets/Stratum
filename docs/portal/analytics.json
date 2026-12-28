@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T08:01:24Z",
+  "generatedAt": "2026-12-28T08:04:45Z",
   "spiral": {
     "weeks": [
       {
@@ -73,21 +73,6 @@
   "traffic": {
     "days": [
       {
-        "date": "2026-12-19",
-        "visits": 10,
-        "views": 30
-      },
-      {
-        "date": "2026-12-20",
-        "visits": 9,
-        "views": 159
-      },
-      {
-        "date": "2026-12-21",
-        "visits": 35,
-        "views": 994
-      },
-      {
         "date": "2026-12-22",
         "visits": 20,
         "views": 398
@@ -104,50 +89,65 @@
       },
       {
         "date": "2026-12-25",
-        "visits": 7,
-        "views": 170
+        "visits": 13,
+        "views": 207
+      },
+      {
+        "date": "2026-12-26",
+        "visits": 9,
+        "views": 14
+      },
+      {
+        "date": "2026-12-27",
+        "visits": 8,
+        "views": 115
+      },
+      {
+        "date": "2026-12-28",
+        "visits": 10,
+        "views": 195
       }
     ],
     "top": [
       {
-        "path": "/code.html",
+        "path": "/",
         "views": 133
       },
       {
-        "path": "/",
-        "views": 124
+        "path": "/analytics.html",
+        "views": 85
       },
       {
         "path": "/guide.html",
-        "views": 82
+        "views": 83
+      },
+      {
+        "path": "/index.html",
+        "views": 71
+      },
+      {
+        "path": "/sitemap.html",
+        "views": 71
       },
       {
         "path": "/agent.html",
-        "views": 78
+        "views": 71
       },
       {
-        "path": "/analytics.html",
+        "path": "/dsh.html",
         "views": 71
       },
       {
         "path": "/second-opinion.html",
-        "views": 69
+        "views": 71
       },
       {
-        "path": "/mobile.html",
-        "views": 69
+        "path": "/mcp.html",
+        "views": 71
       },
       {
-        "path": "/control.html",
-        "views": 69
-      },
-      {
-        "path": "/tools.html",
-        "views": 66
-      },
-      {
-        "path": "/index.html",
-        "views": 66
+        "path": "/plane.html",
+        "views": 71
       }
     ]
   },
@@ -164,7 +164,7 @@
       {
         "name": "analytics-refresh.timer",
         "status": "fail",
-        "lastRun": "2026-12-24T08:09:55Z"
+        "lastRun": "2026-12-27T08:05:34Z"
       },
       {
         "name": "audit-snapshot.timer",
@@ -174,12 +174,12 @@
       {
         "name": "audit.timer",
         "status": "ok",
-        "lastRun": "2026-12-24T08:02:32Z"
+        "lastRun": "2026-12-27T08:04:30Z"
       },
       {
         "name": "btc-db-dump.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T02:10:00Z"
+        "lastRun": "2026-12-28T02:10:04Z"
       },
       {
         "name": "circle.timer",
@@ -189,27 +189,27 @@
       {
         "name": "counters-guard.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T07:40:52Z"
+        "lastRun": "2026-12-28T07:44:19Z"
       },
       {
         "name": "cross-test.timer",
         "status": "ok",
-        "lastRun": "2026-12-20T07:06:48Z"
+        "lastRun": "2026-12-27T07:11:17Z"
       },
       {
         "name": "debt-sweep.timer",
         "status": "fail",
-        "lastRun": "2026-12-20T19:02:11Z"
+        "lastRun": "2026-12-27T19:05:41Z"
       },
       {
         "name": "dmarc.timer",
         "status": "ok",
-        "lastRun": "2026-12-16T08:41:36Z"
+        "lastRun": "2026-12-26T07:00:01Z"
       },
       {
         "name": "finance-prices.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T04:13:42Z"
+        "lastRun": "2026-12-28T04:15:08Z"
       },
       {
         "name": "first-runs-remind.timer",
@@ -224,72 +224,72 @@
       {
         "name": "github-cycle.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T07:35:15Z"
+        "lastRun": "2026-12-28T07:35:32Z"
       },
       {
         "name": "host-pulse.timer",
         "status": "fail",
-        "lastRun": "2026-12-25T06:32:03Z"
+        "lastRun": "2026-12-28T06:30:32Z"
       },
       {
         "name": "journal-polygon.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T00:08:47Z"
+        "lastRun": "2026-12-28T00:05:47Z"
       },
       {
         "name": "journal-slot-check.timer",
         "status": "ok",
-        "lastRun": "2026-12-24T22:18:51Z"
+        "lastRun": "2026-12-27T22:15:31Z"
       },
       {
         "name": "log-watch.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T07:25:46Z"
+        "lastRun": "2026-12-28T07:25:27Z"
       },
       {
         "name": "memory-freshness.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T07:34:23Z"
+        "lastRun": "2026-12-28T07:39:02Z"
       },
       {
         "name": "memory-search.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T03:28:42Z"
+        "lastRun": "2026-12-28T03:33:22Z"
       },
       {
         "name": "plane-am.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T07:00:48Z"
+        "lastRun": "2026-12-28T07:01:50Z"
       },
       {
         "name": "plane-db-dump.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T02:00:03Z"
+        "lastRun": "2026-12-28T02:00:00Z"
       },
       {
         "name": "plane-minio-mirror.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T02:05:12Z"
+        "lastRun": "2026-12-28T02:05:00Z"
       },
       {
         "name": "plane-pm.timer",
         "status": "ok",
-        "lastRun": "2026-12-24T19:00:54Z"
+        "lastRun": "2026-12-27T19:03:50Z"
       },
       {
         "name": "plane-reconcile.timer",
         "status": "ok",
-        "lastRun": "2026-12-24T08:14:09Z"
+        "lastRun": "2026-12-27T08:12:42Z"
       },
       {
         "name": "portal-pulse.timer",
         "status": "ok",
-        "lastRun": "2026-12-24T08:48:17Z"
+        "lastRun": "2026-12-27T08:45:19Z"
       },
       {
         "name": "pr-behind.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T07:16:40Z"
+        "lastRun": "2026-12-28T07:15:54Z"
       },
       {
         "name": "savings-weekly.timer",
@@ -299,17 +299,17 @@
       {
         "name": "session-watchdog.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T07:50:31Z"
+        "lastRun": "2026-12-28T07:55:18Z"
       },
       {
         "name": "stratum-backup.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T02:30:07Z"
+        "lastRun": "2026-12-28T02:30:13Z"
       },
       {
         "name": "stratum-dispatcher-digest.timer",
         "status": "ok",
-        "lastRun": "2026-12-25T02:00:03Z"
+        "lastRun": "2026-12-28T02:00:00Z"
       },
       {
         "name": "stratum-host-patches.timer",
@@ -340,13 +340,13 @@
       {
         "month": "2026-12",
         "dirs": {
-          "docs": 175797,
-          "infra": 99705,
-          "scripts": 71417,
+          "docs": 181077,
+          "infra": 101486,
+          "projects": 44320,
+          "scripts": 73178,
           "test": 51,
-          "projects": 44228,
-          "journal": 21486,
-          "(корень)": 1488,
+          "journal": 22036,
+          "(корень)": 1490,
           ".github": 855,
           ".agents": 1087,
           "tmp": 5,
@@ -356,23 +356,18 @@
     ]
   },
   "recon": {
-    "ok": 702,
+    "ok": 715,
     "mismatch": 1,
     "missing": 12,
     "unknown": 19,
-    "total": 734
+    "total": 747
   },
   "prs": {
     "days": [
       {
-        "date": "2026-12-14",
-        "opened": 36,
-        "merged": 35
-      },
-      {
         "date": "2026-12-15",
-        "opened": 36,
-        "merged": 35
+        "opened": 20,
+        "merged": 19
       },
       {
         "date": "2026-12-16",
@@ -421,36 +416,52 @@
       },
       {
         "date": "2026-12-25",
-        "opened": 9,
+        "opened": 34,
+        "merged": 33
+      },
+      {
+        "date": "2026-12-26",
+        "opened": 16,
+        "merged": 13
+      },
+      {
+        "date": "2026-12-27",
+        "opened": 11,
         "merged": 9
       }
     ],
     "medianHours": 0,
-    "sample": 488
+    "sample": 483
   },
   "ci": {
     "workflows": [
       {
         "name": "plugins",
-        "total": 124,
-        "failed": 49,
-        "rate": 40
+        "total": 125,
+        "failed": 32,
+        "rate": 26
       },
       {
         "name": "tgbridge",
         "total": 124,
-        "failed": 2,
-        "rate": 2
+        "failed": 1,
+        "rate": 1
       },
       {
         "name": "portal",
-        "total": 124,
-        "failed": 3,
-        "rate": 2
+        "total": 125,
+        "failed": 1,
+        "rate": 1
       },
       {
         "name": "recon",
         "total": 124,
+        "failed": 0,
+        "rate": 0
+      },
+      {
+        "name": "dsh-canary",
+        "total": 2,
         "failed": 0,
         "rate": 0
       }
