@@ -2,7 +2,7 @@
 topic: журнал — дневной выпуск 2026-12-28 12:00 (сессии в рабочем пространстве; VS Code: память и права)
 branch: journal/2026-12-28-12
 worktree: .worktrees/journal-2026-12-28-12
-pr: —
+pr: '#1351'
 date: 2026-12-28
 last-touched: 2026-12-28
 status: влито
