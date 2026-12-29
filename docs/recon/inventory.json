@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-29T10:16:10.131Z",
-  "commit": "079a2dea1b83",
+  "generatedAt": "2026-12-29T21:13:17.053Z",
+  "commit": "f1f57a22affe",
   "totals": {
-    "files": 2985,
-    "bytes": 26922977,
+    "files": 3008,
+    "bytes": 27037963,
     "byType": {
-      "docs": 1440,
+      "docs": 1463,
       "other": 38,
       "config": 324,
       "code": 612,
@@ -16,9 +16,9 @@
       "shell": 114
     },
     "typeBytes": {
-      "docs": 10265465,
+      "docs": 10378899,
       "other": 228992,
-      "config": 951940,
+      "config": 953492,
       "code": 6957958,
       "tests": 2017713,
       "assets": 5820589,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "90a2141579ad9d60997da5bf27200f72b1fde673d9115d23fbcbbe61167ac6e0"
+    "hash": "32cbcc6bd9ba33bf35899744e79050fbfb9087ee841b854759bc4e6db92f4a58"
   },
   "modules": [
     {
@@ -7587,6 +7587,12 @@
       "sha256": "f5244c82cb4a6eb3f04da6f914ccb8e7788562c3a9c4332ab515d3168cc08108"
     },
     {
+      "path": "docs/sessions/2026-12-30-journal-release-00.md",
+      "type": "docs",
+      "bytes": 4464,
+      "sha256": "db8ec9b1c5ece2262f53b387847b8f162b79aa04e9eb804612a1039175f1c362"
+    },
+    {
       "path": "docs/sessions/active.md",
       "type": "docs",
       "bytes": 2215,
@@ -12419,14 +12425,14 @@
     {
       "path": "journal/drafts/100-minimal-vps.en.md",
       "type": "docs",
-      "bytes": 1963,
-      "sha256": "cdb1e64278bd52aa793ab0d39fb6fd4ec3f88b5cbb8477ec1d6a20c28b55c26e"
+      "bytes": 1997,
+      "sha256": "710c942d818fe856349879fdfd7047abcdb0dfddc6b83db1b77192049a9b21d9"
     },
     {
       "path": "journal/drafts/100-minimal-vps.md",
       "type": "docs",
-      "bytes": 3242,
-      "sha256": "5ed50f80d1482a8df38fd1d535180bc75983196d90a2de1fe83cbb1818b62d7a"
+      "bytes": 3274,
+      "sha256": "8e9c02846b34e95bad9b6b3f0d54bf786d627232276a81ed54793ae9f8f5bdfd"
     },
     {
       "path": "journal/drafts/101-ioainet-task-manager.en.md",
@@ -12515,20 +12521,20 @@
     {
       "path": "journal/drafts/99-stratum-today.en.md",
       "type": "docs",
-      "bytes": 1670,
-      "sha256": "d0fff6e3615cc8ef4790a45761e2bc4657c1cc6f632751318a79d0bfc3feee5a"
+      "bytes": 1723,
+      "sha256": "a7322aae3e448f67c39765e61a97c6a1d74ec34efd6dfd89fb95b44104a824a2"
     },
     {
       "path": "journal/drafts/99-stratum-today.md",
       "type": "docs",
-      "bytes": 2587,
-      "sha256": "65c3aa9efba90c0c238703488f36d1e3e50a8589240a09df5f6f0a5e02154654"
+      "bytes": 2640,
+      "sha256": "a67bd43f742b689f86724a7464ab187258089c9bb949a58969e8bacb62098665"
     },
     {
       "path": "journal/editorial-log.md",
       "type": "docs",
-      "bytes": 100909,
-      "sha256": "3451466fe2f7edfcadacb486c9f430020cd4b668015d9aaf1055bebd63feed31"
+      "bytes": 125953,
+      "sha256": "3bc412be0a7de514e7db380721812f6ac9291e10e1e29d694b81658d413aeb79"
     },
     {
       "path": "journal/entries/2026-11-29-stratum-start.md",
@@ -12927,6 +12933,72 @@
       "sha256": "e60a5cb8a11fffc8abac908a4aad1ec98e00b57c449dc88c246f67eeb8e5e876"
     },
     {
+      "path": "journal/entries/2026-12-26-notes-live.md",
+      "type": "docs",
+      "bytes": 3942,
+      "sha256": "1f2880a167167c07d8acd754d5d480288c1f866bec49d7494cba16fcc7a3bdad"
+    },
+    {
+      "path": "journal/entries/2026-12-26-plane-502-pin.md",
+      "type": "docs",
+      "bytes": 4606,
+      "sha256": "0b77a01ed55d391894b3e57cd569111dca451fd83cf86a94afc79d2339db338d"
+    },
+    {
+      "path": "journal/entries/2026-12-27-mcp-token-scope.md",
+      "type": "docs",
+      "bytes": 3520,
+      "sha256": "76eb63739594c1495a178d9f9e88f0af87d87d3cd562969fc985506e4921ec5f"
+    },
+    {
+      "path": "journal/entries/2026-12-27-socket-proxy.md",
+      "type": "docs",
+      "bytes": 4245,
+      "sha256": "ef4d590ccc9a5eca1f6120a85b418daebb010badf924bfc1b17786d882a7f146"
+    },
+    {
+      "path": "journal/entries/2026-12-27-weekly-digest.md",
+      "type": "docs",
+      "bytes": 8449,
+      "sha256": "b329d1a96cf0d2abe79b4d03478c621e5d5270c585f3f47c881a47310efefc84"
+    },
+    {
+      "path": "journal/entries/2026-12-28-four-kit-audit.md",
+      "type": "docs",
+      "bytes": 6325,
+      "sha256": "e34a66a6ec1ea960db2f252dc90f75099a65c35604c683a73699b5b20d672e46"
+    },
+    {
+      "path": "journal/entries/2026-12-28-ioainet-own-contour.md",
+      "type": "docs",
+      "bytes": 6202,
+      "sha256": "4d6b139ed495a1b1c93d7efca73c7563e402ca7ac4f958a81f281b50452d86e0"
+    },
+    {
+      "path": "journal/entries/2026-12-28-sessions-home.md",
+      "type": "docs",
+      "bytes": 5470,
+      "sha256": "caaefffdf4401a8624de9dcda78f35ec17887a0234a0ba163f6b75fddb01fb56"
+    },
+    {
+      "path": "journal/entries/2026-12-28-vscode-memory.md",
+      "type": "docs",
+      "bytes": 2784,
+      "sha256": "5ab7ccbac01066ce035fb441bec2ffc723972f0dc2605698f84594d35d463896"
+    },
+    {
+      "path": "journal/entries/2026-12-30-minimal-vps.md",
+      "type": "docs",
+      "bytes": 3219,
+      "sha256": "e770520e69e285784bc0a0ce0fd018b422727fce1c22c08d55c084d465ca4d41"
+    },
+    {
+      "path": "journal/entries/2026-12-30-stratum-today.md",
+      "type": "docs",
+      "bytes": 2582,
+      "sha256": "d193ef10ea2a8baf8c414da48281374fe36f58d985954b5eb37b448685ab3c40"
+    },
+    {
       "path": "journal/entries/en/2026-11-29-stratum-start.md",
       "type": "docs",
       "bytes": 1389,
@@ -13323,6 +13395,72 @@
       "sha256": "07ff2619deb7e8a323ecac416b275bae2071267319249447dce2990c4ffc9798"
     },
     {
+      "path": "journal/entries/en/2026-12-26-notes-live.md",
+      "type": "docs",
+      "bytes": 2501,
+      "sha256": "4fb4729bd53b5e429ff42db88ce382971a5dfd7ce5694347827cb9e015bee9b4"
+    },
+    {
+      "path": "journal/entries/en/2026-12-26-plane-502-pin.md",
+      "type": "docs",
+      "bytes": 3050,
+      "sha256": "29be97754e27d9d08015ae04dc47ccf1b42f4da2da2138fcf0a6f27c36d165ad"
+    },
+    {
+      "path": "journal/entries/en/2026-12-27-mcp-token-scope.md",
+      "type": "docs",
+      "bytes": 2237,
+      "sha256": "18526ac11a635176bd924537eaec769aaf24a91a454eba9ae42a36cc721cc0ed"
+    },
+    {
+      "path": "journal/entries/en/2026-12-27-socket-proxy.md",
+      "type": "docs",
+      "bytes": 2517,
+      "sha256": "31515dfee1f44cf7073a03853aee94de8a33316693c9c90d2e4a51609d4b381a"
+    },
+    {
+      "path": "journal/entries/en/2026-12-27-weekly-digest.md",
+      "type": "docs",
+      "bytes": 5721,
+      "sha256": "de95761d7b018974824cf81cdd935a65441bf4520b47568078e6231e61eb3a7c"
+    },
+    {
+      "path": "journal/entries/en/2026-12-28-four-kit-audit.md",
+      "type": "docs",
+      "bytes": 3791,
+      "sha256": "43193f861922e1da753b7618def8fc5bc69703fd945a7157d93ee3e245d29a31"
+    },
+    {
+      "path": "journal/entries/en/2026-12-28-ioainet-own-contour.md",
+      "type": "docs",
+      "bytes": 3712,
+      "sha256": "5198249831e5f828af7468d720697c3ce53f24ab6005daa71fc84a5fb2fbbae4"
+    },
+    {
+      "path": "journal/entries/en/2026-12-28-sessions-home.md",
+      "type": "docs",
+      "bytes": 3283,
+      "sha256": "3fe8459a428186da8cb2906ac8ca564c35cf2e59aedcd7bdcf405519c5a749a6"
+    },
+    {
+      "path": "journal/entries/en/2026-12-28-vscode-memory.md",
+      "type": "docs",
+      "bytes": 1813,
+      "sha256": "15dd80b32ec956fa539c5170f3e8af9efd79652b3e18a34982936141c8c0d763"
+    },
+    {
+      "path": "journal/entries/en/2026-12-30-minimal-vps.md",
+      "type": "docs",
+      "bytes": 1941,
+      "sha256": "b0f2b4c62cdbe749b817ac448fe75890a8277db1660464f5908ca142880f5d6f"
+    },
+    {
+      "path": "journal/entries/en/2026-12-30-stratum-today.md",
+      "type": "docs",
+      "bytes": 1648,
+      "sha256": "70cca32932d533260e0dcff52fe45aab1fc68536baf3f6f3089002da691b8a8d"
+    },
+    {
       "path": "journal/incidents.json",
       "type": "config",
       "bytes": 541,
@@ -13385,8 +13523,8 @@
     {
       "path": "journal/test-findings.json",
       "type": "config",
-      "bytes": 17429,
-      "sha256": "b084ad224fd1c1724efa7b9bc12a878a639ee4424505ec4b75936a296d591d18"
+      "bytes": 18981,
+      "sha256": "0805f322fa935cf85e1bc001fe4441971f98b4f20257675bcd2d431d1278ad16"
     },
     {
       "path": "journal/test-plan.json",
@@ -13398,13 +13536,13 @@
       "path": "journal/test-status.json",
       "type": "config",
       "bytes": 12242,
-      "sha256": "63fb9b9e9965d29e8da6602e7d7f56e41e66cf973a3baf3a32d2dd95dd35064a"
+      "sha256": "1369475d8396d1f1756f9cf991ef13d2370e3629693a2c0b113b19a8b1af0dfe"
     },
     {
       "path": "journal/topics-backlog.md",
       "type": "docs",
-      "bytes": 11773,
-      "sha256": "d7a937da9b11a352a46fa757ea797fe7754adffe7088cefa200a5ff55e3134c7"
+      "bytes": 11969,
+      "sha256": "0a6f60213c7c270675728fd0fce49b79153eae0ca7f2d1d03d4f980ce7e28a95"
     },
     {
       "path": "projects/.gitkeep",
