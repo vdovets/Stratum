@@ -2,14 +2,11 @@
 title: A minimal VPS is not about being poor
 date: 2026-12-27
 tags: infrastructure, server, economy
-status: ждёт
-summary: The offlinenet.io server is the most minimal VPS, and it is not a money problem: we have strong hardware of our own and a whole server rack. A small machine makes us think instead of burning resources.
+status: опубликовано 2026-12-30 /2026-12-30-minimal-vps
+summary: Our working server is a modest machine, and we chose it not for lack of money: we have strong hardware of our own and a whole server rack. A small machine makes us think instead of burning resources.
 ---
 
-Our `offlinenet.io` server is the most minimal VPS. Let us be clear: it is not
-because we have no money. We have strong hardware of our own and a whole server
-rack — we will tell you about it separately. The small server is a deliberate
-choice.
+Our working server is a modest machine. Let us be clear: it is not because we have no money. We have strong hardware of our own and a whole server rack — we will tell you about it separately. The small VPS is a deliberate choice.
 
 ## Why a small server when a big one exists
 
