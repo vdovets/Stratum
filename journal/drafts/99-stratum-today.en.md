@@ -2,7 +2,7 @@
 title: The journal now has a name — stratum.today
 date: 2026-12-27
 tags: journal, domain
-status: ждёт
+status: опубликовано 2026-12-30 /2026-12-30-stratum-today
 summary: The stratum.today domain is bought. Why the journal needs its own name, what changes for readers, and why the move is a separate task rather than one DNS line.
 ---
 
