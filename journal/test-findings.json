@@ -470,7 +470,15 @@
       "got": "ru/2026-12-30-ioainet-task-manager 404 undefinedxundefined undefined; en/2026-12-30-ioainet-task-manager 404 undefinedxundefined undefined",
       "found": "2026-12-30T09:03:42Z",
       "fixed": "2026-12-30T09:07:29Z"
+    },
+    {
+      "id": "J-45",
+      "title": "Публичный снимок статуса",
+      "status": "open",
+      "expected": "200, JSON: available, services.total, backup; снимок не старше 26 ч",
+      "got": "HTTP 200, возраст 36 ч",
+      "found": "2026-12-31T21:00:31Z"
     }
   ],
-  "updated": "2026-12-31T09:03:55Z"
+  "updated": "2026-12-31T21:00:31Z"
 }
