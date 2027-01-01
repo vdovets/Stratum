@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-31T21:01:52.868Z",
-  "commit": "38d0c4c10346",
+  "generatedAt": "2027-01-01T08:01:32.104Z",
+  "commit": "2000e4bd7410",
   "totals": {
-    "files": 3015,
-    "bytes": 27073310,
+    "files": 3016,
+    "bytes": 27075602,
     "byType": {
-      "docs": 1470,
+      "docs": 1471,
       "other": 38,
       "config": 324,
       "code": 612,
@@ -16,9 +16,9 @@
       "shell": 114
     },
     "typeBytes": {
-      "docs": 10414394,
+      "docs": 10416299,
       "other": 228992,
-      "config": 953344,
+      "config": 953731,
       "code": 6957958,
       "tests": 2017713,
       "assets": 5820589,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "1dcd48588fe5377d2dc4a0014b7dcf9e0404725ca195eb0580666dd5d8a1be30"
+    "hash": "a7e784464253b5013c6d4da8a4fda5636914682b8af8933315d48edb7f75dff1"
   },
   "modules": [
     {
@@ -3371,8 +3371,8 @@
     {
       "path": "docs/portal/analytics.json",
       "type": "config",
-      "bytes": 9056,
-      "sha256": "13913767a3b8ee91c2428f25bcdd042c31f28b8257c90a39513ca6a73f0ee6b0"
+      "bytes": 9443,
+      "sha256": "367f5dd95c0ec28009494971ab14c08d003441d89b1734030768f44a5570d121"
     },
     {
       "path": "docs/portal/bot-features.md",
@@ -7615,6 +7615,12 @@
       "type": "docs",
       "bytes": 4120,
       "sha256": "366e1f7d48ae2d28d7ddcebbc3a6c1ebc4ae5bbd48a7e4715ae71ac9daf63199"
+    },
+    {
+      "path": "docs/sessions/2027-01-01-analytics-refresh.md",
+      "type": "docs",
+      "bytes": 1905,
+      "sha256": "5a25650c116e6c50285cb2108bfa7901891c59956e6ab9bc457d314dbbe8185b"
     },
     {
       "path": "docs/sessions/2027-01-01-journal-release-00.md",
