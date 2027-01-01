@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "generatedAt": "2026-12-31T21:01:52.868Z",
-  "commit": "38d0c4c10346",
+  "generatedAt": "2027-01-01T09:02:19.244Z",
+  "commit": "2000e4bd7410",
   "totals": {
-    "files": 3015,
-    "bytes": 27073310,
+    "files": 3016,
+    "bytes": 27079040,
     "byType": {
-      "docs": 1470,
+      "docs": 1471,
       "other": 38,
       "config": 324,
       "code": 612,
@@ -16,9 +16,9 @@
       "shell": 114
     },
     "typeBytes": {
-      "docs": 10414394,
+      "docs": 10420040,
       "other": 228992,
-      "config": 953344,
+      "config": 953428,
       "code": 6957958,
       "tests": 2017713,
       "assets": 5820589,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "1dcd48588fe5377d2dc4a0014b7dcf9e0404725ca195eb0580666dd5d8a1be30"
+    "hash": "9cc4917c136074059f1482ead989b4c95f9dd426fb450c4f83232fe2395100e4"
   },
   "modules": [
     {
@@ -7623,6 +7623,12 @@
       "sha256": "4a6c1d0ba91aaa7341c2e94378a1851ca45c2c321276cb93c9add599b4ade25a"
     },
     {
+      "path": "docs/sessions/2027-01-01-journal-release-12.md",
+      "type": "docs",
+      "bytes": 4035,
+      "sha256": "661dc18221e1bbd1fe01dd7bf6f454fe987f4362197eb90a81fe69051ab43ff0"
+    },
+    {
       "path": "docs/sessions/active.md",
       "type": "docs",
       "bytes": 2215,
@@ -12563,8 +12569,8 @@
     {
       "path": "journal/editorial-log.md",
       "type": "docs",
-      "bytes": 134602,
-      "sha256": "912c9904dfd3a731a3a21fbf854f86c2103c2b2960e30b96f5258d570cef9d20"
+      "bytes": 136213,
+      "sha256": "22e03fd5b1a044de48581b6cd642516375e418ce094aa8decab7acfc089b947c"
     },
     {
       "path": "journal/entries/2026-11-29-stratum-start.md",
@@ -13565,8 +13571,8 @@
     {
       "path": "journal/test-findings.json",
       "type": "config",
-      "bytes": 18827,
-      "sha256": "b29ae869ab13c5a4c6079c8cb190924c1932ed762e76d20e1c42c6dc82e64e73"
+      "bytes": 18911,
+      "sha256": "402df529732482e23a5ba711716b8688ee9bc22abf3b76cbf13517d7623838d2"
     },
     {
       "path": "journal/test-plan.json",
@@ -13578,7 +13584,7 @@
       "path": "journal/test-status.json",
       "type": "config",
       "bytes": 12248,
-      "sha256": "1081d90f5c93db51a7dcfeaff0c583a65f573241effc21a2b7338957b71ef25f"
+      "sha256": "2758578768bc52b98943b848d34544a43e492bbcd1876cda7e678a67644fe47d"
     },
     {
       "path": "journal/topics-backlog.md",
