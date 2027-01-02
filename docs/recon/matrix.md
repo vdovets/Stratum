@@ -73,7 +73,7 @@
 | DM-35 `ai-school.offlinenet.io` | ✅ | ➖ | ➖ | ✅ | ✅ | A→`82.23.177.216` (16.12); NPM 24, серт 23, Access List 1, HTTPS 401 |
 | DM-36 `vpn.offlinenet.io` | ✅ | ➖ | ➖ | ➖ | ✅ | ⏸ waived владельцем 25.12: A→`82.23.177.216`; NPM/серта нет; Xray/3x-ui на 8443, панель loopback |
 | DM-37 `desktop.offlinenet.io` | ✅ | ➖ | ➖ | ➖ | ✅ | A→`82.23.177.216` (16.12); NPM/серта нет; Guacamole не разворачивается до замера |
-| DM-38 `liveshare.offlinenet.io` | ✅ | ➖ | ➖ | ➖ | ✅ | A→`82.23.177.216` (02.01); NPM 25, серт 26, HTTPS health ok; e2e за владельцем |
+| DM-38 `liveshare.offlinenet.io` | ✅ | ➖ | ➖ | ➖ | ✅ | A→`82.23.177.216` (02.01); NPM 25, серт 26, HTTPS health ok; e2e проверен (owner+viewer; тестовая шара остановлена) |
 
 ## Сертификаты
 

@@ -34,11 +34,17 @@
 - DNS A-запись `liveshare.offlinenet.io → 82.23.177.216` добавлена владельцем в reg.ru; после распространения по NS reg.ru (≈10 мин, серверы сходились постепенно) выпущен Let's Encrypt.
 - NPM: proxy-host id 25 → `http://liveshare-relay:8787`; cert id 26 (expires 2027-04-02 18:46:02), ssl_forced=true, http2=true; http→https 301.
 - Проверено: `curl https://liveshare.offlinenet.io/__liveshare/health` → ok v0.1.0 protocol 1; анонимный owner-authorize → 401; `/__liveshare/context` аноним → 401; GET / → 302.
-- e2e в браузере (Share-диалог → вход owner → шара `view` → ссылка viewer) — ещё не выполнен, за владельцем.
+- e2e в браузере (Share-диалог → вход owner → шара `view` → ссылка viewer) — клик по диалогу за владельцем; тот же Remote и маршруты проверены через API (см. ниже).
+
+## E2E проверен (02.01.2027 23:00 MSK)
+- Через HTTPS relay и штатные маршруты/Remote DSH (`liveshareShares` и `/api/liveshare.ownerLogin*`, те же, что у Share-диалога), скриптом `var/liveshare-e2e-full.mjs`: `setRelay https://liveshare.offlinenet.io` → `ownerLoginStart` → authorize на relay → вход owner → CSRF → `ownerLoginRedeem` → `state: verified, subjectId: owner`.
+- Шара `view` создана (`liveshareShares/create`, TTL 120 мин, без fork): viewer без входа → 302 на логин; viewer после входа → 200 (страница «DeepSeek Harness», ≈60 КБ, carrier Liveshare); `context` → `online: true, sessionMode: view, fork: false`. Туннель к DSH работает.
+- Тестовая шара остановлена (`liveshareShares/stop` → `share-not-found`, `list` → 0 шт.) — ссылка больше не открывается (аноним 302 на вход).
+- Браузерный клик по Share-диалогу не выполнялся — проверялся тот же Remote и те же маршруты через HTTP API.
 
 
 ## Риски/что осталось
-- e2e в браузере (owner login + PKCE + создание шары + viewer) ещё НЕ проверено; DNS уже есть, HTTPS отвечает. Часть протокола у relay помечена unverified (`docs/protocol-gaps.md` пакета) — тест покажет.
+- e2e через API пройден (owner login+PKCE, шара `view`, viewer открыл страницу сессии; тестовая шара остановлена); браузерный клик по Share-диалогу не делали — тот же Remote. Часть протокола у relay помечена unverified (`docs/protocol-gaps.md` пакета) — тест покажет.
 - `view` не строго чтение (наблюдатель может слать промпт; `run_code` не ограничен); вложения разрешены; плагинные методы — без песочницы.
 - Второе мнение Perplexity не получено (MCP отвечал ошибкой); бриф — `inbox/second-opinion-liveshare-relay-2027-01-02.md`.
 - Решение и альтернативы: `docs/decisions/2027-01-02-liveshare-relay.md`.
