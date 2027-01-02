@@ -1,0 +1,45 @@
+# Стек liveshare-relay — self-hosted Relay для DSH LiveShare (шеринг сессий по ссылке).
+# Источник relay: npm dsh-liveshare-relay@0.1.0 (MIT, TecFancy/dsh-liveshare-relay),
+# решение и риски — docs/decisions/2027-01-02-liveshare-relay.md.
+# Наружу публикует только NPM (proxy_net) по отдельному имени; порт внутри сети.
+services:
+  # Relay: логины владельца/наблюдателей, ACL шаров, туннель к DSH, SQLite.
+  liveshare-relay:
+    # Образ уже есть на хосте; Node 24 нужен для встроенного node:sqlite.
+    image: node:24-alpine
+    # Имя для DNS внутри proxy_net: NPM ходит сюда как http://liveshare-relay:8787.
+    container_name: liveshare-relay
+    # Поднимать после перезагрузки хоста и падений.
+    restart: unless-stopped
+    # Непривилегированный пользователь образа (uid 1000): том данных принадлежит ему.
+    user: "1000:1000"
+    # Лимиты против runaway (как у соседних лёгких сервисов).
+    pids_limit: 256
+    mem_limit: 256m
+    memswap_limit: 384m
+    # Старт: читает переменные из relay.env (файл-секрет, не в git) и запускает main.
+    command: ["sh", "-c", "set -a; . /etc/liveshare-relay/relay.env; set +a; exec node /app/node_modules/dsh-liveshare-relay/lib/main.js"]
+    volumes:
+      # Код relay + зависимости (ws, protocol) — только чтение.
+      - /srv/stratum/volume/var/liveshare-relay/app:/app:ro
+      # Секреты relay: signing secret и параметры (600) — только чтение.
+      - /srv/stratum/volume/secrets/liveshare-relay/relay.env:/etc/liveshare-relay/relay.env:ro
+      # Учётные записи relay (owner/viewer, scrypt-хеши) — только чтение.
+      - /srv/stratum/volume/secrets/liveshare-relay/users.yaml:/etc/liveshare-relay/users.yaml:ro
+      # SQLite relay.db + WAL: единственный изменяемый каталог.
+      - /srv/stratum/volume/var/liveshare-relay/data:/var/lib/liveshare-relay
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    # Запрет повышения прав внутри контейнера.
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - proxy_net
+
+networks:
+  # Общая сеть с NPM, dsh, tgbridge; внешняя — создана хостом.
+  proxy_net:
+    external: true

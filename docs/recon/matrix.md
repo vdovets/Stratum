@@ -31,6 +31,7 @@
 | ST-23 `x-ui` | ✅ | ➖ | ➖ | ➖ | ➖ | ✅ | ➖ | стек 24, панель 2053 loopback, Xray 8443/REALITY, inbound id 1 (4 UUID), 17.12; с ноутбука/телефона ждёт владельца |
 | ST-24 `xrdp` | ✅ | ➖ | ➖ | ➖ | ➖ | ✅ | ➖ | хост-сервис; active/enabled, только 127.0.0.1:3389, ufw 3389 нет, 17.12 |
 | ST-25 `ingress` | ✅ | ➖ | ➖ | ➖ | ➖ | ✅ | ➖ | стек ingress; приёмник событий, 25.12 заведён по P-04 |
+| ST-26 `liveshare-relay` | ✅ | ➖ | ➖ | ➖ | ➖ | ✅ | ➖ | стек 25 Up, health ok v0.1.0 protocol 1, 2027-01-02; HTTPS ждёт DNS liveshare.offlinenet.io |
 
 ## Домены
 
