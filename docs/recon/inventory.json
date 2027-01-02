@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2027-01-02T19:13:19.538Z",
+  "generatedAt": "2027-01-02T19:18:33.980Z",
   "commit": "57253a83d304",
   "totals": {
     "files": 3027,
-    "bytes": 27134731,
+    "bytes": 27135057,
     "byType": {
       "docs": 1477,
       "other": 38,
@@ -16,7 +16,7 @@
       "shell": 116
     },
     "typeBytes": {
-      "docs": 10455857,
+      "docs": 10456183,
       "other": 228992,
       "config": 957534,
       "code": 6968402,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "05c05210f1e3d3674932c59ed473de31039c5b3a2103dfd66e293c1b3c8add77"
+    "hash": "3e8b88b15a313a467fc2d1460c249a795ecc4901123fbaef60938358c7501a40"
   },
   "modules": [
     {
@@ -2531,8 +2531,8 @@
     {
       "path": "docs/history/2027-01-02-liveshare-relay.md",
       "type": "docs",
-      "bytes": 5105,
-      "sha256": "3c95019082235b7064d5eed3c98f5b6c3e91cbe564fd7a7bcd852f376c32fd7e"
+      "bytes": 5425,
+      "sha256": "fa22559662a32054dba89c7775219c0b283b9709a4b3a3b9b47a6665a3631d84"
     },
     {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
@@ -7661,14 +7661,14 @@
     {
       "path": "docs/sessions/2027-01-02-liveshare-relay.md",
       "type": "docs",
-      "bytes": 2789,
-      "sha256": "cafbbf999ede7d22675c33fcc0e4bc7ddd1abd7cd5dc6ec98f3e433b61c6759c"
+      "bytes": 2794,
+      "sha256": "fe05c30d167db3af7b5d3063729e62fe2bdec701021a71c5715833504fc0b705"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2380,
-      "sha256": "25cdb8c3b9f906c34574fe609f521dfd6c483587404f306471998fa52e2b515d"
+      "bytes": 2381,
+      "sha256": "2e275934635e9a0a445f80f9c17c6fce4d0a49d8b776020f593541f58d45c24d"
     },
     {
       "path": "docs/share-sheet-ios.md",
