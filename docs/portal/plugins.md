@@ -6,7 +6,11 @@
 
 Статус: relay и owner-слой включены (health `ok v0.1.0 protocol 1`, verify OK); HTTPS включён — NPM host 25 → `liveshare-relay:8787`, Let's Encrypt серт 26 (до 2027-04-02), `https://liveshare.offlinenet.io/__liveshare/health` → ok; e2e проверен через API (owner login/PKCE → шара `view` → viewer открыл страницу сессии; тестовая шара остановлена) — браузерный клик по Share-диалогу за владельцем. Проверка: `node scripts/verify-liveshare.mjs`; журнал `docs/history/2027-01-02-liveshare-relay.md`, решение `docs/decisions/2027-01-02-liveshare-relay.md`; откат — снять бандл из профиля + рестарт DSH, удалить стек и NPM-хост.
 
-Публичный снимок для внешних читателей (Perplexity): статическая read-only страница `https://liveshare.offlinenet.io/__liveshare/public/<token>` (и `.txt`) без входа, TTL 168 ч, отзыв `var/session-public-snapshot.mjs --revoke <token>`; журнал `docs/history/2027-01-02-liveshare-public-snapshot.md`, решение `docs/decisions/2027-01-02-liveshare-public-snapshot.md`.
+Публичный снимок для внешних читателей (Perplexity):
+- статическая read-only страница `https://liveshare.offlinenet.io/__liveshare/public/<token>` (и `.txt`), без входа, TTL 168 ч; в снимке только текст реплик user/assistant, секреты маскируются.
+- создать: `node var/session-public-snapshot.mjs --title "…" --ttl-hours 168` (в контейнере `dsh`); отозвать: `--revoke <token>`; список: `--list`.
+- ссылка = пароль (capability URL): не публиковать открыто; снимок статичный — новых сообщений нет; при обновлении relay накатить `infra/liveshare-relay/patches/public-snapshot.patch`.
+- журнал `docs/history/2027-01-02-liveshare-public-snapshot.md`, решение `docs/decisions/2027-01-02-liveshare-public-snapshot.md`.
 
 `@stratum/spiral-home` 0.23.0 (27.12, в PR #1345; выкладка — после мержа и рестарта DSH): убраны вкладки «Портал» и «Журнал изменений» как дубли (ссылки на портал и журнал — на главной портала), «Твики» переименованы в «Пресеты»; навигация — 20 вкладок (`nav` ru/en 20), старые ссылки `?tab=portal|history` открывают «Обзор»; на главную портала добавлена ссылка на карту Spiral v0.1.0; тесты Spiral 132/132.
 
