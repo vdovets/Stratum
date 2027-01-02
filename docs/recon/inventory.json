@@ -1,32 +1,32 @@
 {
   "schema": 1,
-  "generatedAt": "2027-01-02T20:53:19.347Z",
-  "commit": "0f9f91d67f5f",
+  "generatedAt": "2027-01-02T21:06:32.944Z",
+  "commit": "091ed2263412",
   "totals": {
-    "files": 3031,
-    "bytes": 27167676,
+    "files": 3045,
+    "bytes": 27214109,
     "byType": {
-      "docs": 1479,
+      "docs": 1482,
       "other": 39,
-      "config": 325,
-      "code": 615,
-      "tests": 357,
-      "assets": 98,
+      "config": 329,
+      "code": 618,
+      "tests": 360,
+      "assets": 99,
       "data": 2,
       "shell": 116
     },
     "typeBytes": {
-      "docs": 10472076,
+      "docs": 10481291,
       "other": 231791,
-      "config": 957828,
-      "code": 6982035,
-      "tests": 2017713,
-      "assets": 5820589,
+      "config": 960023,
+      "code": 7005442,
+      "tests": 2028767,
+      "assets": 5821151,
       "data": 180967,
       "shell": 504677
     },
-    "modules": 42,
-    "codeModules": 33,
+    "modules": 43,
+    "codeModules": 34,
     "pages": 70,
     "entities": 401,
     "entityByType": {
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "545a540bb59f8d3789c90608d0b3cc35c87ba04527059d2ccab2ad4238e5e1e0"
+    "hash": "e8a31f2a3498a662f6b47df5325f3dea8852d2ec5b19f80b7cb7f7fc7fdcbf3a"
   },
   "modules": [
     {
@@ -551,6 +551,18 @@
       "bytes": 71708,
       "hash": "4801a3cb0b37c862b7eb64b4da0d3468f60f43d6ce286f4f74996d5e54f6ebbd",
       "source": "package"
+    },
+    {
+      "id": "",
+      "name": "@stratum/public-session-link",
+      "version": "0.1.0",
+      "path": "infra/dsh-public-session-link",
+      "description": "Public read-only session snapshot link for external readers (Perplexity): a session header button that creates, copies and revokes a no-login snapshot URL",
+      "status": "",
+      "files": 14,
+      "bytes": 40575,
+      "hash": "90720275821480af33b4f498ae654c6aadadab29e395cec895efb02d0b5ec5ef",
+      "source": "package"
     }
   ],
   "files": [
@@ -743,8 +755,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 41870,
-      "sha256": "f44f04dc5e4465a8ffbf4d4696afaee6d316474f4c5c0f201c965ec11579bf4d"
+      "bytes": 42289,
+      "sha256": "ba93b0c2dc693779ceb2b83ba707d79c8109442ea39cc8cfabcc3eb9fdedb58b"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -1241,8 +1253,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 146481,
-      "sha256": "4edc1277812e9f6f6b7bf59ba3a482d4d347412bf58eb1bb9fbfc5a3af8224c0"
+      "bytes": 148387,
+      "sha256": "48b7432345104370aa25f664f8d60bcdde6fbb3b654e879b7e08ad1f29c332d6"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -2537,8 +2549,8 @@
     {
       "path": "docs/history/2027-01-02-liveshare-public-snapshot.md",
       "type": "docs",
-      "bytes": 5721,
-      "sha256": "53a85d9712ea394b2db61fd1736e7af2f971389891637a7bcdfcf6dc3b0873e4"
+      "bytes": 7789,
+      "sha256": "9dd9fcfbd4f6397fb93d74d657baa9b118af10aa5b3e30b14d2b6039ce8f7bd0"
     },
     {
       "path": "docs/history/2027-01-02-liveshare-relay.md",
@@ -3653,8 +3665,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 164557,
-      "sha256": "b5863b7cdd4cf40cad61bdc325071b213726cd4ce51960bcc4e3742420bba3ad"
+      "bytes": 165561,
+      "sha256": "2914e2d73af9e799c672a04c67d912a42cc4fc93e0ea54a7ae1f5885ee78269f"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3791,8 +3803,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 54194,
-      "sha256": "ffd72b8014bc2056a3cd8a68e519492635014d909d5b0eb1b1d8babb3a95100c"
+      "bytes": 54613,
+      "sha256": "cfa1001437424dea71357ac33d655da25f28bd14f73b108423220490c48613f3"
     },
     {
       "path": "docs/portal/vscode_page.py",
@@ -7673,14 +7685,14 @@
     {
       "path": "docs/sessions/2027-01-02-liveshare-relay.md",
       "type": "docs",
-      "bytes": 2824,
-      "sha256": "f0c4be87feffa7feb4f00e18e718eaf2beda1b323c044b33df5b68dd51ae2db9"
+      "bytes": 2831,
+      "sha256": "b39149932aaccfaed12d013c0a4e817d12670a124fa4e737f843ad207e06d3a0"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2009,
-      "sha256": "7980a960330aa77f111e8bcda0f38cb6360dd03629ef56e48947a662ccc800e0"
+      "bytes": 2010,
+      "sha256": "aae0a5d7b1f8cb3feb506ab58b26db985a25c91159843fdf0473fea54c47d4ac"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -9049,6 +9061,90 @@
       "type": "tests",
       "bytes": 2896,
       "sha256": "1a8c91c5efbc295f263b0b5bcded3c3daa66a78d241f13a4f376e3d4461b92e1"
+    },
+    {
+      "path": "infra/dsh-public-session-link/CHANGELOG.md",
+      "type": "docs",
+      "bytes": 364,
+      "sha256": "5b795d51a90f1c5b1ab88f558692301d56612cbbefc94f0f584a36c9a853a130"
+    },
+    {
+      "path": "infra/dsh-public-session-link/client.js",
+      "type": "code",
+      "bytes": 14863,
+      "sha256": "0b4d48dbbc89aae36c36fa1cc63668e55d1af7b12177ccf605e6785aff583b62"
+    },
+    {
+      "path": "infra/dsh-public-session-link/cordis.patch.yml",
+      "type": "config",
+      "bytes": 212,
+      "sha256": "6d8dcdb709a1e407c5a9ba95e432de1e5d10804f593f64397dd5df4a53ae122f"
+    },
+    {
+      "path": "infra/dsh-public-session-link/core.mjs",
+      "type": "code",
+      "bytes": 2162,
+      "sha256": "3fd2b174ba496dc892da2a1c678b8f812db9ed786f1c5dcac3b146865a5c15ce"
+    },
+    {
+      "path": "infra/dsh-public-session-link/docs/DETAIL.md",
+      "type": "docs",
+      "bytes": 2052,
+      "sha256": "f88dc4c64d87a1b6dbbf9d19c0f27ef933934cd2548eef07e067519b4178524a"
+    },
+    {
+      "path": "infra/dsh-public-session-link/icon.svg",
+      "type": "assets",
+      "bytes": 562,
+      "sha256": "44984144f58953543b19308f65c142d715569e97a5a811044d50ddba231b47bc"
+    },
+    {
+      "path": "infra/dsh-public-session-link/index.js",
+      "type": "code",
+      "bytes": 6348,
+      "sha256": "435923fc617a2c97b7270764db3ce9af43726bbf008775971f3a8d8b325287c4"
+    },
+    {
+      "path": "infra/dsh-public-session-link/locale/en.json",
+      "type": "config",
+      "bytes": 381,
+      "sha256": "cc01f46297713a2e62545b576af4f43808fb6dac10fe3e1c807935a5de8546c4"
+    },
+    {
+      "path": "infra/dsh-public-session-link/locale/ru.json",
+      "type": "config",
+      "bytes": 671,
+      "sha256": "6ac48d8bb7ff104f0442164c09b1f63c1ed22c05a463b317401beab801c74d35"
+    },
+    {
+      "path": "infra/dsh-public-session-link/package.json",
+      "type": "config",
+      "bytes": 931,
+      "sha256": "a740f424fd5518c3697ab28fde69410e485e9a39f667f85f4cba6c611b095ea7"
+    },
+    {
+      "path": "infra/dsh-public-session-link/README.md",
+      "type": "docs",
+      "bytes": 975,
+      "sha256": "3c6dff04e62f26daacab31e99b9eb155b3317c5a72d273ee8ac423a9f1ad03a9"
+    },
+    {
+      "path": "infra/dsh-public-session-link/test/client.test.mjs",
+      "type": "tests",
+      "bytes": 2436,
+      "sha256": "c954ff8f9c7a2766f49806f9d1d85dea81c48cc4b20cf1d7011915d1328fc784"
+    },
+    {
+      "path": "infra/dsh-public-session-link/test/core.test.mjs",
+      "type": "tests",
+      "bytes": 2580,
+      "sha256": "f2e0deead7d0d9dc262309470ee22aa77b39e3c998200e140b2e8415f5c1c0f6"
+    },
+    {
+      "path": "infra/dsh-public-session-link/test/host.test.mjs",
+      "type": "tests",
+      "bytes": 6038,
+      "sha256": "3571a20c55ac2ba7bae5a6ec535b67385830ed5114d14760c01096d900c1ff69"
     },
     {
       "path": "infra/dsh-push/client.js",
@@ -17921,8 +18017,8 @@
     {
       "path": "scripts/portal-sync.mjs",
       "type": "code",
-      "bytes": 18359,
-      "sha256": "84e6fcc89b38303bcd89428d6b792df8ddfe2c7e7ef25ebeb2855ebc19db6cd2"
+      "bytes": 18393,
+      "sha256": "988aa0944136473ec3f0d4caea0d0586f356d04ad061dfccd8f745efd7c73173"
     },
     {
       "path": "scripts/portal-sync.test.mjs",

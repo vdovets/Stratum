@@ -1,0 +1,6 @@
+# Public session snapshot links: same-origin host routes + session header action.
+- insert:
+    - id: stratum-public-session-link
+      name: '@stratum/public-session-link'
+      config:
+        root: /workspace

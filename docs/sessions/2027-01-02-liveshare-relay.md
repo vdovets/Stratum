@@ -1,9 +1,9 @@
 ---
 topic: Liveshare relay — шеринг сессий DSH по ссылке
-branch: feat/liveshare-public-snapshot
-worktree: .worktrees/liveshare-snapshot
+branch: feat/liveshare-public-link-button
+worktree: .worktrees/liveshare-button
 session: session-a48c4326-8c4a-46fd-90dc-04e728b0bb75
-prs: [1364, 1365, 1366, 1367]
+prs: [1364, 1365, 1366, 1367, 1368]
 pr: —
 status: в работе
 state: active
