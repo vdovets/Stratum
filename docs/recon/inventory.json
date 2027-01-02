@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2027-01-02T21:06:32.944Z",
+  "generatedAt": "2027-01-02T21:11:22.412Z",
   "commit": "091ed2263412",
   "totals": {
     "files": 3045,
-    "bytes": 27214109,
+    "bytes": 27215532,
     "byType": {
       "docs": 1482,
       "other": 39,
@@ -16,7 +16,7 @@
       "shell": 116
     },
     "typeBytes": {
-      "docs": 10481291,
+      "docs": 10482714,
       "other": 231791,
       "config": 960023,
       "code": 7005442,
@@ -28,7 +28,7 @@
     "modules": 43,
     "codeModules": 34,
     "pages": 70,
-    "entities": 401,
+    "entities": 402,
     "entityByType": {
       "ST": 25,
       "DM": 37,
@@ -41,11 +41,11 @@
       "PR": 77,
       "DC": 130,
       "EX": 12,
-      "PL": 42,
+      "PL": 43,
       "EN": 5,
       "RC": 10
     },
-    "hash": "e8a31f2a3498a662f6b47df5325f3dea8852d2ec5b19f80b7cb7f7fc7fdcbf3a"
+    "hash": "703583f2fe763bc639c1c368398c0b7e54ad10787abd6a764f61f232df0883c3"
   },
   "modules": [
     {
@@ -553,12 +553,12 @@
       "source": "package"
     },
     {
-      "id": "",
+      "id": "PL-43",
       "name": "@stratum/public-session-link",
       "version": "0.1.0",
       "path": "infra/dsh-public-session-link",
       "description": "Public read-only session snapshot link for external readers (Perplexity): a session header button that creates, copies and revokes a no-login snapshot URL",
-      "status": "",
+      "status": "✅ 2027-01-03: установлен `plugin_manager install_bundle` в профиль web (`application: applied`, HMR); live: create → 200, анонимный HTML 200 → revoke → 404, list владельца 200, анонимно 401; клиентский бандл в combo-URL страницы (обновить страницу); визуальная проверка кнопки в браузере — за владельцем",
       "files": 14,
       "bytes": 40575,
       "hash": "90720275821480af33b4f498ae654c6aadadab29e395cec895efb02d0b5ec5ef",
@@ -4133,8 +4133,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 55584,
-      "sha256": "83cc8ed94bf9f303830dede1a89b93f94a406b2a8f0a9fd21f6a163f444e7c4f"
+      "bytes": 55989,
+      "sha256": "3eaabdc237cb7e634a799987601ca9fb248c72f13d94dd7b3380267000d872cc"
     },
     {
       "path": "docs/recon/notify.json",
@@ -4175,8 +4175,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 88859,
-      "sha256": "7175f0d19b895c2d032f6d2823a966bc6dc3d7153d4e5534e4fe821b7513523f"
+      "bytes": 89877,
+      "sha256": "30ef6f5c47ae59da7dd537598ebe909f615f2f80d9c39ac13a5cdebd4ba3d078"
     },
     {
       "path": "docs/recon/run-report.md",
