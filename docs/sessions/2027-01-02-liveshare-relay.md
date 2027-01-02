@@ -4,7 +4,7 @@ branch: docs/liveshare-https
 worktree: .worktrees/liveshare-https
 session: session-a48c4326-8c4a-46fd-90dc-04e728b0bb75
 prs: [1364]
-pr: —
+pr: 1365
 status: в работе
 state: active
 last-touched: 2027-01-02
