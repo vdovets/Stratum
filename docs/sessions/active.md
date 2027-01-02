@@ -22,5 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| Liveshare relay — шеринг сессий DSH по ссылке | `docs/liveshare-e2e` | `.worktrees/liveshare-e2e` | — | в работе | 2027-01-02 |
+| Liveshare relay — шеринг сессий DSH по ссылке | `docs/liveshare-public-snapshot` | `.worktrees/liveshare-public-snapshot` | — | в работе | 2027-01-02 |
 <!-- sessions:end -->

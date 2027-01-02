@@ -1,0 +1,76 @@
+--- a/lib/main.js
++++ b/lib/main.js
+@@ -3,6 +3,7 @@
+  */
+ import { createServer } from 'node:http';
+ import { readFileSync } from 'node:fs';
++import { join, dirname } from 'node:path';
+ import { WebSocketServer } from 'ws';
+ import { loadConfig, ConfigError } from './config/index.js';
+ import { openStores, hashToken } from './store/index.js';
+@@ -224,6 +225,11 @@
+             sendJson(res, 200, { ok: true, version: RELEASE_ID, protocolVersion: 1, release_id: RELEASE_ID });
+             return;
+         }
++        // Публичные read-only снимки сессий (capability-ссылка без входа): локальная доработка Stratum.
++        if (path.startsWith('/__liveshare/public/')) {
++            handlePublicSnapshot(req, res, url, config);
++            return;
++        }
+         // owner 登录
+         if (path === '/__liveshare/owner-login') {
+             if (req.method === 'GET') {
+@@ -463,6 +469,53 @@
+         },
+     };
+ }
++/**
++ * Публичный снимок сессии DSH (capability-ссылка, только чтение).
++ * Файлы лежат в <каталог БД>/public/<token>.{html,txt,json}; без входа, срок — из json.
++ */
++function handlePublicSnapshot(req, res, url, config) {
++    const rest = url.pathname.slice('/__liveshare/public/'.length);
++    const match = /^([A-Za-z0-9_-]{16,64})(\.txt)?$/.exec(rest);
++    if (match === null) {
++        sendText(res, 404, 'not found');
++        return;
++    }
++    if (req.method !== 'GET' && req.method !== 'HEAD') {
++        sendText(res, 405, 'method not allowed');
++        return;
++    }
++    const token = match[1];
++    const dir = join(dirname(config.databasePath), 'public');
++    let meta;
++    try {
++        meta = JSON.parse(readFileSync(join(dir, `${token}.json`), 'utf8'));
++    }
++    catch {
++        sendText(res, 404, 'not found');
++        return;
++    }
++    if (typeof meta.expiresAt !== 'number' || meta.expiresAt <= Date.now()) {
++        res.writeHead(410, { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'no-store' });
++        res.end('snapshot expired');
++        return;
++    }
++    const wantText = match[2] !== undefined;
++    let body;
++    try {
++        body = readFileSync(join(dir, `${token}${wantText ? '.txt' : '.html'}`));
++    }
++    catch {
++        sendText(res, 404, 'not found');
++        return;
++    }
++    res.writeHead(200, {
++        'content-type': wantText ? 'text/plain; charset=utf-8' : 'text/html; charset=utf-8',
++        'cache-control': 'no-store',
++        'x-robots-tag': 'noindex, nofollow',
++        'x-content-type-options': 'nosniff',
++    });
++    res.end(req.method === 'HEAD' ? undefined : body);
++}
+ function statusText(status) {
+     switch (status) {
+         case 400:
