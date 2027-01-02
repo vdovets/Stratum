@@ -63,3 +63,11 @@ test('apply registers locale dictionaries and the header action slot', () => {
 test('client styles use only theme tokens (no literal hex colors)', () => {
   assert.equal(/#[0-9a-fA-F]{3,8}\b/.test(clientSource), false)
 })
+
+test('panel uses opaque surface tokens and no undefined background tokens', () => {
+  assert.match(clientSource, /var\(--dsw-alias-bg-base\)/)
+  assert.match(clientSource, /var\(--dsw-alias-bg-layer-1\)/)
+  assert.match(clientSource, /var\(--dsw-alias-button-primary-fill\)/)
+  assert.match(clientSource, /var\(--dsw-alias-label-primary-foreground\)/)
+  assert.doesNotMatch(clientSource, /--dsw-alias-bg-primary|--dsw-alias-bg-secondary|--dsw-alias-interactive-bg-active/)
+})
