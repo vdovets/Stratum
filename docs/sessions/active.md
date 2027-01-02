@@ -22,6 +22,5 @@
 
 | Тема | Ветка | Дерево | PR | Статус | Обновлено |
 |---|---|---|---|---|---|
-| Комбайн тоннелей и автозапуск ноутбука | `docs/tunnels-combiner-27` | `.worktrees/tunnels-combiner-27` | #1345 | в работе | 2026-12-27 |
-| Диспетчерская — закрыть 26 незакрытых сессий и долги | `docs/dispatcher-debts2-26` | `.worktrees/dispatcher-debts2-26` | — | в работе | 2026-12-26 |
+| Liveshare relay — шеринг сессий DSH по ссылке | `feat/liveshare-relay` | `.worktrees/liveshare-relay` | 1364 | в работе | 2027-01-02 |
 <!-- sessions:end -->

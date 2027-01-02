@@ -1,36 +1,36 @@
 {
   "schema": 1,
-  "generatedAt": "2027-01-02T09:06:36.609Z",
-  "commit": "74f7c5b4de1d",
+  "generatedAt": "2027-01-02T19:28:09.229Z",
+  "commit": "57253a83d304",
   "totals": {
-    "files": 3019,
-    "bytes": 27093089,
+    "files": 3027,
+    "bytes": 27135854,
     "byType": {
-      "docs": 1474,
+      "docs": 1477,
       "other": 38,
-      "config": 324,
-      "code": 612,
+      "config": 325,
+      "code": 614,
       "tests": 357,
       "assets": 98,
       "data": 2,
-      "shell": 114
+      "shell": 116
     },
     "typeBytes": {
-      "docs": 10433724,
+      "docs": 10456948,
       "other": 228992,
-      "config": 953793,
-      "code": 6957958,
+      "config": 957534,
+      "code": 6968434,
       "tests": 2017713,
       "assets": 5820589,
       "data": 180967,
-      "shell": 499353
+      "shell": 504677
     },
     "modules": 42,
     "codeModules": 33,
     "pages": 70,
-    "entities": 399,
+    "entities": 400,
     "entityByType": {
-      "ST": 24,
+      "ST": 25,
       "DM": 36,
       "CR": 20,
       "TM": 11,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "bbf0e5788ef54aeeb4e2eb92844b31f5b58f1b8cfaf3afd5162be63d56b616e1"
+    "hash": "740c02d7e6832bbdf23671a70c49fcb43f14baad2f17c7fc77dcec7af7188473"
   },
   "modules": [
     {
@@ -743,8 +743,8 @@
     {
       "path": "docs/admin-scripts.md",
       "type": "docs",
-      "bytes": 39695,
-      "sha256": "b73ee9892a2e569736ecfa9cae7dd65a10a6b7281e9fdf84393f52b4a583fa17"
+      "bytes": 40972,
+      "sha256": "8595fe3f51db15bd66a2e6a4bbad28c24d2de08954b6e1776e305d11381ddce0"
     },
     {
       "path": "docs/agent-bots-research.md",
@@ -1167,6 +1167,12 @@
       "sha256": "60c85a569a2ca8df1a4e0b076254b89f876ff6d9f31263f9d841bb22a4e42f60"
     },
     {
+      "path": "docs/decisions/2027-01-02-liveshare-relay.md",
+      "type": "docs",
+      "bytes": 8159,
+      "sha256": "c054529c07d808e001a0ecbf37ca74b60eef943708e427441780cc46547fb537"
+    },
+    {
       "path": "docs/decisions/TEMPLATE.md",
       "type": "docs",
       "bytes": 1576,
@@ -1229,8 +1235,8 @@
     {
       "path": "docs/dsh-plugins.md",
       "type": "docs",
-      "bytes": 143606,
-      "sha256": "56dfcadbb0f03384644623531770b351e16b282aa93b91ecee25a8170d6ace34"
+      "bytes": 146481,
+      "sha256": "4edc1277812e9f6f6b7bf59ba3a482d4d347412bf58eb1bb9fbfc5a3af8224c0"
     },
     {
       "path": "docs/dsh-portal.md",
@@ -2523,6 +2529,12 @@
       "sha256": "ba70b45246e2f5bc51c7d9c6c4871e86ef1eb7dbe9b19c8e548d61cbd24363d7"
     },
     {
+      "path": "docs/history/2027-01-02-liveshare-relay.md",
+      "type": "docs",
+      "bytes": 5425,
+      "sha256": "fa22559662a32054dba89c7775219c0b283b9709a4b3a3b9b47a6665a3631d84"
+    },
+    {
       "path": "docs/history/backup-memory-2026-12-13-evening.md",
       "type": "docs",
       "bytes": 5356,
@@ -3629,8 +3641,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 161817,
-      "sha256": "27b171232e817ed25ab653a69ecafff600cfd9885fd62adbe578f703db06b27d"
+      "bytes": 162972,
+      "sha256": "e5a05f6e17c91807c006c3dcc3b0d1a91fbe008ebebe438850402447e45e2679"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -3767,8 +3779,8 @@
     {
       "path": "docs/portal/tools.md",
       "type": "docs",
-      "bytes": 52019,
-      "sha256": "7a3e918a65ddf500000335d94e09e9b64f50e180131304abc68ad3939d102efc"
+      "bytes": 53296,
+      "sha256": "8f04d5ba5f2770060f41062acb08d123d54a5393bf8d48ebe6d68f4d45eae498"
     },
     {
       "path": "docs/portal/vscode_page.py",
@@ -4097,8 +4109,8 @@
     {
       "path": "docs/recon/matrix.md",
       "type": "docs",
-      "bytes": 55191,
-      "sha256": "883187fb177690a2339895b4f012a4407cb137a0650571554a63bd06445554a3"
+      "bytes": 55363,
+      "sha256": "86ed80e3421a308c1ca76a5ad02fd7fec4e217dc6df0ef7037005b6c82ea2fde"
     },
     {
       "path": "docs/recon/notify.json",
@@ -4139,8 +4151,8 @@
     {
       "path": "docs/recon/registry.md",
       "type": "docs",
-      "bytes": 88175,
-      "sha256": "d821da60d6412f0a259cbb20d76a14921236db19370cfd7031d62dd3f2263c41"
+      "bytes": 88489,
+      "sha256": "2d1fd461684571f146c6baf7b01f42145cb6211e40357c3b66db9d66d8c4f81d"
     },
     {
       "path": "docs/recon/run-report.md",
@@ -4409,8 +4421,8 @@
     {
       "path": "docs/scripts/registry.json",
       "type": "config",
-      "bytes": 127182,
-      "sha256": "68ce71b991c7ab968e4ac23fc642b6c7d805771ab9b6e116510c2b24b84dcd96"
+      "bytes": 128212,
+      "sha256": "d39a75b95351f52ca5fe56685f558e8435e63be9f418b201b672782d90c70804"
     },
     {
       "path": "docs/scripts/switches.json",
@@ -7505,8 +7517,8 @@
     {
       "path": "docs/sessions/2026-12-26-dispatcher-close.md",
       "type": "docs",
-      "bytes": 3452,
-      "sha256": "e74fd5f26f59f758ab3ba2379f138d1b7037ec4a756d7716362a9ff724d667a9"
+      "bytes": 3449,
+      "sha256": "ef70599305e8120ab71b1799f2c96d605c72fe82936581a52cadc04f261e0b6c"
     },
     {
       "path": "docs/sessions/2026-12-26-journal-release-00.md",
@@ -7547,8 +7559,8 @@
     {
       "path": "docs/sessions/2026-12-27-tunnels-combiner.md",
       "type": "docs",
-      "bytes": 6885,
-      "sha256": "aed617ea55e9b2ed3c7ee2102e3a1b4397f08bf70addd6cf745da0d7a7ca47f6"
+      "bytes": 6882,
+      "sha256": "40e14efe9e14a95e2feae368ce42114c7f20ab75d4b2af452c7f5a986be0e1ef"
     },
     {
       "path": "docs/sessions/2026-12-27-vscode-dsh-final.md",
@@ -7647,10 +7659,16 @@
       "sha256": "9d786a8785bef3647c0d296a2ea5ede943dc64c0528e25cbde72a6dd3bcfe9a7"
     },
     {
+      "path": "docs/sessions/2027-01-02-liveshare-relay.md",
+      "type": "docs",
+      "bytes": 2794,
+      "sha256": "fe05c30d167db3af7b5d3063729e62fe2bdec701021a71c5715833504fc0b705"
+    },
+    {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2215,
-      "sha256": "0d8f2982f885d0da2656498d7d30c84717762a8ed7776c5c3573450314632938"
+      "bytes": 1997,
+      "sha256": "d894f1c9d4b7c9c29768a62671e60c34ea191bcc2425b3b92c87b10ba6c63c5d"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -10579,6 +10597,12 @@
       "type": "tests",
       "bytes": 8103,
       "sha256": "260e269bb07b0e217b5624c80c059cdf68625b7c5135b71467f87795fe19e2b9"
+    },
+    {
+      "path": "infra/liveshare-relay/docker-compose.yml",
+      "type": "config",
+      "bytes": 2711,
+      "sha256": "42ad36eb6806921ae6fa8b3702d1fa4df557a9d7885ce82d97b97b06feb45eaf"
     },
     {
       "path": "infra/memory-search/freshness.test.mjs",
@@ -17265,6 +17289,24 @@
       "sha256": "29907dd891d342c950843d92a86b03ab08b6859465a4d1930abb5df4e8c9a7f2"
     },
     {
+      "path": "scripts/liveshare-enable.mjs",
+      "type": "code",
+      "bytes": 8220,
+      "sha256": "0c6d8aa4f3fcf01288e37b22c86d0e793cb582b630a897b421f6d1c8a7d01c6d"
+    },
+    {
+      "path": "scripts/liveshare-npm-host.sh",
+      "type": "shell",
+      "bytes": 2128,
+      "sha256": "06250e170735268469ea0b25970549020651030f066c9638d3b2dbb08a7a90a0"
+    },
+    {
+      "path": "scripts/liveshare-restart.sh",
+      "type": "shell",
+      "bytes": 3196,
+      "sha256": "8f973d4327b7a9423274c9289c64ee63c39bf07a619cd824b13bd2bac5665403"
+    },
+    {
       "path": "scripts/local-ai-tasks.mjs",
       "type": "code",
       "bytes": 2693,
@@ -17855,8 +17897,8 @@
     {
       "path": "scripts/portal-sync.mjs",
       "type": "code",
-      "bytes": 18327,
-      "sha256": "f30c78d4eddb58dd75408b8fc4c34493fe6a7816e23c98ae9583f5116fb2d063"
+      "bytes": 18359,
+      "sha256": "84e6fcc89b38303bcd89428d6b792df8ddfe2c7e7ef25ebeb2855ebc19db6cd2"
     },
     {
       "path": "scripts/portal-sync.test.mjs",
@@ -18589,6 +18631,12 @@
       "type": "code",
       "bytes": 11069,
       "sha256": "ec1be0a28fc5d77ede18bc43161117aec809569992daec428c8dcbbbebded296"
+    },
+    {
+      "path": "scripts/verify-liveshare.mjs",
+      "type": "code",
+      "bytes": 2224,
+      "sha256": "edce9a3f9f804db87c609da4fc64305a1c25cecf1f58f98f0653fdd930ee754a"
     },
     {
       "path": "scripts/verify-push.mjs",

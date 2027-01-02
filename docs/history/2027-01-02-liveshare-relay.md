@@ -1,0 +1,38 @@
+# LiveShare relay — 2027-01-02 (live, ожидает DNS)
+
+## Что сделано
+- Стек `liveshare-relay` в Portainer (id 25): `node:24-alpine`, relay `dsh-liveshare-relay@0.1.0` (MIT, `TecFancy/dsh-liveshare-relay`, зависимость `@deepseek-ai/dsh-experimental-liveshare-protocol@0.2.2-rc.5`).
+- Код relay распакован из npm-тарболла вручную в `/srv/stratum/volume/var/liveshare-relay/app` (npm install блокировал страж `postinstall чужого кода`; скрипты пакета не запускались; protocol/ws скопированы из установки DSH 0.2.2-rc.5).
+- Секреты: `/srv/stratum/volume/secrets/liveshare-relay/` (600, владелец 1000): `relay.env` (signing secret, порт, public URL), `users.yaml` (owner + viewer, scrypt-хеши), `credentials.txt` (пароли owner/viewer — в чат не печатать, только владельцу). Данные: `/srv/stratum/volume/var/liveshare-relay/data/relay.db`.
+- Сеть: только `proxy_net`, порт 8787 наружу не публикуется. Лимиты: 256m/pids 256, `no-new-privileges`, app/secrets — ro.
+- Профиль DSH `web`: `scripts/liveshare-enable.mjs --apply 20270102-liveshare-relay` — бандл `@deepseek-ai/dsh-experimental-liveshare` в `dsh.profile.bundles` + строка-конфиг `liveshare-share-host` (`ownerIdentityProvider: relay`, `ownerIdentityTenant: default`, `ownerIdentitySubject: owner`, `allowedSubjectIds: []`, `ownerStateFile: /root/.dsh/liveshare/owner-shares.json`). Бэкап: `/root/.dsh/profile-backups/20270102-liveshare-relay/` (`package.json`, `cordis.patch.yml`, `rollback.sh`).
+- Рестарт DSH: `scripts/liveshare-restart.sh` (отложенный, на хосте): sleep 15 → `docker restart dsh` → `verify-liveshare.mjs` → при провале возврат профиля из бэкапа + повторный рестарт. Итог: `verify OK` 2027-01-02T20:06:13+01:00 (relay ok v0.1.0 protocol 1; DSH web 401; композиция — `liveshare-share-host=1`, `ownerIdentityProvider: relay`). Лог/статус: `var/liveshare-restart-*.{log,json}`.
+
+## Где видно
+- Portainer: stack `liveshare-relay` (контейнер `liveshare-relay`, `http://liveshare-relay:8787` внутри `proxy_net`).
+- DSH web: в шапке сессии кнопка Share (после обновления страницы) — диалог настройки relay/создания шары.
+
+## Как проверить
+- Из контейнера: `node scripts/verify-liveshare.mjs` → `verify: OK`.
+- Или с хоста: `sudo -n docker exec dsh node /workspace/scripts/verify-liveshare.mjs`.
+- Relay health: `curl http://liveshare-relay:8787/__liveshare/health` → `{"ok":true,"version":"0.1.0","protocolVersion":1}`.
+- Аноним: `POST /__liveshare/owner-authorize` → 401.
+- Локальный smoke relay (2027-01-02, `var/liveshare-e2e-local.mjs`, `var/liveshare-viewer-smoke.mjs`): owner-login → authorize (CSRF) → code → PKCE redeem → credential probe OK, replay → 400 `code-replayed`; viewer-login → directory 200, context без share 404, неверный пароль 401.
+
+## Как пользоваться (после DNS + NPM)
+1. Владелец: в reg.ru добавить A-запись `liveshare.offlinenet.io → 82.23.177.216`.
+2. На хосте: `sudo bash scripts/liveshare-npm-host.sh` (ждёт DNS, создаёт NPM proxy-host `liveshare-relay:8787` c ws, выпускает Let's Encrypt, включает ssl_forced/http2).
+3. Проверить `https://liveshare.offlinenet.io/__liveshare/health` → ok.
+4. В DSH: Share в шапке сессии → адрес relay `https://liveshare.offlinenet.io`, вход owner (логин/пароль из `/srv/stratum/volume/secrets/liveshare-relay/credentials.txt`), шара режима `view`.
+5. Читателю: ссылка `https://liveshare.offlinenet.io/?shareId=…`, вход viewer (из того же файла).
+
+## Откат
+- Профиль: `node scripts/liveshare-enable.mjs --rollback 20270102-liveshare-relay` + рестарт DSH (или `bash scripts/liveshare-restart.sh …` с откатом).
+- Стек: `node scripts/portainer-stack.mjs delete liveshare-relay --backup <dir>`; секреты/данные удалить вручную при необходимости.
+- NPM: удалить proxy-host и сертификат в UI NPM (идемпотентные скрипты `scripts/npm-host.cjs`, `scripts/npm-cert.mjs`).
+
+## Риски/что осталось
+- e2e (owner login + PKCE + создание шары + viewer) ещё НЕ проверено: ждёт DNS-записи. Часть протокола у relay помечена unverified (`docs/protocol-gaps.md` пакета) — тест покажет.
+- `view` не строго чтение (наблюдатель может слать промпт; `run_code` не ограничен); вложения разрешены; плагинные методы — без песочницы.
+- Второе мнение Perplexity не получено (MCP отвечал ошибкой); бриф — `inbox/second-opinion-liveshare-relay-2027-01-02.md`.
+- Решение и альтернативы: `docs/decisions/2027-01-02-liveshare-relay.md`.

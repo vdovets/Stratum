@@ -3,9 +3,9 @@ topic: Комбайн тоннелей и автозапуск ноутбука
 branch: docs/tunnels-combiner-27
 worktree: .worktrees/tunnels-combiner-27
 pr: '#1345'
-status: в работе
-state: active
-last-touched: 2026-12-27
+status: влито
+state: archived
+last-touched: 2027-01-02
 date: 2026-12-27
 guards: логик 5, навигатор 5, методист 3
 приёмка: 0 вопросов — docs приведены к фактам 27.12; правки UI/плана/долгов внесены; перезагрузка ноутбука за владельцем

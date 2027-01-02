@@ -60,6 +60,7 @@ export const AREAS = [
       'infra/dsh-stratum-mcp/', 'infra/dsh-tags/', 'infra/ingress/', 'infra/pwa/',
       'infra/questions-plugin/', 'infra/search/', 'infra/search-mcp/', 'infra/stratum-mcp/',
       'infra/stt/', 'infra/vscode-dsh-sessions/', 'infra/vscode-token-sync/', 'infra/code/', 'infra/ioainet-volume/', 'infra/dsh-attachments/', 'infra/ioainet-migration/', 'infra/memory-vault/',
+      'infra/liveshare-relay/',
     ],
     pages: ['docs/portal/plugins.md', 'docs/portal/mcp.md', 'docs/portal/second-opinion.md',
       'docs/portal/perplexity.md', 'docs/portal/tools.md'],

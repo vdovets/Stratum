@@ -2059,6 +2059,27 @@
       "switchIds": []
     },
     {
+      "path": "scripts/liveshare-enable.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Включение/откат слоя LiveShare (owner) в профиле DSH `web`:",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/liveshare-npm-host.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "NPM-хост + сертификат Let's Encrypt для liveshare-relay (запуск на хосте stratum от root).",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/liveshare-restart.sh",
+      "kind": "bash",
+      "group": "скрипт",
+      "desc": "Рестарт DSH для слоя LiveShare с проверкой и авто-откатом профиля.",
+      "switchIds": []
+    },
+    {
       "path": "scripts/local-ai-tasks.mjs",
       "kind": "node",
       "group": "скрипт",
@@ -3626,6 +3647,13 @@
       "kind": "node",
       "group": "скрипт",
       "desc": "Волна H: pids_limit для Node/служебных контейнеров (второе мнение: 512–2048),",
+      "switchIds": []
+    },
+    {
+      "path": "scripts/verify-liveshare.mjs",
+      "kind": "node",
+      "group": "страж",
+      "desc": "Проверка живого слоя LiveShare после рестарта DSH (в контейнере):",
       "switchIds": []
     },
     {

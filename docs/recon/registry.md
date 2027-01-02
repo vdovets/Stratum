@@ -31,6 +31,7 @@
 | ST-23 | `x-ui` | панель 3x-ui + Xray-core: резервный VPN VLESS+REALITY (8443/TCP), панель 127.0.0.1:2053 | ✅ 2026-12-17: стек Portainer id 24 Up, панель 2053 loopback, Xray 8443/REALITY (inbound id 1, 4 UUID); с ноутбука/телефона ждёт владельца |
 | ST-24 | `xrdp` | XRDP + XFCE на хосте: RDP только 127.0.0.1:3389 (хост-сервис, не контейнер) | ✅ 2026-12-17: XRDP 0.10.1+XFCE active/enabled, только 127.0.0.1:3389; снаружи закрыт; пароль agent не задан |
 | ST-25 | `ingress` | приёмник событий/вебхуков (стек `ingress`) | ✅ стек работает; 25.12 заведён по решению владельца P-04 (был без номера) |
+| ST-26 | `liveshare-relay` | self-hosted Relay DSH LiveShare (dsh-liveshare-relay 0.1.0): логин owner/viewer, ACL шаров, туннель к DSH; только proxy_net | ⏳ 2027-01-02: стек Portainer id 25 Up, health ok v0.1.0 protocol 1; HTTPS ждёт DNS A-записи liveshare.offlinenet.io |
 
 ## Домены и маршруты
 
