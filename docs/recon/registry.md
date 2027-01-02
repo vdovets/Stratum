@@ -73,6 +73,7 @@
 | DM-35 | `ai-school.offlinenet.io` | Школа ИТ Stratum (закрыто для нас) | ✅ A→`82.23.177.216`; NPM host 24, серт 23, Access List `Stratum_admin` (id 1), HTTPS 401; стек `school` (ST-22) |
 | DM-36 | `vpn.offlinenet.io` | резерв VPN (Xray); панель 3x-ui туда не публикуется | ⏸ waived (владелец, 25.12): A→`82.23.177.216`; NPM/серта нет; Xray/3x-ui на 8443, панель loopback; хост не публикуется |
 | DM-37 | `desktop.offlinenet.io` | удалённый рабочий стол (Guacamole — только если нужен Chrome) | ⏳ A→`82.23.177.216` (16.12); NPM/серта нет; Guacamole не разворачивается до замера |
+| DM-38 | `liveshare.offlinenet.io` | Relay DSH LiveShare (dsh-liveshare-relay, стек liveshare-relay ST-26) | ✅ A→`82.23.177.216` (02.01); NPM host 25, серт LE 26 (до 2027-04-02), ssl_forced/http2; HTTPS health ok; e2e в браузере — за владельцем |
 
 ## Сертификаты
 
