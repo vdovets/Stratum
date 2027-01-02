@@ -36,4 +36,9 @@
 - Визуальная проверка кнопки в браузере — за владельцем (после обновления страницы `agents.offlinenet.io`: кнопка «🔗 Публичная ссылка» в шапке сессии → «Создать ссылку» → «Копировать»).
 - Откат: `plugin_manager remove_bundle @stratum/public-session-link` (или отключить) + обновить страницу; на файлы снимков и LiveShare не влияет.
 - UI-плагин — `infra/dsh-public-session-link/README.md` и `docs/DETAIL.md`.
+
+## Исправление прозрачной панели (03.01.2027 00:30 MSK)
+- Владелец: «окно прозрачное» — в панели «Публичный снимок сессии» сквозь фон просвечивал чат. Причина: стили панели и полей ссылались на токены `--dsw-alias-bg-primary` и `--dsw-alias-bg-secondary`, которых в DSH 0.2.2-rc.5 нет (фон не резолвился → transparent); кнопка использовала полупрозрачный `--dsw-alias-interactive-bg-active` и тот же несуществующий токен для текста.
+- Исправлено в `infra/dsh-public-session-link/client.js`: фон панели — `--dsw-alias-bg-base` (непрозрачный в обеих темах), границы — `--dsw-alias-border-l2`, поля/селект — `--dsw-alias-bg-layer-1`, основная кнопка — `--dsw-alias-button-primary-fill` + `--dsw-alias-label-primary-foreground`. Добавлен тест client.test.mjs на отсутствие старых токенов (итого 16/16).
+- Живой плагин в профиле `web` смотрит на `/workspace/infra/dsh-public-session-link` — файл обновлён там; DSH уже отдаёт новый client в combo-URL (`dsw-alias-bg-base` есть, старых токенов в секции плагина нет). Владельцу: обновить страницу (при необходимости Ctrl+Shift+R), панель станет непрозрачной и в тёмной теме.
 - Решение и альтернативы: `docs/decisions/2027-01-02-liveshare-public-snapshot.md`.

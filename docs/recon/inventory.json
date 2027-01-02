@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2027-01-02T21:11:22.412Z",
-  "commit": "091ed2263412",
+  "generatedAt": "2027-01-02T21:29:33.348Z",
+  "commit": "10789fc46904",
   "totals": {
     "files": 3045,
-    "bytes": 27215532,
+    "bytes": 27218392,
     "byType": {
       "docs": 1482,
       "other": 39,
@@ -16,11 +16,11 @@
       "shell": 116
     },
     "typeBytes": {
-      "docs": 10482714,
+      "docs": 10485094,
       "other": 231791,
       "config": 960023,
-      "code": 7005442,
-      "tests": 2028767,
+      "code": 7005445,
+      "tests": 2029244,
       "assets": 5821151,
       "data": 180967,
       "shell": 504677
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "703583f2fe763bc639c1c368398c0b7e54ad10787abd6a764f61f232df0883c3"
+    "hash": "367ff49ab4f50fdfd08a5ff46e2b4cd2db416b7b869e31cdf7b2412417de471f"
   },
   "modules": [
     {
@@ -560,8 +560,8 @@
       "description": "Public read-only session snapshot link for external readers (Perplexity): a session header button that creates, copies and revokes a no-login snapshot URL",
       "status": "✅ 2027-01-03: установлен `plugin_manager install_bundle` в профиль web (`application: applied`, HMR); live: create → 200, анонимный HTML 200 → revoke → 404, list владельца 200, анонимно 401; клиентский бандл в combo-URL страницы (обновить страницу); визуальная проверка кнопки в браузере — за владельцем",
       "files": 14,
-      "bytes": 40575,
-      "hash": "90720275821480af33b4f498ae654c6aadadab29e395cec895efb02d0b5ec5ef",
+      "bytes": 41055,
+      "hash": "caff871df101fa0c3363c05410885ad67475b0bbadbe81d1612bdfc733ad1b14",
       "source": "package"
     }
   ],
@@ -2549,8 +2549,8 @@
     {
       "path": "docs/history/2027-01-02-liveshare-public-snapshot.md",
       "type": "docs",
-      "bytes": 7789,
-      "sha256": "9dd9fcfbd4f6397fb93d74d657baa9b118af10aa5b3e30b14d2b6039ce8f7bd0"
+      "bytes": 9444,
+      "sha256": "8ba66104e979495b8effb6a3b3b4c746db02aaa77af84cfd4c21dd33a62fcc80"
     },
     {
       "path": "docs/history/2027-01-02-liveshare-relay.md",
@@ -3665,8 +3665,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 165561,
-      "sha256": "2914e2d73af9e799c672a04c67d912a42cc4fc93e0ea54a7ae1f5885ee78269f"
+      "bytes": 166288,
+      "sha256": "d3aabf9edabce63ad521318c31841535d2b7e0a6929ca8e04c14b48ce3420625"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -7685,14 +7685,14 @@
     {
       "path": "docs/sessions/2027-01-02-liveshare-relay.md",
       "type": "docs",
-      "bytes": 2831,
-      "sha256": "b39149932aaccfaed12d013c0a4e817d12670a124fa4e737f843ad207e06d3a0"
+      "bytes": 2833,
+      "sha256": "0cc4d2a4b742e99f15f8e29f59a3b8da381bc7a43029803ad80e6f641a970081"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2010,
-      "sha256": "aae0a5d7b1f8cb3feb506ab58b26db985a25c91159843fdf0473fea54c47d4ac"
+      "bytes": 2006,
+      "sha256": "2163ee869a94dc9d73308f6712201eb4cab4b930f612b3189a96be68fb6bc044"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -9071,8 +9071,8 @@
     {
       "path": "infra/dsh-public-session-link/client.js",
       "type": "code",
-      "bytes": 14863,
-      "sha256": "0b4d48dbbc89aae36c36fa1cc63668e55d1af7b12177ccf605e6785aff583b62"
+      "bytes": 14866,
+      "sha256": "dc4a9a8a2eebee0b9ca74790473ec3bb9cbfa2b4d53a1313823dc6f49bec5059"
     },
     {
       "path": "infra/dsh-public-session-link/cordis.patch.yml",
@@ -9131,8 +9131,8 @@
     {
       "path": "infra/dsh-public-session-link/test/client.test.mjs",
       "type": "tests",
-      "bytes": 2436,
-      "sha256": "c954ff8f9c7a2766f49806f9d1d85dea81c48cc4b20cf1d7011915d1328fc784"
+      "bytes": 2913,
+      "sha256": "224e2c3403efa2dd9d53dd2766cbf8a2643b8c92861c5bf8ef84b907ce58334d"
     },
     {
       "path": "infra/dsh-public-session-link/test/core.test.mjs",
