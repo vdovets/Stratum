@@ -15,7 +15,7 @@
 У трёх доменов Orangewebsite A-записи `@` и `www` → `82.23.177.216`; правки в панели
 Orangewebsite до DNS не доходят — менять только через icedns (инцидент 2026-12-03).
 
-## Сервисы: A → 82.23.177.216 (11)
+## Сервисы: A → 82.23.177.216 (12)
 
 | Имя | Куда ведёт | Объект |
 |---|---|---|
@@ -26,6 +26,7 @@ Orangewebsite до DNS не доходят — менять только чер�
 | `core.offlinenet.io` | портал | `DM-04` |
 | `counter.offlinenet.io` | счётчик | `DM-11` |
 | `infra.offlinenet.io` | Portainer | `DM-02` |
+| `liveshare.offlinenet.io` | Relay DSH LiveShare | `DM-38` |
 | `logs.offlinenet.io` | Dozzle | `DM-05` |
 | `nginx.offlinenet.io` | NPM | `DM-01` |
 | `searxng.offlinenet.io` | SearXNG | `DM-09` |

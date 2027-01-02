@@ -4,7 +4,7 @@
 
 `LiveShare` — штатный бандл DSH `@deepseek-ai/dsh-experimental-liveshare` плюс self-hosted relay `dsh-liveshare-relay@0.1.0` (стек `liveshare-relay`, Portainer id 25, только `proxy_net`). Владелец создаёт шару в Share-диалоге, читатель входит своим логином и открывает `https://liveshare.offlinenet.io/?shareId=…`; тир `view` не строго чтение (наблюдатель может слать промпт, `run_code` не ограничен) — делиться только с доверенными.
 
-Статус: relay и owner-слой включены (health `ok v0.1.0 protocol 1`, verify OK); HTTPS ждёт A-записи `liveshare.offlinenet.io` → 82.23.177.216 в reg.ru. Проверка: `node scripts/verify-liveshare.mjs`; журнал `docs/history/2027-01-02-liveshare-relay.md`, решение `docs/decisions/2027-01-02-liveshare-relay.md`; откат — снять бандл из профиля + рестарт DSH, удалить стек и NPM-хост.
+Статус: relay и owner-слой включены (health `ok v0.1.0 protocol 1`, verify OK); HTTPS включён — NPM host 25 → `liveshare-relay:8787`, Let's Encrypt серт 26 (до 2027-04-02), `https://liveshare.offlinenet.io/__liveshare/health` → ok; e2e в браузере (Share-диалог → шара `view` → viewer) — за владельцем. Проверка: `node scripts/verify-liveshare.mjs`; журнал `docs/history/2027-01-02-liveshare-relay.md`, решение `docs/decisions/2027-01-02-liveshare-relay.md`; откат — снять бандл из профиля + рестарт DSH, удалить стек и NPM-хост.
 
 `@stratum/spiral-home` 0.23.0 (27.12, в PR #1345; выкладка — после мержа и рестарта DSH): убраны вкладки «Портал» и «Журнал изменений» как дубли (ссылки на портал и журнал — на главной портала), «Твики» переименованы в «Пресеты»; навигация — 20 вкладок (`nav` ru/en 20), старые ссылки `?tab=portal|history` открывают «Обзор»; на главную портала добавлена ссылка на карту Spiral v0.1.0; тесты Spiral 132/132.
 

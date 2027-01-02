@@ -30,9 +30,15 @@
 - Профиль: `node scripts/liveshare-enable.mjs --rollback 20270102-liveshare-relay` + рестарт DSH (или `bash scripts/liveshare-restart.sh …` с откатом).
 - Стек: `node scripts/portainer-stack.mjs delete liveshare-relay --backup <dir>`; секреты/данные удалить вручную при необходимости.
 - NPM: удалить proxy-host и сертификат в UI NPM (идемпотентные скрипты `scripts/npm-host.cjs`, `scripts/npm-cert.mjs`).
+## HTTPS включён (02.01.2027 22:45 MSK)
+- DNS A-запись `liveshare.offlinenet.io → 82.23.177.216` добавлена владельцем в reg.ru; после распространения по NS reg.ru (≈10 мин, серверы сходились постепенно) выпущен Let's Encrypt.
+- NPM: proxy-host id 25 → `http://liveshare-relay:8787`; cert id 26 (expires 2027-04-02 18:46:02), ssl_forced=true, http2=true; http→https 301.
+- Проверено: `curl https://liveshare.offlinenet.io/__liveshare/health` → ok v0.1.0 protocol 1; анонимный owner-authorize → 401; `/__liveshare/context` аноним → 401; GET / → 302.
+- e2e в браузере (Share-диалог → вход owner → шара `view` → ссылка viewer) — ещё не выполнен, за владельцем.
+
 
 ## Риски/что осталось
-- e2e (owner login + PKCE + создание шары + viewer) ещё НЕ проверено: ждёт DNS-записи. Часть протокола у relay помечена unverified (`docs/protocol-gaps.md` пакета) — тест покажет.
+- e2e в браузере (owner login + PKCE + создание шары + viewer) ещё НЕ проверено; DNS уже есть, HTTPS отвечает. Часть протокола у relay помечена unverified (`docs/protocol-gaps.md` пакета) — тест покажет.
 - `view` не строго чтение (наблюдатель может слать промпт; `run_code` не ограничен); вложения разрешены; плагинные методы — без песочницы.
 - Второе мнение Perplexity не получено (MCP отвечал ошибкой); бриф — `inbox/second-opinion-liveshare-relay-2027-01-02.md`.
 - Решение и альтернативы: `docs/decisions/2027-01-02-liveshare-relay.md`.
