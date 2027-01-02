@@ -17,6 +17,7 @@
 - Или с хоста: `sudo -n docker exec dsh node /workspace/scripts/verify-liveshare.mjs`.
 - Relay health: `curl http://liveshare-relay:8787/__liveshare/health` → `{"ok":true,"version":"0.1.0","protocolVersion":1}`.
 - Аноним: `POST /__liveshare/owner-authorize` → 401.
+- Локальный smoke relay (2027-01-02, `var/liveshare-e2e-local.mjs`, `var/liveshare-viewer-smoke.mjs`): owner-login → authorize (CSRF) → code → PKCE redeem → credential probe OK, replay → 400 `code-replayed`; viewer-login → directory 200, context без share 404, неверный пароль 401.
 
 ## Как пользоваться (после DNS + NPM)
 1. Владелец: в reg.ru добавить A-запись `liveshare.offlinenet.io → 82.23.177.216`.
