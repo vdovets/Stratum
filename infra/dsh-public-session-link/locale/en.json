@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Public session link",
+    "description": "Adds a Public link button in the session header: creates, copies and revokes a public read-only snapshot link for external readers such as Perplexity, without signing in. Snapshots are static, expire (1 hour to 7 days) and hide known secrets; the link itself is a secret.",
+    "detail": "docs/DETAIL.md"
+  }
+}
