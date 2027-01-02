@@ -3,8 +3,8 @@ topic: Liveshare relay — шеринг сессий DSH по ссылке
 branch: feat/liveshare-relay
 worktree: .worktrees/liveshare-relay
 session: session-a48c4326-8c4a-46fd-90dc-04e728b0bb75
-prs: []
-pr: —
+prs: [1364]
+pr: 1364
 status: в работе
 state: active
 last-touched: 2027-01-02
