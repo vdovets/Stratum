@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "generatedAt": "2027-01-02T19:18:33.980Z",
+  "generatedAt": "2027-01-02T19:23:49.489Z",
   "commit": "57253a83d304",
   "totals": {
     "files": 3027,
-    "bytes": 27135057,
+    "bytes": 27134699,
     "byType": {
       "docs": 1477,
       "other": 38,
@@ -16,10 +16,10 @@
       "shell": 116
     },
     "typeBytes": {
-      "docs": 10456183,
+      "docs": 10455793,
       "other": 228992,
       "config": 957534,
-      "code": 6968402,
+      "code": 6968434,
       "tests": 2017713,
       "assets": 5820589,
       "data": 180967,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "3e8b88b15a313a467fc2d1460c249a795ecc4901123fbaef60938358c7501a40"
+    "hash": "35a329aa6171d7658638c9b4b2012e6aa10fa069ed38bf8284f5be36b66576da"
   },
   "modules": [
     {
@@ -7517,8 +7517,8 @@
     {
       "path": "docs/sessions/2026-12-26-dispatcher-close.md",
       "type": "docs",
-      "bytes": 3452,
-      "sha256": "e74fd5f26f59f758ab3ba2379f138d1b7037ec4a756d7716362a9ff724d667a9"
+      "bytes": 3449,
+      "sha256": "ef70599305e8120ab71b1799f2c96d605c72fe82936581a52cadc04f261e0b6c"
     },
     {
       "path": "docs/sessions/2026-12-26-journal-release-00.md",
@@ -7559,8 +7559,8 @@
     {
       "path": "docs/sessions/2026-12-27-tunnels-combiner.md",
       "type": "docs",
-      "bytes": 6885,
-      "sha256": "aed617ea55e9b2ed3c7ee2102e3a1b4397f08bf70addd6cf745da0d7a7ca47f6"
+      "bytes": 6882,
+      "sha256": "40e14efe9e14a95e2feae368ce42114c7f20ab75d4b2af452c7f5a986be0e1ef"
     },
     {
       "path": "docs/sessions/2026-12-27-vscode-dsh-final.md",
@@ -7667,8 +7667,8 @@
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 2381,
-      "sha256": "2e275934635e9a0a445f80f9c17c6fce4d0a49d8b776020f593541f58d45c24d"
+      "bytes": 1997,
+      "sha256": "d894f1c9d4b7c9c29768a62671e60c34ea191bcc2425b3b92c87b10ba6c63c5d"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -17897,8 +17897,8 @@
     {
       "path": "scripts/portal-sync.mjs",
       "type": "code",
-      "bytes": 18327,
-      "sha256": "f30c78d4eddb58dd75408b8fc4c34493fe6a7816e23c98ae9583f5116fb2d063"
+      "bytes": 18359,
+      "sha256": "84e6fcc89b38303bcd89428d6b792df8ddfe2c7e7ef25ebeb2855ebc19db6cd2"
     },
     {
       "path": "scripts/portal-sync.test.mjs",

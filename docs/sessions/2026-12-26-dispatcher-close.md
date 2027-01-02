@@ -4,9 +4,9 @@ branch: docs/dispatcher-debts2-26
 branches: [docs/dispatcher-close-26, docs/dispatcher-debts-26]
 worktree: .worktrees/dispatcher-debts2-26
 pr: —
-status: в работе
-state: active
-last-touched: 2026-12-26
+status: влито
+state: archived
+last-touched: 2027-01-02
 date: 2026-12-26
 guards: pending
 приёмка: 0 вопросов — реестр работ Диспетчерской пуст (26 закрыты); ledger-долги разбираются
