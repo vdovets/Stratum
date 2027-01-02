@@ -478,9 +478,19 @@
       "expected": "200, JSON: available, services.total, backup; снимок не старше 26 ч",
       "got": "HTTP 200, возраст 36 ч",
       "found": "2026-12-31T21:00:31Z",
-      "note": "HTTP 200, возраст 60 ч",
-      "ts": "2027-01-01T21:01:03Z"
+      "note": "HTTP 200, возраст 72 ч",
+      "ts": "2027-01-02T09:02:20Z"
+    },
+    {
+      "id": "J-03",
+      "title": "Все записи RU и EN",
+      "status": "open",
+      "expected": "200 для всех; нет пустых",
+      "got": "/en/posts/2026-12-02-project-day.html 0",
+      "found": "2027-01-02T09:00:58Z",
+      "note": "/posts/2026-12-01-crypto-start.html 0",
+      "ts": "2027-01-02T09:02:20Z"
     }
   ],
-  "updated": "2027-01-01T21:01:03Z"
+  "updated": "2027-01-02T09:02:20Z"
 }
