@@ -8,7 +8,8 @@
 
 Публичный снимок для внешних читателей (Perplexity):
 - статическая read-only страница `https://liveshare.offlinenet.io/__liveshare/public/<token>` (и `.txt`), без входа, TTL 168 ч; в снимке только текст реплик user/assistant, секреты маскируются.
-- создать: `node var/session-public-snapshot.mjs --title "…" --ttl-hours 168` (в контейнере `dsh`); отозвать: `--revoke <token>`; список: `--list`.
+- список и выбор любой сессии: `node scripts/liveshare-public-snapshot.mjs --sessions [подстрока]`, затем `--session <id|часть id|часть названия>` (обычные и подсессии: родитель ищется по `subagentCatalog`); `--ttl-hours 168` (1–720), `--json`.
+- отзыв: `--revoke <token|all>` или `--revoke-session <...>`; `--list` — токены, `--prune` — истёкшие.
 - ссылка = пароль (capability URL): не публиковать открыто; снимок статичный — новых сообщений нет; при обновлении relay накатить `infra/liveshare-relay/patches/public-snapshot.patch`.
 - журнал `docs/history/2027-01-02-liveshare-public-snapshot.md`, решение `docs/decisions/2027-01-02-liveshare-public-snapshot.md`.
 

@@ -2073,6 +2073,13 @@
       "switchIds": []
     },
     {
+      "path": "scripts/liveshare-public-snapshot.mjs",
+      "kind": "node",
+      "group": "скрипт",
+      "desc": "Публичный read-only снимок любой сессии DSH для внешних читателей (Perplexity и др.):",
+      "switchIds": []
+    },
+    {
       "path": "scripts/liveshare-restart.sh",
       "kind": "bash",
       "group": "скрипт",
