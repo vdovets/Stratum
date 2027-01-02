@@ -1,13 +1,13 @@
 {
   "schema": 1,
-  "generatedAt": "2027-01-02T20:02:38.619Z",
-  "commit": "6e3b0a9615b9",
+  "generatedAt": "2027-01-02T20:38:27.449Z",
+  "commit": "5ad8e5bbddf8",
   "totals": {
-    "files": 3027,
-    "bytes": 27139129,
+    "files": 3030,
+    "bytes": 27149907,
     "byType": {
-      "docs": 1477,
-      "other": 38,
+      "docs": 1479,
+      "other": 39,
       "config": 325,
       "code": 614,
       "tests": 357,
@@ -16,8 +16,8 @@
       "shell": 116
     },
     "typeBytes": {
-      "docs": 10460223,
-      "other": 228992,
+      "docs": 10468202,
+      "other": 231791,
       "config": 957534,
       "code": 6968434,
       "tests": 2017713,
@@ -45,7 +45,7 @@
       "EN": 5,
       "RC": 10
     },
-    "hash": "17fae1c0bc0ad2ce30f40c825d939e2b7a9b4022cccc365659ca68f9866b9bcc"
+    "hash": "8eeb9fc4c691cfbd5035d0a9d51024ee1723926aecfc4754a13812849400fe7a"
   },
   "modules": [
     {
@@ -1165,6 +1165,12 @@
       "type": "docs",
       "bytes": 9248,
       "sha256": "60c85a569a2ca8df1a4e0b076254b89f876ff6d9f31263f9d841bb22a4e42f60"
+    },
+    {
+      "path": "docs/decisions/2027-01-02-liveshare-public-snapshot.md",
+      "type": "docs",
+      "bytes": 3057,
+      "sha256": "8f87d375ffc854ffaf14c7af59448b1d7e4987310cc46201448b609284e766cd"
     },
     {
       "path": "docs/decisions/2027-01-02-liveshare-relay.md",
@@ -2529,6 +2535,12 @@
       "sha256": "ba70b45246e2f5bc51c7d9c6c4871e86ef1eb7dbe9b19c8e548d61cbd24363d7"
     },
     {
+      "path": "docs/history/2027-01-02-liveshare-public-snapshot.md",
+      "type": "docs",
+      "bytes": 4421,
+      "sha256": "0a4eaf7e1187def9634229babbcb6722ee6972e797f8d6ab31b4cf766008e37c"
+    },
+    {
       "path": "docs/history/2027-01-02-liveshare-relay.md",
       "type": "docs",
       "bytes": 7699,
@@ -3641,8 +3653,8 @@
     {
       "path": "docs/portal/plugins.md",
       "type": "docs",
-      "bytes": 163324,
-      "sha256": "4140791ee781add01b9068e43335587eaabd5514928da637f8dba636ae35d2e3"
+      "bytes": 163771,
+      "sha256": "00989bde246c814130221e41d8299e259bce9e2f5be3b21085e76021707022e7"
     },
     {
       "path": "docs/portal/program_page.py",
@@ -7661,14 +7673,14 @@
     {
       "path": "docs/sessions/2027-01-02-liveshare-relay.md",
       "type": "docs",
-      "bytes": 2795,
-      "sha256": "8c10bd1567e1ea1fb91f7e1958e8774400611a1cc0304c8667b7c6777491dec2"
+      "bytes": 2825,
+      "sha256": "5b2d7d805922a808a164347c9ef78c2c25bfab6fd16a1533bc3c286b605b6af6"
     },
     {
       "path": "docs/sessions/active.md",
       "type": "docs",
-      "bytes": 1992,
-      "sha256": "5a6fb1596cb01d27bf4ad62422f1319ab7a7998e63e9b53ae9cc5b7edb65bc0e"
+      "bytes": 2016,
+      "sha256": "ca69ec35048925cede6e17b0d2f74a60b1edb998bd649a5f061ced1defca2159"
     },
     {
       "path": "docs/share-sheet-ios.md",
@@ -10603,6 +10615,12 @@
       "type": "config",
       "bytes": 2711,
       "sha256": "42ad36eb6806921ae6fa8b3702d1fa4df557a9d7885ce82d97b97b06feb45eaf"
+    },
+    {
+      "path": "infra/liveshare-relay/patches/public-snapshot.patch",
+      "type": "other",
+      "bytes": 2799,
+      "sha256": "c134a7a630e54ec5a5c6bc3aaec3af545ae36902e6cd3bd54b17dbe9b25d7137"
     },
     {
       "path": "infra/memory-search/freshness.test.mjs",
